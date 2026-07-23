@@ -3647,9 +3647,13 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   const tooltipTimerRef = useRef(null);
   const groupRef = useRef(null);
   const tooltipLabel = BOOKMARKS_FOCUS_TOOLTIP_LABEL;
+  const inactiveTrackColor = shell.isNazgul ? "rgba(255,255,255,0.22)" : "#C3CED5";
+  const inactiveTrackHoverColor = shell.isNazgul ? "rgba(255,255,255,0.14)" : "#ADB9C2";
+  const activeTrackColor = BRAND_PRIMARY;
+  const activeTrackHoverColor = "color-mix(in srgb, " + BRAND_PRIMARY + " 88%, #000000)";
   const trackColor = active
-    ? BRAND_PRIMARY
-    : (shell.isNazgul ? "rgba(255,255,255,0.22)" : "#C3CED5");
+    ? (groupHovered ? activeTrackHoverColor : activeTrackColor)
+    : (groupHovered ? inactiveTrackHoverColor : inactiveTrackColor);
 
   const clearTooltipTimer = () => {
     if (tooltipTimerRef.current) {
@@ -3734,13 +3738,12 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
             padding: 0,
             border: "none",
             borderRadius: 6,
-            background: groupHovered && !active ? shell.activeRowBg : "transparent",
+            background: "transparent",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
-            transition: "background-color 150ms ease",
           }}
         >
           <span
@@ -8038,7 +8041,7 @@ function FlyoutItem({ label, isActive, onClick, paddingLeft = 12 }) {
   );
 }
 
-function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, shortcutBurstKey, sourceCollapsed = true }) {
+function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, shortcutBurstKey, sourceCollapsed = true, bookmarksFocusMode = false, onToggleBookmarksFocusMode = null }) {
   const shell = useShell();
   const primaryMenuRef = useRef(null);
   const secondaryMenuRef = useRef(null);
@@ -8182,9 +8185,15 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         if (!showTitle) return null;
         return (
           <div style={{ padding: "12px 14px", borderBottom: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <div style={{ minWidth: 0, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: shell.navTextActive, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ minWidth: 0, flex: 1, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: shell.navTextActive, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {displayLabel}
             </div>
+            {label === "Bookmarks" && typeof onToggleBookmarksFocusMode === "function" ? (
+              <BookmarksFocusTrailingControls
+                active={!!bookmarksFocusMode}
+                onToggle={onToggleBookmarksFocusMode}
+              />
+            ) : null}
           </div>
         );
       })()}
@@ -9060,6 +9069,7 @@ function App() {
   const hybridCanvasBottomLeftRadius = hybridCanvasCornerRadius;
   const contentAreaLeftMargin = (isVariantC && settingsPanelOpen) ? 240 : 20;
   const shell = buildShell(shellThemeId);
+  const navigatedViaBookmarks = activeFixed === "Bookmarks" && !!shortcutsSelection;
   const navFlyoutSurface = shell.navBg;
   const dCanvasSurfaceStyle = !isVariantC ? { border: shell.canvasBorder, boxSizing: "border-box" } : null;
 
@@ -9406,8 +9416,11 @@ function App() {
       if (typeof onClosed === "function") onClosed();
     }, APP_CHAT_SHEET_MOTION_MS);
   };
-  const handleShortcutClick = (bookmarkEntryOrLabel) => {
+  const handleShortcutClick = (bookmarkEntryOrLabel, { keepNavCollapsed = false } = {}) => {
     setSettingsPanelOpen(false);
+    const maybeExpandNav = () => {
+      if (!keepNavCollapsed) setCollapsed(false);
+    };
     const bookmarkEntry = bookmarkEntryOrLabel && typeof bookmarkEntryOrLabel === "object"
       ? bookmarkEntryOrLabel
       : bookmarkItems.find((entry) => entry.label === bookmarkEntryOrLabel);
@@ -9415,75 +9428,49 @@ function App() {
     const fallbackMap = bookmarkLabel ? shortcutPageMap[bookmarkLabel] : null;
     const targetSection = bookmarkEntry?.sectionLabel || fallbackMap?.section || null;
     const targetPage = bookmarkEntry?.targetPage || fallbackMap?.page || bookmarkLabel;
+    const bookmarkSelectionKey = bookmarkEntry?.key || bookmarkLabel;
 
-    if (targetSection === "Inbox" && targetPage) {
-      setCollapsed(false);
-      setShortcutsSelection(null);
-      handleInboxSubClick(targetPage);
-      setPanelSelectionByL0((prev) => ({ ...prev, Inbox: targetPage }));
+    const finishBookmarkNavigation = () => {
+      setReportsSelection(null);
+      setOpenReports(false);
+      setFlyoutReports(false);
+      setFlyoutApp(null);
+      setOpenShortcuts(false);
+      setFlyoutShortcuts(false);
+      setFeedSelection(null);
+      setOpenFeed(false);
+      setFlyoutFeed(false);
+      setAppStoreSelection(null);
+      setInboxSelection(null);
+      setProfileSettingsFlyout(false);
+      setCreateFlyoutOpen(false);
       setActivePanelL0(null);
       setL1PanelIconMode(false);
       setL0HoverPreviewActive(false);
-      return;
-    }
-
-    if (targetSection === "Home" && targetPage === "Home") {
-      setCollapsed(false);
-      setShortcutsSelection(null);
+      setHoverFlyoutNavName(null);
       if (isVariantC || !allowMultipleOpenInB) setOpenApp(null);
       if (!isVariantC && !allowMultipleOpenInB) setOpenAppsByName({});
-      handleFixedClick("Home");
-      setActivePanelL0(null);
-      setL1PanelIconMode(false);
-      setL0HoverPreviewActive(false);
-      return;
-    }
-
-    if (targetSection === "App Store" && targetPage) {
-      setCollapsed(false);
-      setShortcutsSelection(null);
-      if (isVariantC || !allowMultipleOpenInB) setOpenApp(null);
-      if (!isVariantC && !allowMultipleOpenInB) setOpenAppsByName({});
-      handleAppStoreClick(targetPage);
-      setPanelSelectionByL0((prev) => ({ ...prev, "App Store": targetPage }));
-      setActivePanelL0(null);
-      setL1PanelIconMode(false);
-      setL0HoverPreviewActive(false);
-      return;
-    }
+    };
 
     if (targetSection && targetPage) {
-      setCollapsed(false);
-      setShortcutsSelection(null);
-      setActiveFixed(null);
-      setActiveSubItems({ [targetSection]: targetPage });
-      setPanelSelectionByL0((prev) => ({ ...prev, [targetSection]: targetPage }));
-      setOpenApp(targetSection);
-    } else {
-      setShortcutsSelection(bookmarkLabel || null);
+      maybeExpandNav();
       setActiveFixed("Bookmarks");
-      setActiveSubItems({});
-      if (isVariantC || !allowMultipleOpenInB) setOpenApp(null);
-      if (!isVariantC && !allowMultipleOpenInB) setOpenAppsByName({});
+      setShortcutsSelection(bookmarkSelectionKey);
+      setPanelSelectionByL0((prev) => ({ ...prev, Bookmarks: bookmarkSelectionKey }));
+      if (targetSection === "Home" || targetSection === "Inbox" || targetSection === "App Store" || targetSection === "Reports") {
+        setActiveSubItems({});
+      } else {
+        setActiveSubItems({ [targetSection]: targetPage });
+      }
+      finishBookmarkNavigation();
+      return;
     }
 
-    setReportsSelection(null);
-    setOpenReports(false);
-    setFlyoutReports(false);
-    setFlyoutApp(null);
-    setOpenShortcuts(false);
-    setFlyoutShortcuts(false);
-    setFeedSelection(null);
-    setOpenFeed(false);
-    setFlyoutFeed(false);
-    setAppStoreSelection(null);
-    setInboxSelection(null);
-    setProfileSettingsFlyout(false);
-    setCreateFlyoutOpen(false);
-    setActivePanelL0(null);
-    setL1PanelIconMode(false);
-    setL0HoverPreviewActive(false);
-    setHoverFlyoutNavName(null);
+    setShortcutsSelection(bookmarkLabel || null);
+    setActiveFixed("Bookmarks");
+    setActiveSubItems({});
+    setPanelSelectionByL0((prev) => ({ ...prev, Bookmarks: bookmarkLabel || null }));
+    finishBookmarkNavigation();
   };
   const addL1Bookmark = (sectionLabel, targetPage) => {
     if (!sectionLabel || !targetPage) return;
@@ -10000,7 +9987,7 @@ function App() {
     }, 110);
   };
 
-  const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false) => {
+  const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false, pickOptions = {}) => {
     if (l0Name === "Reports" && item.financialPlanningParent) {
       setReportsFinancialPlanningExpanded((prev) => !prev);
       return;
@@ -10022,9 +10009,13 @@ function App() {
       ...prev,
       [l0Name]: l0Name === "Bookmarks" ? (item.key || item.label) : item.label,
     }));
-    item.onPick();
+    if (l0Name === "Bookmarks") {
+      handleShortcutClick(item, pickOptions);
+    } else if (typeof item.onPick === "function") {
+      item.onPick();
+    }
     // B only: clicking an L1 from a platform hover-flyout expands that platform section.
-    if (fromHoverFlyout && !isVariantC && PLATFORM_EXPAND_L0S.has(l0Name) && !collapsedPeekL1FlyoutRef.current) {
+    if (fromHoverFlyout && !isVariantC && !pickOptions.keepNavCollapsed && PLATFORM_EXPAND_L0S.has(l0Name) && !collapsedPeekL1FlyoutRef.current) {
       if (allowMultipleOpenInB) {
         setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: true }));
       } else {
@@ -10144,10 +10135,11 @@ function App() {
   const isHoverFlyoutEntryActive = (l0Name, entry) => {
     if (!l0Name || !entry) return false;
     if (l0Name === "Bookmarks") {
+      if (shortcutsSelection && (shortcutsSelection === (entry.key || entry.label) || shortcutsSelection === entry.label)) return true;
       if (entry.sectionLabel && entry.targetPage) {
         return activeSubItems && activeSubItems[entry.sectionLabel] === entry.targetPage;
       }
-      return !!shortcutsSelection && shortcutsSelection === entry.label;
+      return false;
     }
     if (l0Name === "App Store") return !!appStoreSelection && appStoreSelection === entry.label;
     if (l0Name === "Inbox") return !!inboxSelection && inboxSelection === entry.label;
@@ -10900,6 +10892,10 @@ function App() {
       return { breadcrumbs: crumbs, title: reportsSelection.l2 || reportsSelection.l1 || "Reports" };
     }
     if (shortcutsSelection) {
+      const bookmarkEntry = bookmarkItems.find((entry) => entry.key === shortcutsSelection || entry.label === shortcutsSelection);
+      if (bookmarkEntry) {
+        return { breadcrumbs: ["Bookmarks", bookmarkEntry.label], title: bookmarkEntry.label };
+      }
       const mappedShortcut = shortcutPageMap[shortcutsSelection];
       if (mappedShortcut) return { breadcrumbs: [mappedShortcut.section, mappedShortcut.page], title: mappedShortcut.page };
       return { breadcrumbs: ["Bookmarks", shortcutsSelection], title: shortcutsSelection };
@@ -11044,6 +11040,9 @@ function App() {
 
   const isSnapshotContextStillActive = React.useCallback((l0Name) => {
     if (!l0Name) return false;
+    if (activeFixed === "Bookmarks" && shortcutsSelection) {
+      return l0Name === "Bookmarks";
+    }
     if (activeFixed === l0Name) return true;
     if (activeSubItems && activeSubItems[l0Name]) return true;
     if (l0Name === "Reports" && reportsSelection) return true;
@@ -11225,10 +11224,10 @@ function App() {
     const isActive =
       activeFixed === item.name
       || (item.name === "Bookmarks" && !!shortcutsSelection)
-      || (item.name === "Reports" && !!reportsSelection)
-      || (item.name === "Inbox" && !!inboxSelection)
-      || (item.name === "App Store" && !!appStoreSelection)
-      || (item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
+      || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+      || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+      || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+      || (!navigatedViaBookmarks && item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
     const inlineExpanded = !isVariantC && !collapsed && isClickFlyoutItem && (
       bookmarksFocusMode && item.name === "Bookmarks"
         ? true
@@ -11238,14 +11237,15 @@ function App() {
     const bExpandedSectionTrailingGap = !isVariantC && inlineExpanded && item.name !== "App Store" && item.name !== "Inbox" ? 8 : 0;
     const hasActiveL1 =
       (item.name === "Bookmarks" && !!shortcutsSelection)
-      || (item.name === "Reports" && !!reportsSelection)
-      || (item.name === "Inbox" && !!inboxSelection)
-      || (item.name === "App Store" && !!appStoreSelection)
-      || (item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
+      || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+      || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+      || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+      || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
     const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
+    const bookmarksFocusLocksRowInteraction = item.name === "Bookmarks" && bookmarksFocusMode && !collapsed;
     return (
       <div key={item.name} data-search-section={item.name} style={bExpandedSectionTrailingGap ? { marginBottom: bExpandedSectionTrailingGap } : undefined}>
-        <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+        <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !bookmarksFocusLocksRowInteraction} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
           <NavItem
             icon={item.name === "Bookmarks"
               ? <ShortcutsIcon active={isActive || bookmarksNavIconBurst} pulse={bookmarksNavIconBurst} />
@@ -11253,12 +11253,12 @@ function App() {
             label={itemLabel}
             isActive={isActive}
             suppressActiveBg={suppressL0ActiveBg}
-            disableHoverBg={item.name === "Bookmarks" && bookmarksFocusMode}
-            cursor={item.name === "Bookmarks" && bookmarksFocusMode ? "default" : "pointer"}
-            hasChevron={isClickFlyoutItem && !(item.name === "Bookmarks" && bookmarksFocusMode)}
+            disableHoverBg={bookmarksFocusLocksRowInteraction}
+            cursor={bookmarksFocusLocksRowInteraction ? "default" : "pointer"}
+            hasChevron={isClickFlyoutItem && !bookmarksFocusLocksRowInteraction}
             isExpanded={inlineExpanded}
             chevronMode="right-down"
-            chevronReplacesIcon={!isVariantC && !(item.name === "Bookmarks" && bookmarksFocusMode)}
+            chevronReplacesIcon={!isVariantC && !bookmarksFocusLocksRowInteraction}
             chevronHoverOnly={isVariantC || collapsed}
             forceHoverVisual={isClickFlyoutItem && collapsed && hoverFlyoutNavName === item.name}
             onHoverStart={(anchorEl) => {
@@ -11291,7 +11291,7 @@ function App() {
               handleFixedClick(item.name);
             }}
             collapsed={collapsed}
-            trailingHoverPinned={item.name === "Bookmarks" && bookmarksFocusMode}
+            trailingHoverPinned={bookmarksFocusLocksRowInteraction}
             trailingHoverControl={item.name === "Bookmarks" && !collapsed ? (
               <BookmarksFocusTrailingControls
                 active={bookmarksFocusMode}
@@ -11505,16 +11505,16 @@ function App() {
                         const isActive =
                           activeFixed === item.name
                           || (item.name === "Bookmarks" && !!shortcutsSelection)
-                          || (item.name === "Reports" && !!reportsSelection)
-                          || (item.name === "Inbox" && !!inboxSelection)
-                          || (item.name === "App Store" && !!appStoreSelection)
-                          || (item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
+                          || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+                          || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+                          || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+                          || (!navigatedViaBookmarks && item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
                         const hasActiveL1 =
                           (item.name === "Bookmarks" && !!shortcutsSelection)
-                          || (item.name === "Reports" && !!reportsSelection)
-                          || (item.name === "Inbox" && !!inboxSelection)
-                          || (item.name === "App Store" && !!appStoreSelection)
-                          || (item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
+                          || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+                          || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+                          || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+                          || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
@@ -11651,7 +11651,7 @@ function App() {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = hasActiveL1;
+                  const iconActive = hasActiveL1 && !navigatedViaBookmarks;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isVariantC
@@ -12141,16 +12141,16 @@ function App() {
                         const isActive =
                           activeFixed === item.name
                           || (item.name === "Bookmarks" && !!shortcutsSelection)
-                          || (item.name === "Reports" && !!reportsSelection)
-                          || (item.name === "Inbox" && !!inboxSelection)
-                          || (item.name === "App Store" && !!appStoreSelection)
-                          || (item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
+                          || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+                          || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+                          || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+                          || (!navigatedViaBookmarks && item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
                         const hasActiveL1 =
                           (item.name === "Bookmarks" && !!shortcutsSelection)
-                          || (item.name === "Reports" && !!reportsSelection)
-                          || (item.name === "Inbox" && !!inboxSelection)
-                          || (item.name === "App Store" && !!appStoreSelection)
-                          || (item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
+                          || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
+                          || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
+                          || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
+                          || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
@@ -12287,7 +12287,7 @@ function App() {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = hasActiveL1;
+                  const iconActive = hasActiveL1 && !navigatedViaBookmarks;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isVariantC
@@ -12925,7 +12925,7 @@ function App() {
               collapsedPeekL1FlyoutRef.current = false;
             }
             if (activeFlyoutL0) {
-              handlePanelItemPick(activeFlyoutL0, entry, true);
+              handlePanelItemPick(activeFlyoutL0, entry, true, { keepNavCollapsed: collapsed });
             }
             if (fromCollapsedPeek && !keepFlyoutOpenForFinancialPlanning) {
               dismissCollapsedNavPeek(true);
@@ -12946,6 +12946,8 @@ function App() {
           }}
           shortcutBurstKey={shortcutBurstKey}
           onAddBookmark={() => openCustomizeModal("bookmarks")}
+          bookmarksFocusMode={bookmarksFocusMode}
+          onToggleBookmarksFocusMode={!isVariantC ? toggleBookmarksFocusMode : null}
           onMenuPointerEnter={handleHoverFlyoutMenuPointerEnter}
           onMenuPointerLeave={handleHoverFlyoutMenuPointerLeave}
         />
@@ -13021,7 +13023,7 @@ function App() {
                       type="button"
                       onClick={() => {
                         if (collapsed && !panelOpen) {
-                          entry.onPick();
+                          handleShortcutClick(entry, { keepNavCollapsed: true });
                           return;
                         }
                         handlePanelItemPick("Bookmarks", entry);
