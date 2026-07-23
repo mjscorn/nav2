@@ -41,6 +41,10 @@
     from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
     to { opacity: 1; transform: translateY(-50%) translateX(0); }
   }
+  @keyframes tooltipInBelow {
+    from { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
   @keyframes clickTooltipIn { from { opacity: 0; } to { opacity: 1; } }
   /* Profile flyout — stroked Sign out button */
   .profile-flyout-outline-btn:hover { background-color: rgba(22, 88, 122, 0.08) !important; }
@@ -3215,6 +3219,18 @@ function ClickInfoTooltip({ label }) {
   );
 }
 
+function measureTooltipLabelWidth(label) {
+  const text = String(label || "");
+  if (!measureTooltipLabelWidth._cache) measureTooltipLabelWidth._cache = new Map();
+  if (measureTooltipLabelWidth._cache.has(text)) return measureTooltipLabelWidth._cache.get(text);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  ctx.font = "400 12px 'Avenir Next forINTUIT', 'Avenir Next', sans-serif";
+  const width = ctx.measureText(text).width + 20;
+  measureTooltipLabelWidth._cache.set(text, width);
+  return width;
+}
+
 function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIconSlot = false, children }) {
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0, transform: "translateY(-50%)" });
@@ -3238,8 +3254,10 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
         if (placement === "below") {
           const margin = 12;
           const gap = 8;
+          const tipW = measureTooltipLabelWidth(label);
+          const halfW = tipW / 2;
           let left = r.left + r.width / 2;
-          left = Math.max(margin, Math.min(left, window.innerWidth - margin));
+          left = Math.max(margin + halfW, Math.min(left, window.innerWidth - margin - halfW));
           setPos({ top: r.bottom + gap, left, transform: "translateX(-50%)" });
         } else {
           setPos({ top: r.top + r.height / 2, left: r.right + offsetX, transform: "translateY(-50%)" });
@@ -3278,7 +3296,7 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
       fontSize: 12, fontFamily: "'Avenir Next forINTUIT', 'Avenir Next', sans-serif", fontWeight: 400,
       padding: "4px 10px", borderRadius: 5, whiteSpace: "nowrap",
       pointerEvents: "none", zIndex: 9999,
-      animation: "tooltipIn 150ms ease-out",
+      animation: (placement === "below" ? "tooltipInBelow" : "tooltipIn") + " 150ms ease-out",
       boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
     }}>
       {label}
@@ -3617,8 +3635,7 @@ function CanvasPlaceholderWidgets({ marginTop = 12 }) {
 }
 
 const BOOKMARKS_FOCUS_TOOLTIP_DELAY_MS = 800;
-const BOOKMARKS_FOCUS_TOOLTIP_ENTER = "Enter focus mode";
-const BOOKMARKS_FOCUS_TOOLTIP_EXIT = "Exit focus mode";
+const BOOKMARKS_FOCUS_TOOLTIP_LABEL = "Bookmarks only view";
 const BOOKMARKS_FOCUS_TOGGLE_TRACK_W = 28;
 const BOOKMARKS_FOCUS_TOGGLE_TRACK_H = 16;
 const BOOKMARKS_FOCUS_TOGGLE_THUMB = 12;
@@ -3629,7 +3646,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   const [tooltip, setTooltip] = useState(null);
   const tooltipTimerRef = useRef(null);
   const groupRef = useRef(null);
-  const tooltipLabel = active ? BOOKMARKS_FOCUS_TOOLTIP_EXIT : BOOKMARKS_FOCUS_TOOLTIP_ENTER;
+  const tooltipLabel = BOOKMARKS_FOCUS_TOOLTIP_LABEL;
   const trackColor = active
     ? BRAND_PRIMARY
     : (shell.isNazgul ? "rgba(255,255,255,0.22)" : "#C3CED5");
@@ -8062,6 +8079,14 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
     const estimated = 14 + Math.ceil(maxLen * 7.2) + 14 + 8 + shortcutActionWidth;
     return Math.max(180, Math.min(340, estimated));
   })();
+  const flyoutMenuClassName = "hover-nav-flyout-menu" + (shell.isNazgul ? " profile-flyout--nazgul" : "");
+  const flyoutPanelStyle = {
+    backgroundColor: shell.popoverBg,
+    borderRadius: "6px",
+    border: shell.popoverBorder,
+    boxShadow: shell.isNazgul ? shell.popoverShadow : "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+  };
+  const flyoutRowTextColor = shell.isNazgul ? shell.textPrimary : PROFILE_FLYOUT_LINK_COLOR;
 
   useEffect(() => {
     if (!isOpen || !isMoreAppsFlyout) {
@@ -8126,7 +8151,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
   const primaryMenu = (
     <div
       ref={primaryMenuRef}
-      className="hover-nav-flyout-menu"
+      className={flyoutMenuClassName}
       onPointerEnter={onMenuPointerEnter}
       onPointerLeave={onMenuPointerLeave}
       onPointerDown={() => document.dispatchEvent(new CustomEvent("hybrid-nav-dismiss-tooltips"))}
@@ -8137,10 +8162,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         top: resolvedTop,
         width: allAppsFlyoutWidth,
         maxHeight: "none",
-        backgroundColor: "white",
-        borderRadius: "6px",
-        border: "1px solid #BABEC5",
-        boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+        ...flyoutPanelStyle,
         zIndex: 2400,
         animation: "dropIn 150ms ease",
         overflow: "hidden",
@@ -8159,8 +8181,8 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         const showTitle = !isMoreAppsFlyout && (sourceCollapsed || (!IS_VARIANT_C && label === "Bookmarks"));
         if (!showTitle) return null;
         return (
-          <div style={{ padding: "12px 14px", borderBottom: "1px solid #eef1f3", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <div style={{ minWidth: 0, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: NAV_TEXT_ACTIVE, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <div style={{ padding: "12px 14px", borderBottom: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <div style={{ minWidth: 0, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: shell.navTextActive, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {displayLabel}
             </div>
           </div>
@@ -8169,7 +8191,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
       <div style={{ padding: (label === "Bookmarks" ? "0 0 6px" : "6px 0"), overflowY: "visible", overflowX: "hidden", flex: "unset", minHeight: "auto" }}>
         {items.map((entry, entryIndex) => (
           entry.isDivider ? (
-            <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: "#eef1f3", margin: "6px 0" }} />
+            <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
           ) : entry.isSectionTitle ? (
             <div
               key={entry.key || entry.label}
@@ -8216,7 +8238,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                 fontSize: 13,
                 fontWeight: (label !== "Bookmarks" && entry.isActive) ? boostedWeight(500) : 400,
                 lineHeight: 1.35,
-                color: PROFILE_FLYOUT_LINK_COLOR,
+                color: flyoutRowTextColor,
                 padding: "8px 14px 8px " + (14 + (entry.flyoutIndentPx || 0)) + "px",
                 textAlign: "left",
               }}
@@ -8243,7 +8265,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
               {isMoreAppsFlyout && Array.isArray(entry.children) && entry.children.length > 0 ? (
                 <span style={{ display: "flex", flexShrink: 0, alignItems: "center", justifyContent: "center", opacity: 0.85 }} aria-hidden>
                   <span style={{ display: "block", transform: "rotate(-90deg)" }}>
-                    <ChevronDownSvg size={12} color={TEXT_SECONDARY} />
+                    <ChevronDownSvg size={12} color={shell.textSecondary} />
                   </span>
                 </span>
               ) : null}
@@ -8263,7 +8285,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                     event.stopPropagation();
                     if (typeof onToggleShortcut === "function") onToggleShortcut(entry);
                   }}
-                  style={{ height: 20, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 4, cursor: "pointer", color: TEXT_PRIMARY }}
+                  style={{ height: 20, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 4, cursor: "pointer", color: shell.textPrimary }}
                 >
                   <ShortcutsIcon active={!!entry.isShortcut} size={14} />
                 </span>
@@ -8274,7 +8296,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         {label === "Bookmarks" ? (
           <>
             {items.some((entry) => !entry.isSectionTitle) ? (
-              <div aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: "#eef1f3", marginTop: 2 }} />
+              <div aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, marginTop: 2 }} />
             ) : null}
             <button
               type="button"
@@ -8293,7 +8315,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                 fontSize: 13,
                 fontWeight: 400,
                 lineHeight: 1.35,
-                color: TEXT_PRIMARY,
+                color: shell.textPrimary,
                 padding: "8px 14px",
                 marginTop: 8,
                 textAlign: "left",
@@ -8316,7 +8338,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
   const secondaryMenu = hasAllAppsSecondary ? (
     <div
       ref={secondaryMenuRef}
-      className="hover-nav-flyout-menu"
+      className={flyoutMenuClassName}
       onPointerEnter={onMenuPointerEnter}
       onPointerLeave={onMenuPointerLeave}
       onPointerDown={() => document.dispatchEvent(new CustomEvent("hybrid-nav-dismiss-tooltips"))}
@@ -8326,10 +8348,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         left: secondaryLeft,
         top: secondaryResolvedTop,
         width: allAppsSecondaryWidth,
-        backgroundColor: "white",
-        borderRadius: "6px",
-        border: "1px solid #BABEC5",
-        boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+        ...flyoutPanelStyle,
         zIndex: 2401,
         animation: "dropIn 150ms ease",
         overflow: "hidden",
@@ -8356,7 +8375,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
               fontSize: 13,
               fontWeight: entry.isActive ? boostedWeight(500) : 400,
               lineHeight: 1.35,
-              color: PROFILE_FLYOUT_LINK_COLOR,
+              color: flyoutRowTextColor,
               padding: "8px 14px 8px " + (14 + (entry.flyoutIndentPx || 0)) + "px",
               textAlign: "left",
             }}
@@ -8392,6 +8411,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                   margin: 0,
                   cursor: "pointer",
                   flexShrink: 0,
+                  color: shell.textPrimary,
                 }}
               >
                 <ShortcutsIcon active={!!entry.isShortcut} size={14} />
@@ -8709,6 +8729,7 @@ function App() {
   const [navRevealMode, setNavRevealMode] = useState("button");
   const hoverNavCollapseTimerRef = useRef(null);
   const [collapsedNavPeekActive, setCollapsedNavPeekActive] = useState(false);
+  const [collapsedPeekEdgeHovered, setCollapsedPeekEdgeHovered] = useState(false);
   const collapsedNavPeekDismissTimerRef = useRef(null);
   const collapsedPeekL1FlyoutRef = useRef(false);
   const hybridContentColumnRef = useRef(null);
@@ -10715,6 +10736,7 @@ function App() {
     setHoverFlyoutNavName(null);
     setHoverFlyoutAnchorRect(null);
     setCreateFlyoutOpen(false);
+    setCollapsedPeekEdgeHovered(false);
     setCollapsedNavPeekActive(true);
   }, [isVariantC, collapsed]);
   const collapsedIconNavB = !isVariantC && collapsed;
@@ -10786,7 +10808,10 @@ function App() {
     };
   }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
   React.useEffect(() => {
-    if (!collapsed) setCollapsedNavPeekActive(false);
+    if (!collapsed) {
+      setCollapsedNavPeekActive(false);
+      setCollapsedPeekEdgeHovered(false);
+    }
   }, [collapsed]);
   React.useLayoutEffect(() => {
     if (globalNavSearchOpen || isVariantC) return;
@@ -11977,38 +12002,6 @@ function App() {
           position: "relative",
         }}
       >
-      {!isVariantC && collapsed && !collapsedNavPeekVisible ? (
-        <div
-          aria-label="Show navigation"
-          onPointerEnter={showCollapsedNavPeek}
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: COLLAPSED_NAV_PEEK_EDGE_WIDTH,
-            zIndex: 130,
-            pointerEvents: "auto",
-            cursor: "pointer",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
-              top: "50%",
-              transform: "translateY(-50%)",
-              width: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
-              height: `min(${COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT}px, 20vh)`,
-              borderRadius: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2,
-              backgroundColor: shell.isNazgul ? "rgba(255,255,255,0.28)" : "rgba(43,49,53,0.22)",
-              pointerEvents: "none",
-              transition: "background-color 150ms ease, opacity 150ms ease",
-            }}
-          />
-        </div>
-      ) : null}
       {/* ── Header (variant C only; hybrid global bar lives in canvas) ── */}
       {isVariantC ? (
       <header ref={headerRef} style={{ position: "absolute", top: 8, left: navWidth + canvasLeftInset, right: 6, height: CANVAS_GLOBAL_HEADER_HEIGHT, display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, boxSizing: "border-box", flexShrink: 0, backgroundColor: shell.canvasBg, borderBottom: "1px solid " + shell.canvasDivider, borderTopLeftRadius: 6, borderTopRightRadius: 6, zIndex: 120 }}>
@@ -12960,6 +12953,7 @@ function App() {
         {bookmarksWindowOpen ? (
           <div style={{ position: "fixed", inset: 0, zIndex: 2605, pointerEvents: "none" }}>
             <div
+              className={shell.isNazgul ? "profile-flyout--nazgul" : undefined}
               onClick={(event) => event.stopPropagation()}
               style={{
                 position: "absolute",
@@ -12967,10 +12961,10 @@ function App() {
                 top: bookmarksWindowRect.top,
                 width: bookmarksWindowRect.width,
                 height: bookmarksWindowRect.height,
-                backgroundColor: "white",
-                border: "1px solid #BABEC5",
+                backgroundColor: shell.popoverBg,
+                border: shell.popoverBorder,
                 borderRadius: "6px",
-                boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+                boxShadow: shell.isNazgul ? shell.popoverShadow : "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
                 overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",
@@ -12979,14 +12973,14 @@ function App() {
             >
               <div
                 onMouseDown={beginBookmarksWindowDrag}
-                style={{ height: 30, padding: "0 10px", borderBottom: "1px solid #d8dde1", background: "#f3f5f7", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, cursor: "grab", userSelect: "none", position: "relative", flexShrink: 0 }}
+                style={{ height: 30, padding: "0 10px", borderBottom: `1px solid ${shell.popoverDivider}`, background: shell.isNazgul ? "rgba(255,255,255,0.06)" : "#f3f5f7", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, cursor: "grab", userSelect: "none", position: "relative", flexShrink: 0 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
                   <span style={{ width: 9, height: 9, borderRadius: 999, background: "#FF5F57", display: "block" }} />
                   <span style={{ width: 9, height: 9, borderRadius: 999, background: "#FEBC2E", display: "block" }} />
                   <span style={{ width: 9, height: 9, borderRadius: 999, background: "#28C840", display: "block" }} />
                 </div>
-                <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", maxWidth: "calc(100% - 120px)", fontFamily: FONT, fontSize: 11, color: TEXT_PRIMARY, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none", textAlign: "center" }}>
+                <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", maxWidth: "calc(100% - 120px)", fontFamily: FONT, fontSize: 11, color: shell.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none", textAlign: "center" }}>
                   Bookmarks
                 </div>
                 <button
@@ -12994,7 +12988,7 @@ function App() {
                   aria-label="Close bookmarks window"
                   onClick={() => setBookmarksWindowOpen(false)}
                   onMouseDown={(event) => event.stopPropagation()}
-                  style={{ border: "none", background: "transparent", padding: 0, margin: 0, width: 16, height: 16, color: TEXT_PRIMARY, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+                  style={{ border: "none", background: "transparent", padding: 0, margin: 0, width: 16, height: 16, color: shell.textPrimary, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 >
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                     <path d="M3 3L11 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -13013,7 +13007,7 @@ function App() {
                         fontWeight: 500,
                         fontSize: 13,
                         lineHeight: 1.35,
-                        color: PROFILE_FLYOUT_LINK_COLOR,
+                        color: shell.textPrimary,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -13046,7 +13040,7 @@ function App() {
                         fontSize: 13,
                         fontWeight: entry.isActive ? boostedWeight(500) : 400,
                         lineHeight: 1.35,
-                        color: PROFILE_FLYOUT_LINK_COLOR,
+                        color: shell.textPrimary,
                         padding: "8px 14px 8px " + (14 + (entry.flyoutIndentPx || 0)) + "px",
                         textAlign: "left",
                       }}
@@ -13075,7 +13069,7 @@ function App() {
                     fontSize: 13,
                     fontWeight: 400,
                     lineHeight: 1.35,
-                    color: TEXT_PRIMARY,
+                    color: shell.textPrimary,
                     padding: "8px 14px",
                     textAlign: "left",
                   }}
@@ -13102,7 +13096,7 @@ function App() {
                   padding: 0,
                   margin: 0,
                   cursor: "nwse-resize",
-                  color: "#98A2A9",
+                  color: shell.textSecondary,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -13685,6 +13679,45 @@ function App() {
         ) : null}
       </div>
       </div>
+      {!isVariantC && collapsed && hybridNavHidden ? (
+        <div
+          aria-label="Show navigation"
+          onPointerEnter={() => {
+            setCollapsedPeekEdgeHovered(true);
+            showCollapsedNavPeek();
+          }}
+          onPointerLeave={() => setCollapsedPeekEdgeHovered(false)}
+          style={{
+            position: "fixed",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: COLLAPSED_NAV_PEEK_EDGE_WIDTH,
+            zIndex: 130,
+            pointerEvents: "auto",
+            cursor: "pointer",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
+              height: `min(${COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT}px, 20vh)`,
+              borderRadius: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2,
+              backgroundColor: shell.isNazgul
+                ? (collapsedPeekEdgeHovered ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.28)")
+                : (collapsedPeekEdgeHovered ? "rgba(43,49,53,0.32)" : "rgba(43,49,53,0.22)"),
+              pointerEvents: "none",
+              opacity: 1,
+              transition: `background-color ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+            }}
+          />
+        </div>
+      ) : null}
     </div>
     {appDragGhost && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(
       <div
