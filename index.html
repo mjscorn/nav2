@@ -1039,6 +1039,10 @@ const SEARCH_BAR_LABEL_COMPACT = "Search";
 const SEARCH_BAR_LABEL_FONT_SIZE = 12;
 const SEARCH_BAR_CONTENT_SHRINK_BUFFER = 2;
 const BOOKMARKS_FOCUS_TRANSITION_MS = 320;
+const CANVAS_PAGE_L1_MENU_BTN_SIZE = 20;
+const CANVAS_PAGE_L1_MENU_GAP = 6;
+const CANVAS_PAGE_L1_MENU_SLOT_TRANSITION = "width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+const CANVAS_PAGE_L1_MENU_BTN_TRANSITION = "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease";
 function measureSearchBarLabelCompact(barEl, fullLabelWidthRef, contentGap) {
   if (!barEl) return false;
   const barStyle = window.getComputedStyle(barEl);
@@ -1156,8 +1160,10 @@ function navRailIconFilter(active, shell) {
   return active ? NAV_ICON_FILTER_ACTIVE : NAV_ICON_FILTER_INACTIVE;
 }
 function navRailAppIconFilter(isActive, shell) {
-  // Use default outline artwork + token filters so active app icons match nav text color.
-  return navRailIconFilter(isActive, shell);
+  // Active app icons use filled artwork — skip uniform recolor filters so the inner glyph can show the nav surface.
+  if (isActive) return "none";
+  if (shell.isNazgul) return "brightness(0) invert(1)";
+  return NAV_ICON_FILTER_INACTIVE;
 }
 function navIconColor(active, shell) {
   return active ? shell.navIconActive : shell.navIconInactive;
@@ -1690,17 +1696,53 @@ function MoreAppsIcon({ active }) {
 // ─── Figma image icon wrappers ───
 function AppIcon({ src, activeSrc, activeSrcDark, srcDark, isActive }) {
   const shell = useShell();
+  const lightActive = !shell.isNazgul && isActive;
   const imgSrc = shell.isNazgul
     ? (isActive ? (activeSrcDark || srcDark || src) : (srcDark || src))
-    : src;
-  return (<div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (isActive ? 1 : 0.78) : 1 })}><img alt="" src={imgSrc} style={navRailImgStyle({ filter: navRailAppIconFilter(isActive, shell) })} /></div>);
+    : (isActive ? (activeSrc || src) : src);
+  return (
+    <div style={navIconHolderStyle({
+      transform: "translateZ(0)",
+      filter: "none",
+      opacity: shell.isNazgul ? (isActive ? 1 : 0.78) : 1,
+      background: lightActive ? shell.navBg : "transparent",
+      borderRadius: lightActive ? "50%" : undefined,
+    })}>
+      <img
+        alt=""
+        src={imgSrc}
+        style={navRailImgStyle({
+          filter: navRailAppIconFilter(isActive, shell),
+          mixBlendMode: lightActive ? "multiply" : undefined,
+        })}
+      />
+    </div>
+  );
 }
 function LendingIcon({ isActive }) {
   const shell = useShell();
+  const lightActive = !shell.isNazgul && isActive;
   const imgSrc = shell.isNazgul
     ? (isActive ? iconLendingActiveDark : iconLendingDark)
-    : iconLendingInner;
-  return (<div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (isActive ? 1 : 0.78) : 1 })}><img alt="" src={imgSrc} style={navRailImgStyle({ filter: navRailAppIconFilter(isActive, shell) })} /></div>);
+    : (isActive ? iconLendingActive : iconLendingInner);
+  return (
+    <div style={navIconHolderStyle({
+      transform: "translateZ(0)",
+      filter: "none",
+      opacity: shell.isNazgul ? (isActive ? 1 : 0.78) : 1,
+      background: lightActive ? shell.navBg : "transparent",
+      borderRadius: lightActive ? "50%" : undefined,
+    })}>
+      <img
+        alt=""
+        src={imgSrc}
+        style={navRailImgStyle({
+          filter: navRailAppIconFilter(isActive, shell),
+          mixBlendMode: lightActive ? "multiply" : undefined,
+        })}
+      />
+    </div>
+  );
 }
 function FigmaIcon16({ src, srcDark }) {
   const shell = useShell();
@@ -2230,6 +2272,118 @@ function OmniAiSidePanelDock({
       </div>
     </div>
   );
+}
+
+function CanvasPageL1MenuIcon() {
+  return (
+    <svg width={CANVAS_PAGE_L1_MENU_BTN_SIZE} height={CANVAS_PAGE_L1_MENU_BTN_SIZE} viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="10" cy="5" r="1.5" fill="currentColor" />
+      <circle cx="10" cy="10" r="1.5" fill="currentColor" />
+      <circle cx="10" cy="15" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CanvasPageL1MenuFlyout({ open, items, onClose, shell, anchorRef }) {
+  const panelRef = useRef(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+
+  const updatePosition = React.useCallback(() => {
+    const anchorEl = anchorRef && anchorRef.current;
+    if (!anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    setPos({ top: Math.round(rect.bottom + 6), left: Math.round(rect.left) });
+  }, [anchorRef]);
+
+  useEffect(() => {
+    if (!open) return;
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open, updatePosition]);
+
+  useEffect(() => {
+    if (!open) return;
+    let removeListener = null;
+    const timer = window.setTimeout(() => {
+      const onPointerDown = (event) => {
+        const target = event.target;
+        if (panelRef.current && panelRef.current.contains(target)) return;
+        if (target && typeof target.closest === "function" && target.closest("[data-canvas-l1-menu-trigger]")) return;
+        onClose();
+      };
+      window.addEventListener("mousedown", onPointerDown);
+      removeListener = () => window.removeEventListener("mousedown", onPointerDown);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      if (removeListener) removeListener();
+    };
+  }, [open, onClose]);
+
+  if (!open || !items || !items.length || typeof ReactDOM.createPortal !== "function") return null;
+
+  const panel = (
+    <div
+      ref={panelRef}
+      style={{
+        position: "fixed",
+        top: pos.top,
+        left: pos.left,
+        width: 220,
+        maxHeight: "min(360px, 50vh)",
+        overflowY: "auto",
+        zIndex: 20000,
+        backgroundColor: shell.navBg,
+        border: "1px solid " + shell.canvasDivider,
+        borderRadius: 6,
+        boxShadow: shell.isNazgul ? "0 8px 24px rgba(0,0,0,0.45)" : "0 4px 16px rgba(43,49,53,0.12)",
+        padding: "8px",
+        boxSizing: "border-box",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => {
+              if (typeof item.onSelect === "function") item.onSelect();
+              onClose();
+            }}
+            style={{
+              width: "100%",
+              border: "none",
+              borderRadius: 6,
+              backgroundColor: item.isActive ? shell.activeRowBg : "transparent",
+              color: item.isActive ? shell.navTextActive : shell.navTextInactive,
+              fontFamily: FONT,
+              fontSize: NAV_L1_FONT_SIZE,
+              fontWeight: item.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+              lineHeight: NAV_LABEL_LINE_HEIGHT,
+              padding: "7px 10px",
+              paddingLeft: 10 + (item.indentPx || 0),
+              display: "flex",
+              alignItems: "center",
+              textAlign: "left",
+              cursor: "pointer",
+              transition: "background-color 120ms ease",
+            }}
+            onMouseEnter={(e) => { if (!item.isActive) e.currentTarget.style.backgroundColor = shell.hoverBg; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = item.isActive ? shell.activeRowBg : "transparent"; }}
+          >
+            <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  return ReactDOM.createPortal(panel, document.body);
 }
 
 function HeaderMenuToggleButton({ open, onClick, buttonRef }) {
@@ -6339,10 +6493,10 @@ function NavPinnedBottomControls({ bookmarksFocusMode, collapsed, onCustomize, o
           </Tooltip>
         </NavPinnedBottomFocusRow>
         <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={90}>
-          <Tooltip label="Add new" enabled={collapsed}>
+          <Tooltip label="Add new bookmark" enabled={collapsed}>
             <NavItem
               icon={<NavFocusAddNewIcon />}
-              label="Add new"
+              label="Add new bookmark"
               onClick={onAddBookmark}
               collapsed={collapsed}
             />
@@ -7733,7 +7887,7 @@ function AppItemRow({ item, collapsed, openApp, openAppsByName = null, allowMult
   const rowRef = useRef(null);
   const isFlyoutOpen = collapsed && flyoutApp === item.name;
   const subItems = appSubItems[item.name] || [];
-  const isActive = !!activeSubItems[item.name];
+  const iconActive = !!activeSubItems[item.name];
   const isOpen = allowMultipleOpen ? !!(openAppsByName && openAppsByName[item.name]) : openApp === item.name;
 
   // Auto-scroll the section title to the top of the nav scroll area when opened
@@ -7747,19 +7901,19 @@ function AppItemRow({ item, collapsed, openApp, openAppsByName = null, allowMult
     }
   }, [isOpen, collapsed]);
 
-  const icon = item.iconFn(isActive);
+  const icon = item.iconFn(iconActive);
 
   return (
     <div ref={rowRef}>
       {collapsed ? (
         <>
           {!isFlyoutOpen && (
-            <Tooltip label={item.name} enabled={collapsed && !isActive}>
-              <NavItem icon={icon} label={item.name} hasChevron isExpanded={false} onClick={onToggle} collapsed={collapsed} isActive={isActive} suppressActiveBg={isActive} />
+            <Tooltip label={item.name} enabled={collapsed && !iconActive}>
+              <NavItem icon={icon} label={item.name} hasChevron isExpanded={false} onClick={onToggle} collapsed={collapsed} isActive={false} suppressActiveBg={true} />
             </Tooltip>
           )}
           {isFlyoutOpen && (
-            <NavItem icon={icon} label={item.name} hasChevron isExpanded={false} onClick={onToggle} collapsed={collapsed} isActive={isActive} suppressActiveBg={isActive} />
+            <NavItem icon={icon} label={item.name} hasChevron isExpanded={false} onClick={onToggle} collapsed={collapsed} isActive={false} suppressActiveBg={true} />
           )}
           <FlyoutMenu
             label={item.name}
@@ -7773,7 +7927,7 @@ function AppItemRow({ item, collapsed, openApp, openAppsByName = null, allowMult
         </>
       ) : (
         <>
-          <NavItem icon={icon} label={item.name} hasChevron isExpanded={isOpen} onClick={onToggle} collapsed={collapsed} isActive={isActive} suppressActiveBg={isActive} chevronReplacesIcon />
+          <NavItem icon={icon} label={item.name} hasChevron isExpanded={isOpen} onClick={onToggle} collapsed={collapsed} isActive={false} suppressActiveBg={true} chevronReplacesIcon />
           <SubItems items={subItems} isOpen={isOpen} activeSubItem={activeSubItems[item.name]} onSubItemClick={onSubItemClick} collapsed={collapsed} />
         </>
       )}
@@ -8538,6 +8692,8 @@ function App() {
   const [cRailSettingsHovered, setCRailSettingsHovered] = useState(false);
   const [settingsPanelOpen, setSettingsPanelOpen] = useState(false);
   const [settingsPanelActiveSpoke, setSettingsPanelActiveSpoke] = useState("Company");
+  const [canvasL1MenuOpen, setCanvasL1MenuOpen] = useState(false);
+  const canvasL1MenuTriggerRef = useRef(null);
   const [createFlyoutOpen, setCreateFlyoutOpen] = useState(false);
   const [createHoverSuspended, setCreateHoverSuspended] = useState(false);
   const [createMenuExpanded, setCreateMenuExpanded] = useState(false);
@@ -10270,7 +10426,7 @@ function App() {
       const item = bOrderedAppItems.find((it) => it.name === st.name);
       if (rowEntry?.el && item) {
         const rect = rowEntry.el.getBoundingClientRect();
-        const isActive = !!activeSubItems[item.name];
+        const hasActiveL1 = !!activeSubItems[item.name];
         const isOpen = allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name;
         const ghostOffsetX = e.clientX - rect.left;
         const ghostOffsetY = e.clientY - rect.top;
@@ -10278,8 +10434,8 @@ function App() {
         st.ghostOffsetY = ghostOffsetY;
         setAppDragGhost({
           name: item.name,
-          icon: item.iconFn(isActive),
-          isActive,
+          icon: item.iconFn(hasActiveL1),
+          isActive: false,
           isOpen,
           isThirdParty: !!item.isThirdParty,
           width: rect.width,
@@ -10604,6 +10760,170 @@ function App() {
     setCreateFlyoutOpen(false);
     handleInboxSubClick(inboxSelection || "All mail");
   };
+  const navigateToL0Default = (l0Name) => {
+    if (!l0Name) return;
+    const keepCollapsed = collapsed;
+    const restoreNavCollapsed = () => {
+      if (keepCollapsed) setCollapsed(true);
+    };
+
+    if (l0Name === "Home") {
+      handleFixedClick("Home");
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "Account and settings") {
+      setSettingsPanelOpen(true);
+      setSettingsPanelActiveSpoke("Company");
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "Inbox") {
+      const defaultPage = inboxNavItems[0];
+      handleInboxSubClick(defaultPage);
+      setPanelSelectionByL0((prev) => ({ ...prev, Inbox: defaultPage }));
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "App Store") {
+      const defaultPage = appStoreNavItems[0];
+      handleAppStoreClick(defaultPage);
+      setPanelSelectionByL0((prev) => ({ ...prev, "App Store": defaultPage }));
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "Reports") {
+      const defaultPage = reportsNavConfig[0]?.name || "Standard reports";
+      handleReportClick(defaultPage);
+      setPanelSelectionByL0((prev) => ({ ...prev, Reports: defaultPage }));
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "Bookmarks") {
+      const firstBookmark = bookmarkItems[0];
+      if (firstBookmark) {
+        handleShortcutClick(firstBookmark);
+        setPanelSelectionByL0((prev) => ({ ...prev, Bookmarks: firstBookmark.key || firstBookmark.label }));
+      } else {
+        handleFixedClick("Bookmarks");
+      }
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (APP_L0_NAMES.includes(l0Name) || Object.prototype.hasOwnProperty.call(appSubItems, l0Name)) {
+      const defaultPage = getAppDefaultPage(l0Name);
+      setPanelSelectionByL0((prev) => ({ ...prev, [l0Name]: defaultPage }));
+      handleSubItemClick(l0Name, defaultPage);
+      restoreNavCollapsed();
+      return;
+    }
+
+    handleFixedClick(l0Name);
+    restoreNavCollapsed();
+  };
+  const handleBreadcrumbClick = (crumb, index, breadcrumbs) => {
+    if (index >= breadcrumbs.length - 1) return;
+    navigateToL0Default(crumb);
+  };
+  const canvasPageL1Menu = (() => {
+    if (isVariantC) return null;
+
+    if (reportsSelection || activeFixed === "Reports") {
+      const items = [];
+      reportsNavConfig.forEach((entry) => {
+        if (entry.children) {
+          entry.children.forEach((child) => {
+            items.push({
+              key: "reports:" + entry.name + ":" + child,
+              label: child,
+              indentPx: 8,
+              isActive: !!(reportsSelection && reportsSelection.l1 === entry.name && reportsSelection.l2 === child),
+              onSelect: () => handleReportClick(entry.name, child),
+            });
+          });
+        } else {
+          items.push({
+            key: "reports:" + entry.name,
+            label: entry.name,
+            isActive: !!(reportsSelection && reportsSelection.l1 === entry.name && !reportsSelection.l2),
+            onSelect: () => handleReportClick(entry.name),
+          });
+        }
+      });
+      return items.length ? { items } : null;
+    }
+
+    if (appStoreSelection || activeFixed === "App Store") {
+      const items = appStoreNavItems.map((name) => ({
+        key: "app-store:" + name,
+        label: name,
+        isActive: appStoreSelection === name,
+        onSelect: () => handleAppStoreClick(name),
+      }));
+      return items.length ? { items } : null;
+    }
+
+    if (inboxSelection || activeFixed === "Inbox") {
+      const items = inboxNavItems.map((name) => ({
+        key: "inbox:" + name,
+        label: name,
+        isActive: inboxSelection === name,
+        onSelect: () => handleInboxSubClick(name),
+      }));
+      return items.length ? { items } : null;
+    }
+
+    if (feedSelection || activeFixed === "Feed") {
+      const items = feedNavItems.map((name) => ({
+        key: "feed:" + name,
+        label: name,
+        isActive: feedSelection === name,
+        onSelect: () => {
+          setFeedSelection(name);
+          setActiveFixed("Feed");
+        },
+      }));
+      return items.length ? { items } : null;
+    }
+
+    if (shortcutsSelection || activeFixed === "Bookmarks") {
+      const items = bookmarkItems.map((entry) => ({
+        key: entry.key || ("bookmark:" + entry.label),
+        label: entry.label,
+        isActive: shortcutsSelection === entry.label,
+        onSelect: () => handleShortcutClick(entry),
+      }));
+      return items.length ? { items } : null;
+    }
+
+    const subEntry = Object.entries(activeSubItems || {})[0];
+    if (subEntry && subEntry[0] && (APP_L0_NAMES.includes(subEntry[0]) || Object.prototype.hasOwnProperty.call(appSubItems, subEntry[0]))) {
+      const l0Name = subEntry[0];
+      const pages = getAppSubItems(l0Name);
+      const items = pages.map((page) => ({
+        key: l0Name + ":" + page,
+        label: page,
+        isActive: activeSubItems[l0Name] === page,
+        onSelect: () => handleSubItemClick(l0Name, page),
+      }));
+      return items.length ? { items } : null;
+    }
+
+    return null;
+  })();
+  const showCanvasPageL1Menu = !isVariantC && collapsed && !!(canvasPageL1Menu && canvasPageL1Menu.items.length);
+  useEffect(() => {
+    if (!showCanvasPageL1Menu) setCanvasL1MenuOpen(false);
+  }, [showCanvasPageL1Menu]);
+  useEffect(() => {
+    setCanvasL1MenuOpen(false);
+  }, [pageHeaderContext.title, collapsed]);
   const bookmarkCurrentPageFromCanvas = () => {
     const crumbs = pageHeaderContext.breadcrumbs;
     if (!crumbs || crumbs.length === 0) return;
@@ -11245,8 +11565,8 @@ function App() {
                   );
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
-                  const iconActive = !!activeSubItems[item.name];
-                  const isActive = iconActive;
+                  const hasActiveL1 = !!activeSubItems[item.name];
+                  const iconActive = hasActiveL1;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isVariantC
@@ -11277,8 +11597,8 @@ function App() {
                         <NavItem
                           icon={item.iconFn(iconActive)}
                           label={item.name}
-                          isActive={isActive}
-                          suppressActiveBg={isActive}
+                          isActive={false}
+                          suppressActiveBg={true}
                           leftMargin={10}
                           cursor={appDragName ? "grabbing" : "pointer"}
                           disableHoverBg={isDraggingRow || !!appDragName}
@@ -11291,7 +11611,7 @@ function App() {
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (!hasHoverFlyout) return;
-                            scheduleHoverFlyoutOpen(item, anchorEl, isActive);
+                            scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
                           onHoverEnd={() => {
                             if (!hasHoverFlyout) return;
@@ -11854,8 +12174,8 @@ function App() {
                   );
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
-                  const iconActive = !!activeSubItems[item.name];
-                  const isActive = iconActive;
+                  const hasActiveL1 = !!activeSubItems[item.name];
+                  const iconActive = hasActiveL1;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isVariantC
@@ -11886,8 +12206,8 @@ function App() {
                         <NavItem
                           icon={item.iconFn(iconActive)}
                           label={item.name}
-                          isActive={isActive}
-                          suppressActiveBg={isActive}
+                          isActive={false}
+                          suppressActiveBg={true}
                           leftMargin={10}
                           cursor={appDragName ? "grabbing" : "pointer"}
                           disableHoverBg={isDraggingRow || !!appDragName}
@@ -11900,7 +12220,7 @@ function App() {
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (!hasHoverFlyout) return;
-                            scheduleHoverFlyoutOpen(item, anchorEl, isActive);
+                            scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
                           onHoverEnd={() => {
                             if (!hasHoverFlyout) return;
@@ -12915,19 +13235,96 @@ function App() {
             ) : null}
             <div style={{ flex: 1, minHeight: 0, marginTop: isVariantC ? (TOP_ROW_VERTICAL_ANCHOR + CANVAS_GLOBAL_HEADER_HEIGHT) : TOP_ROW_VERTICAL_ANCHOR, marginRight: 20, marginBottom: 20, marginLeft: contentAreaLeftMargin, transition: "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)", display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden" }}>
               <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : 76, flexShrink: 0, display: "flex", flexDirection: "column" }}>
-                <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : 20, display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, overflow: "hidden", color: shell.canvasBreadcrumb, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "20px", minWidth: 0 }}>
-                    {pageBreadcrumbs.map((crumb, idx) => (
-                      <React.Fragment key={crumb + ":" + idx}>
-                        {idx > 0 ? (
-                          <span aria-hidden="true" style={{ color: shell.canvasBreadcrumbSlash }}>
-                            /
-                          </span>
-                        ) : null}
-                        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{crumb}</span>
-                      </React.Fragment>
-                    ))}
+                <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : 20, display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
+                  <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: "hidden", position: "relative" }}>
+                    {!isVariantC ? (
+                      <div
+                        aria-hidden={!showCanvasPageL1Menu}
+                        style={{
+                          flexShrink: 0,
+                          width: showCanvasPageL1Menu ? (CANVAS_PAGE_L1_MENU_BTN_SIZE + CANVAS_PAGE_L1_MENU_GAP) : 0,
+                          marginRight: showCanvasPageL1Menu ? 0 : 0,
+                          overflow: "hidden",
+                          transition: CANVAS_PAGE_L1_MENU_SLOT_TRANSITION,
+                        }}
+                      >
+                        <button
+                          ref={canvasL1MenuTriggerRef}
+                          type="button"
+                          data-canvas-l1-menu-trigger
+                          aria-label={canvasL1MenuOpen ? "Close page list" : "Show pages in this section"}
+                          aria-expanded={canvasL1MenuOpen}
+                          onClick={() => setCanvasL1MenuOpen((prev) => !prev)}
+                          onMouseDown={(event) => event.stopPropagation()}
+                          style={{
+                            width: CANVAS_PAGE_L1_MENU_BTN_SIZE,
+                            height: CANVAS_PAGE_L1_MENU_BTN_SIZE,
+                            border: "none",
+                            background: "transparent",
+                            padding: 0,
+                            margin: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: "pointer",
+                            color: shell.textPrimary,
+                            flexShrink: 0,
+                            opacity: showCanvasPageL1Menu ? 1 : 0,
+                            transform: showCanvasPageL1Menu ? "translateX(0)" : ("translateX(-" + (CANVAS_PAGE_L1_MENU_BTN_SIZE + 12) + "px)"),
+                            transition: CANVAS_PAGE_L1_MENU_BTN_TRANSITION,
+                          }}
+                        >
+                          <CanvasPageL1MenuIcon />
+                        </button>
+                      </div>
+                    ) : null}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, overflow: "hidden", color: shell.canvasBreadcrumb, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "20px", minWidth: 0, flex: 1 }}>
+                      {pageBreadcrumbs.map((crumb, idx) => (
+                        <React.Fragment key={crumb + ":" + idx}>
+                          {idx > 0 ? (
+                            <span aria-hidden="true" style={{ color: shell.canvasBreadcrumbSlash }}>
+                              /
+                            </span>
+                          ) : null}
+                          {idx < pageBreadcrumbs.length - 1 ? (
+                            <button
+                              type="button"
+                              onClick={() => handleBreadcrumbClick(crumb, idx, pageBreadcrumbs)}
+                              style={{
+                                border: "none",
+                                background: "transparent",
+                                padding: 0,
+                                margin: 0,
+                                font: "inherit",
+                                color: "inherit",
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                maxWidth: "100%",
+                                textDecoration: "none",
+                              }}
+                              onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+                              onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
+                            >
+                              {crumb}
+                            </button>
+                          ) : (
+                            <span aria-current="page" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{crumb}</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
                   </div>
+                  {!isVariantC && showCanvasPageL1Menu ? (
+                    <CanvasPageL1MenuFlyout
+                      open={canvasL1MenuOpen}
+                      items={canvasPageL1Menu.items}
+                      onClose={() => setCanvasL1MenuOpen(false)}
+                      shell={shell}
+                      anchorRef={canvasL1MenuTriggerRef}
+                    />
+                  ) : null}
                   {!isVariantC ? (
                   <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8 }}>
                     <button
@@ -13218,8 +13615,8 @@ function App() {
         <NavItem
           icon={appDragGhost.icon}
           label={appDragGhost.name}
-          isActive={appDragGhost.isActive}
-          suppressActiveBg={appDragGhost.isActive}
+          isActive={false}
+          suppressActiveBg={true}
           leftMargin={10}
           cursor="grabbing"
           hasChevron={!appDragGhost.isThirdParty}
