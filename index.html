@@ -1039,10 +1039,6 @@ const SEARCH_BAR_LABEL_COMPACT = "Search";
 const SEARCH_BAR_LABEL_FONT_SIZE = 12;
 const SEARCH_BAR_CONTENT_SHRINK_BUFFER = 2;
 const BOOKMARKS_FOCUS_TRANSITION_MS = 320;
-const CANVAS_PAGE_L1_MENU_BTN_SIZE = 20;
-const CANVAS_PAGE_L1_MENU_GAP = 6;
-const CANVAS_PAGE_L1_MENU_SLOT_TRANSITION = "width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1)";
-const CANVAS_PAGE_L1_MENU_BTN_TRANSITION = "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease";
 function measureSearchBarLabelCompact(barEl, fullLabelWidthRef, contentGap) {
   if (!barEl) return false;
   const barStyle = window.getComputedStyle(barEl);
@@ -2272,119 +2268,6 @@ function OmniAiSidePanelDock({
       </div>
     </div>
   );
-}
-
-function CanvasPageL1MenuIcon() {
-  const size = CANVAS_PAGE_L1_MENU_BTN_SIZE;
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20.025 7.99397L4.02499 7.96997C3.75977 7.96997 3.50542 7.86461 3.31788 7.67708C3.13034 7.48954 3.02499 7.23519 3.02499 6.96997C3.02499 6.70475 3.13034 6.4504 3.31788 6.26286C3.50542 6.07533 3.75977 5.96997 4.02499 5.96997L20.025 5.99397C20.2902 5.99397 20.5446 6.09933 20.7321 6.28686C20.9196 6.4744 21.025 6.72875 21.025 6.99397C21.025 7.25919 20.9196 7.51354 20.7321 7.70108C20.5446 7.88861 20.2902 7.99397 20.025 7.99397Z" fill="currentColor" />
-      <path d="M20.018 12.994L4.01799 12.97C3.75277 12.97 3.49842 12.8646 3.31088 12.6771C3.12334 12.4895 3.01799 12.2352 3.01799 11.97C3.01799 11.7048 3.12334 11.4504 3.31088 11.2629C3.49842 11.0753 3.75277 10.97 4.01799 10.97L20.018 10.994C20.2832 10.994 20.5376 11.0993 20.7251 11.2869C20.9126 11.4744 21.018 11.7288 21.018 11.994C21.018 12.2592 20.9126 12.5135 20.7251 12.7011C20.5376 12.8886 20.2832 12.994 20.018 12.994Z" fill="currentColor" />
-      <path d="M20.011 17.994L4.01099 17.97C3.74577 17.97 3.49142 17.8646 3.30388 17.6771C3.11634 17.4895 3.01099 17.2352 3.01099 16.97C3.01099 16.7048 3.11634 16.4504 3.30388 16.2629C3.49142 16.0753 3.74577 15.97 4.01099 15.97L20.011 15.994C20.2762 15.994 20.5306 16.0993 20.7181 16.2869C20.9056 16.4744 21.011 16.7288 21.011 16.994C21.011 17.2592 20.9056 17.5135 20.7181 17.7011C20.5306 17.8886 20.2762 17.994 20.011 17.994Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function CanvasPageL1MenuFlyout({ open, items, onClose, shell, anchorRef }) {
-  const panelRef = useRef(null);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-
-  const updatePosition = React.useCallback(() => {
-    const anchorEl = anchorRef && anchorRef.current;
-    if (!anchorEl) return;
-    const rect = anchorEl.getBoundingClientRect();
-    setPos({ top: Math.round(rect.bottom + 6), left: Math.round(rect.left) });
-  }, [anchorRef]);
-
-  useEffect(() => {
-    if (!open) return;
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) return;
-    let removeListener = null;
-    const timer = window.setTimeout(() => {
-      const onPointerDown = (event) => {
-        const target = event.target;
-        if (panelRef.current && panelRef.current.contains(target)) return;
-        if (target && typeof target.closest === "function" && target.closest("[data-canvas-l1-menu-trigger]")) return;
-        onClose();
-      };
-      window.addEventListener("mousedown", onPointerDown);
-      removeListener = () => window.removeEventListener("mousedown", onPointerDown);
-    }, 0);
-    return () => {
-      window.clearTimeout(timer);
-      if (removeListener) removeListener();
-    };
-  }, [open, onClose]);
-
-  if (!open || !items || !items.length || typeof ReactDOM.createPortal !== "function") return null;
-
-  const panel = (
-    <div
-      ref={panelRef}
-      style={{
-        position: "fixed",
-        top: pos.top,
-        left: pos.left,
-        width: 220,
-        maxHeight: "min(360px, 50vh)",
-        overflowY: "auto",
-        zIndex: 20000,
-        backgroundColor: shell.navBg,
-        border: "1px solid " + shell.canvasDivider,
-        borderRadius: 6,
-        boxShadow: shell.isNazgul ? "0 8px 24px rgba(0,0,0,0.45)" : "0 4px 16px rgba(43,49,53,0.12)",
-        padding: "8px",
-        boxSizing: "border-box",
-      }}
-    >
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {items.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => {
-              if (typeof item.onSelect === "function") item.onSelect();
-              onClose();
-            }}
-            style={{
-              width: "100%",
-              border: "none",
-              borderRadius: 6,
-              backgroundColor: item.isActive ? shell.activeRowBg : "transparent",
-              color: item.isActive ? shell.navTextActive : shell.navTextInactive,
-              fontFamily: FONT,
-              fontSize: NAV_L1_FONT_SIZE,
-              fontWeight: item.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-              lineHeight: NAV_LABEL_LINE_HEIGHT,
-              padding: "7px 10px",
-              paddingLeft: 10 + (item.indentPx || 0),
-              display: "flex",
-              alignItems: "center",
-              textAlign: "left",
-              cursor: "pointer",
-              transition: "background-color 120ms ease",
-            }}
-            onMouseEnter={(e) => { if (!item.isActive) e.currentTarget.style.backgroundColor = shell.hoverBg; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = item.isActive ? shell.activeRowBg : "transparent"; }}
-          >
-            <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.label}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
-  return ReactDOM.createPortal(panel, document.body);
 }
 
 const D_NAV_PANEL_OUTER_X = 3.5;
@@ -3698,22 +3581,12 @@ function CanvasPlaceholderWidgets({ marginTop = 12 }) {
   );
 }
 
-// ─── Nav item — responsive to collapse ───
-function MoonNavIcon({ filled = false, size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: "block" }}>
-      {filled ? (
-        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" fill="currentColor" />
-      ) : (
-        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" stroke="currentColor" strokeWidth="1.5" fill="none" />
-      )}
-    </svg>
-  );
-}
-
 const BOOKMARKS_FOCUS_TOOLTIP_DELAY_MS = 800;
 const BOOKMARKS_FOCUS_TOOLTIP_ENTER = "Enter focus mode";
 const BOOKMARKS_FOCUS_TOOLTIP_EXIT = "Exit focus mode";
+const BOOKMARKS_FOCUS_TOGGLE_TRACK_W = 28;
+const BOOKMARKS_FOCUS_TOGGLE_TRACK_H = 16;
+const BOOKMARKS_FOCUS_TOGGLE_THUMB = 12;
 
 function BookmarksFocusTrailingControls({ active, onToggle }) {
   const shell = useShell();
@@ -3721,8 +3594,10 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   const [tooltip, setTooltip] = useState(null);
   const tooltipTimerRef = useRef(null);
   const groupRef = useRef(null);
-  const iconColor = active ? shell.navTextActive : shell.navTextInactive;
   const tooltipLabel = active ? BOOKMARKS_FOCUS_TOOLTIP_EXIT : BOOKMARKS_FOCUS_TOOLTIP_ENTER;
+  const trackColor = active
+    ? BRAND_PRIMARY
+    : (shell.isNazgul ? "rgba(255,255,255,0.22)" : "#C3CED5");
 
   const clearTooltipTimer = () => {
     if (tooltipTimerRef.current) {
@@ -3751,23 +3626,6 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   };
 
   useEffect(() => () => clearTooltipTimer(), []);
-
-  const moonButtonStyle = {
-    width: NAV_ICON,
-    height: NAV_ICON,
-    margin: 0,
-    padding: 0,
-    border: "none",
-    borderRadius: 6,
-    background: active ? shell.activeRowBg : (groupHovered ? shell.activeRowBg : "transparent"),
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    color: iconColor,
-    flexShrink: 0,
-    transition: "background-color 150ms ease",
-  };
 
   const tooltipNode = tooltip ? (
     <div
@@ -3813,12 +3671,52 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
       >
         <button
           type="button"
+          role="switch"
+          aria-checked={active}
           aria-label={tooltipLabel}
-          aria-pressed={active}
           onClick={onToggle}
-          style={moonButtonStyle}
+          style={{
+            width: NAV_ICON,
+            height: NAV_ICON,
+            margin: 0,
+            padding: 0,
+            border: "none",
+            borderRadius: 6,
+            background: groupHovered && !active ? shell.activeRowBg : "transparent",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+            transition: "background-color 150ms ease",
+          }}
         >
-          <MoonNavIcon filled={active} size={16} />
+          <span
+            aria-hidden="true"
+            style={{
+              width: BOOKMARKS_FOCUS_TOGGLE_TRACK_W,
+              height: BOOKMARKS_FOCUS_TOGGLE_TRACK_H,
+              borderRadius: 999,
+              backgroundColor: trackColor,
+              padding: 2,
+              boxSizing: "border-box",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: active ? "flex-end" : "flex-start",
+              transition: "background-color 150ms ease",
+            }}
+          >
+            <span
+              style={{
+                width: BOOKMARKS_FOCUS_TOGGLE_THUMB,
+                height: BOOKMARKS_FOCUS_TOGGLE_THUMB,
+                borderRadius: "50%",
+                backgroundColor: "#FFFFFF",
+                boxShadow: "0 1px 2px rgba(43, 49, 53, 0.18)",
+                flexShrink: 0,
+              }}
+            />
+          </span>
         </button>
       </div>
       {tooltipNode && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(tooltipNode, document.body) : tooltipNode}
@@ -8726,8 +8624,6 @@ function App() {
   const [cRailSettingsHovered, setCRailSettingsHovered] = useState(false);
   const [settingsPanelOpen, setSettingsPanelOpen] = useState(false);
   const [settingsPanelActiveSpoke, setSettingsPanelActiveSpoke] = useState("Company");
-  const [canvasL1MenuOpen, setCanvasL1MenuOpen] = useState(false);
-  const canvasL1MenuTriggerRef = useRef(null);
   const [createFlyoutOpen, setCreateFlyoutOpen] = useState(false);
   const [createHoverSuspended, setCreateHoverSuspended] = useState(false);
   const [createMenuExpanded, setCreateMenuExpanded] = useState(false);
@@ -10865,99 +10761,6 @@ function App() {
     if (index >= breadcrumbs.length - 1) return;
     navigateToL0Default(crumb);
   };
-  const canvasPageL1Menu = (() => {
-    if (isVariantC) return null;
-
-    if (reportsSelection || activeFixed === "Reports") {
-      const items = [];
-      reportsNavConfig.forEach((entry) => {
-        if (entry.children) {
-          entry.children.forEach((child) => {
-            items.push({
-              key: "reports:" + entry.name + ":" + child,
-              label: child,
-              indentPx: 8,
-              isActive: !!(reportsSelection && reportsSelection.l1 === entry.name && reportsSelection.l2 === child),
-              onSelect: () => handleReportClick(entry.name, child),
-            });
-          });
-        } else {
-          items.push({
-            key: "reports:" + entry.name,
-            label: entry.name,
-            isActive: !!(reportsSelection && reportsSelection.l1 === entry.name && !reportsSelection.l2),
-            onSelect: () => handleReportClick(entry.name),
-          });
-        }
-      });
-      return items.length ? { items } : null;
-    }
-
-    if (appStoreSelection || activeFixed === "App Store") {
-      const items = appStoreNavItems.map((name) => ({
-        key: "app-store:" + name,
-        label: name,
-        isActive: appStoreSelection === name,
-        onSelect: () => handleAppStoreClick(name),
-      }));
-      return items.length ? { items } : null;
-    }
-
-    if (inboxSelection || activeFixed === "Inbox") {
-      const items = inboxNavItems.map((name) => ({
-        key: "inbox:" + name,
-        label: name,
-        isActive: inboxSelection === name,
-        onSelect: () => handleInboxSubClick(name),
-      }));
-      return items.length ? { items } : null;
-    }
-
-    if (feedSelection || activeFixed === "Feed") {
-      const items = feedNavItems.map((name) => ({
-        key: "feed:" + name,
-        label: name,
-        isActive: feedSelection === name,
-        onSelect: () => {
-          setFeedSelection(name);
-          setActiveFixed("Feed");
-        },
-      }));
-      return items.length ? { items } : null;
-    }
-
-    if (shortcutsSelection || activeFixed === "Bookmarks") {
-      const items = bookmarkItems.map((entry) => ({
-        key: entry.key || ("bookmark:" + entry.label),
-        label: entry.label,
-        isActive: shortcutsSelection === entry.label,
-        onSelect: () => handleShortcutClick(entry),
-      }));
-      return items.length ? { items } : null;
-    }
-
-    const subEntry = Object.entries(activeSubItems || {})[0];
-    if (subEntry && subEntry[0] && (APP_L0_NAMES.includes(subEntry[0]) || Object.prototype.hasOwnProperty.call(appSubItems, subEntry[0]))) {
-      const l0Name = subEntry[0];
-      const pages = getAppSubItems(l0Name);
-      const items = pages.map((page) => ({
-        key: l0Name + ":" + page,
-        label: page,
-        isActive: activeSubItems[l0Name] === page,
-        onSelect: () => handleSubItemClick(l0Name, page),
-      }));
-      return items.length ? { items } : null;
-    }
-
-    return null;
-  })();
-  const showCanvasPageL1Menu = !isVariantC && collapsed && !!(canvasPageL1Menu && canvasPageL1Menu.items.length);
-  useEffect(() => {
-    if (!showCanvasPageL1Menu) setCanvasL1MenuOpen(false);
-  }, [showCanvasPageL1Menu]);
-  useEffect(() => {
-    setCanvasL1MenuOpen(false);
-  }, [pageHeaderContext.title, collapsed]);
   const bookmarkCurrentPageFromCanvas = () => {
     const crumbs = pageHeaderContext.breadcrumbs;
     if (!crumbs || crumbs.length === 0) return;
@@ -13271,47 +13074,6 @@ function App() {
               <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : 76, flexShrink: 0, display: "flex", flexDirection: "column" }}>
                 <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : 20, display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: "hidden", position: "relative" }}>
-                    {!isVariantC ? (
-                      <div
-                        aria-hidden={!showCanvasPageL1Menu}
-                        style={{
-                          flexShrink: 0,
-                          width: showCanvasPageL1Menu ? (CANVAS_PAGE_L1_MENU_BTN_SIZE + CANVAS_PAGE_L1_MENU_GAP) : 0,
-                          marginRight: showCanvasPageL1Menu ? 0 : 0,
-                          overflow: "hidden",
-                          transition: CANVAS_PAGE_L1_MENU_SLOT_TRANSITION,
-                        }}
-                      >
-                        <button
-                          ref={canvasL1MenuTriggerRef}
-                          type="button"
-                          data-canvas-l1-menu-trigger
-                          aria-label={canvasL1MenuOpen ? "Close page list" : "Show pages in this section"}
-                          aria-expanded={canvasL1MenuOpen}
-                          onClick={() => setCanvasL1MenuOpen((prev) => !prev)}
-                          onMouseDown={(event) => event.stopPropagation()}
-                          style={{
-                            width: CANVAS_PAGE_L1_MENU_BTN_SIZE,
-                            height: CANVAS_PAGE_L1_MENU_BTN_SIZE,
-                            border: "none",
-                            background: "transparent",
-                            padding: 0,
-                            margin: 0,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
-                            color: shell.textPrimary,
-                            flexShrink: 0,
-                            opacity: showCanvasPageL1Menu ? 1 : 0,
-                            transform: showCanvasPageL1Menu ? "translateX(0)" : ("translateX(-" + (CANVAS_PAGE_L1_MENU_BTN_SIZE + 12) + "px)"),
-                            transition: CANVAS_PAGE_L1_MENU_BTN_TRANSITION,
-                          }}
-                        >
-                          <CanvasPageL1MenuIcon />
-                        </button>
-                      </div>
-                    ) : null}
                     <div style={{ display: "flex", alignItems: "center", gap: 6, overflow: "hidden", color: shell.canvasBreadcrumb, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "20px", minWidth: 0, flex: 1 }}>
                       {pageBreadcrumbs.map((crumb, idx) => (
                         <React.Fragment key={crumb + ":" + idx}>
@@ -13350,15 +13112,6 @@ function App() {
                       ))}
                     </div>
                   </div>
-                  {!isVariantC && showCanvasPageL1Menu ? (
-                    <CanvasPageL1MenuFlyout
-                      open={canvasL1MenuOpen}
-                      items={canvasPageL1Menu.items}
-                      onClose={() => setCanvasL1MenuOpen(false)}
-                      shell={shell}
-                      anchorRef={canvasL1MenuTriggerRef}
-                    />
-                  ) : null}
                   {!isVariantC ? (
                   <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8 }}>
                     <button
