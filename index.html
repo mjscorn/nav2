@@ -3070,7 +3070,7 @@ function AddNewBookmarkRow({ onClick }) {
         <AddShortcutPlusIcon size={12} />
       </span>
       <span style={{ minWidth: 0, flex: 1, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        Add new
+        Add new bookmark
       </span>
     </div>
   );
@@ -11067,7 +11067,11 @@ function App() {
               <AnimatedNavSection
                 isOpen={inlineExpanded}
                 collapsed={collapsed}
-                measureDep={rows.length}
+                measureDep={
+                  item.name === "Bookmarks"
+                    ? rows.length + (bookmarksFocusMode ? 0 : 1)
+                    : rows.length
+                }
                 heightTransitionMs={item.name === "Bookmarks" ? BOOKMARKS_FOCUS_TRANSITION_MS : 220}
               >
                 {rows.map((entry) => (
