@@ -1967,6 +1967,7 @@ const OMNI_PANEL_DEFAULT_WIDTH_PX = 360;
 const OMNI_PANEL_MAX_WIDTH_PERCENT = 55;
 const OMNI_RESIZE_HANDLE_WIDTH = 8;
 const CANVAS_SHELL_INSET = 6;
+const HYBRID_OS_CONCENTRIC_CORNER_RADIUS = MACOS_WINDOW_CORNER_RADIUS - CANVAS_SHELL_INSET;
 const OMNI_STARTER_PROMPTS = [
   { id: "profit-loss", headline: "Your net profit in December 2025 was $2,875.", cta: "Summarize my profit and loss last month" },
   { id: "find-customers", headline: "Northwest Catering is your top customer from the last 30 days.", cta: "Ways to find new customers." },
@@ -2152,7 +2153,7 @@ function OmniAiSidePanelDock({
           minWidth: 0,
         }}
       >
-        <div className={"omni-panel-root" + (loaded ? " loaded" : "")} style={{ border: D_SURFACE_BORDER }}>
+        <div className={"omni-panel-root" + (loaded ? " loaded" : "")} style={{ border: D_SURFACE_BORDER, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 6, borderBottomRightRadius: HYBRID_OS_CONCENTRIC_CORNER_RADIUS }}>
           <div className="omni-panel-header">
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
               <button type="button" className="omni-panel-icon-btn" aria-label="Collapse panel" onClick={onClose}>
@@ -8910,7 +8911,7 @@ function App() {
   const hybridCanvasInset = 6;
   const hybridCanvasCornerRadius = 6;
   const hybridCanvasBottomRightRadius = (!isVariantC && !omniAiPanelOpen)
-    ? MACOS_WINDOW_CORNER_RADIUS - hybridCanvasInset
+    ? HYBRID_OS_CONCENTRIC_CORNER_RADIUS
     : hybridCanvasCornerRadius;
   const contentAreaLeftMargin = (isVariantC && settingsPanelOpen) ? 240 : 20;
   const shell = buildShell(shellThemeId);
