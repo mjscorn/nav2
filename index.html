@@ -1004,6 +1004,12 @@ const FONT_DEMI = "'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkM
 
 const NAV_EXPANDED = 240;
 const NAV_COLLAPSED = 48;
+const COLLAPSED_NAV_PEEK_GRABBER_INSET = 4;
+const COLLAPSED_NAV_PEEK_GRABBER_THICKNESS = 4;
+const COLLAPSED_NAV_PEEK_GRABBER_GAP = 4;
+const COLLAPSED_NAV_PEEK_EDGE_WIDTH = COLLAPSED_NAV_PEEK_GRABBER_INSET + COLLAPSED_NAV_PEEK_GRABBER_THICKNESS + COLLAPSED_NAV_PEEK_GRABBER_GAP;
+const COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT = 60;
+const COLLAPSED_NAV_PEEK_SLIDE_MS = 220;
 const L1_PANEL_DEFAULT_WIDTH = NAV_EXPANDED - NAV_COLLAPSED;
 const L1_PANEL_MIN_WIDTH = 80;
 const L1_PANEL_MAX_WIDTH = 320;
@@ -1039,6 +1045,9 @@ const SEARCH_BAR_LABEL_COMPACT = "Search";
 const SEARCH_BAR_LABEL_FONT_SIZE = 12;
 const SEARCH_BAR_CONTENT_SHRINK_BUFFER = 2;
 const BOOKMARKS_FOCUS_TRANSITION_MS = 320;
+const NAV_COLLAPSED_TOOLTIP_OFFSET_X = 8;
+const BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS = [40, 90];
+const BOOKMARKS_FOCUS_EXIT_SETTLE_MS = Math.max(...BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS) + BOOKMARKS_FOCUS_TRANSITION_MS;
 function measureSearchBarLabelCompact(barEl, fullLabelWidthRef, contentGap) {
   if (!barEl) return false;
   const barStyle = window.getComputedStyle(barEl);
@@ -2929,8 +2938,10 @@ function SubItem({
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const hasBookmark = typeof onBookmark === "function";
-  // Bookmark icon is hover-only everywhere; fill state still reflects isBookmarked on hover.
-  const showBookmarkButton = hasBookmark && hovered && !disableHover;
+  // Platform/app L1 rows keep filled bookmarks visible; Bookmarks panel and dropdown stay hover-only.
+  const showBookmarkButton = hasBookmark && !disableHover && (
+    hovered || (isBookmarked && !bookmarkAlwaysFilled)
+  );
   const bookmarkFilled = isBookmarked || bookmarkAlwaysFilled;
   const showHoverBg = !disableHover && hovered && !isActive && !isSearchFocused;
   return (
@@ -3070,7 +3081,7 @@ function AddNewBookmarkRow({ onClick }) {
         <AddShortcutPlusIcon size={12} />
       </span>
       <span style={{ minWidth: 0, flex: 1, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        Add new bookmark
+        Add new
       </span>
     </div>
   );
@@ -3204,17 +3215,26 @@ function ClickInfoTooltip({ label }) {
   );
 }
 
-function Tooltip({ label, enabled, placement = "right", children }) {
+function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIconSlot = false, children }) {
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0, transform: "translateY(-50%)" });
   const timerRef = useRef(null);
   const elRef = useRef(null);
 
+  const getAnchorRect = React.useCallback(() => {
+    if (!elRef.current) return null;
+    if (anchorToIconSlot) {
+      const iconSlot = elRef.current.querySelector(".nav-item-icon-slot");
+      if (iconSlot) return iconSlot.getBoundingClientRect();
+    }
+    return elRef.current.getBoundingClientRect();
+  }, [anchorToIconSlot]);
+
   const handleEnter = () => {
     if (!enabled) return;
     timerRef.current = setTimeout(() => {
-      if (elRef.current) {
-        const r = elRef.current.getBoundingClientRect();
+      const r = getAnchorRect();
+      if (r) {
         if (placement === "below") {
           const margin = 12;
           const gap = 8;
@@ -3222,7 +3242,7 @@ function Tooltip({ label, enabled, placement = "right", children }) {
           left = Math.max(margin, Math.min(left, window.innerWidth - margin));
           setPos({ top: r.bottom + gap, left, transform: "translateX(-50%)" });
         } else {
-          setPos({ top: r.top + r.height / 2, left: r.right + 4, transform: "translateY(-50%)" });
+          setPos({ top: r.top + r.height / 2, left: r.right + offsetX, transform: "translateY(-50%)" });
         }
       }
       setShow(true);
@@ -3233,29 +3253,44 @@ function Tooltip({ label, enabled, placement = "right", children }) {
     setShow(false);
   };
 
+  const dismissTooltip = React.useCallback(() => {
+    clearTimeout(timerRef.current);
+    setShow(false);
+  }, []);
+
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   useEffect(() => {
-    if (!enabled) setShow(false);
-  }, [enabled]);
+    if (!enabled) dismissTooltip();
+  }, [enabled, dismissTooltip]);
+
+  useEffect(() => {
+    const onDismiss = () => dismissTooltip();
+    document.addEventListener("hybrid-nav-dismiss-tooltips", onDismiss);
+    return () => document.removeEventListener("hybrid-nav-dismiss-tooltips", onDismiss);
+  }, [dismissTooltip]);
+
+  const tooltipNode = show && enabled ? (
+    <div style={{
+      position: "fixed", top: pos.top, left: pos.left,
+      transform: pos.transform,
+      backgroundColor: "#2B2D30", color: "white",
+      fontSize: 12, fontFamily: "'Avenir Next forINTUIT', 'Avenir Next', sans-serif", fontWeight: 400,
+      padding: "4px 10px", borderRadius: 5, whiteSpace: "nowrap",
+      pointerEvents: "none", zIndex: 9999,
+      animation: "tooltipIn 150ms ease-out",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
+    }}>
+      {label}
+    </div>
+  ) : null;
 
   return (
-    <div ref={elRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave} style={{ display: "flex" }}>
+    <div ref={elRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave} onPointerDown={dismissTooltip} style={{ display: "flex" }}>
       {children}
-      {show && enabled && (
-        <div style={{
-          position: "fixed", top: pos.top, left: pos.left,
-          transform: pos.transform,
-          backgroundColor: "#2B2D30", color: "white",
-          fontSize: 12, fontFamily: "'Avenir Next forINTUIT', 'Avenir Next', sans-serif", fontWeight: 400,
-          padding: "4px 10px", borderRadius: 5, whiteSpace: "nowrap",
-          pointerEvents: "none", zIndex: 9999,
-          animation: "tooltipIn 150ms ease-out",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
-        }}>
-          {label}
-        </div>
-      )}
+      {tooltipNode && typeof ReactDOM.createPortal === "function"
+        ? ReactDOM.createPortal(tooltipNode, document.body)
+        : tooltipNode}
     </div>
   );
 }
@@ -6389,24 +6424,25 @@ function NavPinnedBottomFocusRow({ visible, delayMs, children }) {
   );
 }
 
-function NavPinnedBottomControls({ bookmarksFocusMode, collapsed, onCustomize, onAddBookmark, onBookmarkCurrentPage }) {
+function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, onCustomize, onAddBookmark, onBookmarkCurrentPage }) {
   const customizeTransition = `opacity ${BOOKMARKS_FOCUS_TRANSITION_MS}ms ease`;
-  const slotHeight = bookmarksFocusMode ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H;
+  const hideCustomize = bookmarksFocusMode || deferNormalBottomUi;
+  const slotHeight = hideCustomize ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H;
   return (
     <div
       className="nav-pinned-bottom-slot"
-      style={{ height: slotHeight }}
+      style={{ height: slotHeight, transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` }}
     >
       <div
         className="nav-pinned-bottom-panel nav-pinned-bottom-panel--customize"
         style={{
           height: NAV_ROW_MIN_H,
           transition: customizeTransition,
-          opacity: bookmarksFocusMode ? 0 : 1,
-          pointerEvents: bookmarksFocusMode ? "none" : "auto",
+          opacity: hideCustomize ? 0 : 1,
+          pointerEvents: hideCustomize ? "none" : "auto",
         }}
       >
-        <Tooltip label="Customize" enabled={collapsed}>
+        <Tooltip label="Customize" enabled={collapsed && !suppressCollapsedTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
           <CustomizeButton collapsed={collapsed} onClick={onCustomize} />
         </Tooltip>
       </div>
@@ -6414,7 +6450,7 @@ function NavPinnedBottomControls({ bookmarksFocusMode, collapsed, onCustomize, o
         className="nav-pinned-bottom-panel nav-pinned-bottom-panel--focus"
         style={{ height: NAV_ROW_MIN_H * 2 }}
       >
-        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={40}>
+        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[0]}>
           <Tooltip label="Add current page" enabled={collapsed}>
             <NavItem
               icon={<PagesNavIcon />}
@@ -6424,7 +6460,7 @@ function NavPinnedBottomControls({ bookmarksFocusMode, collapsed, onCustomize, o
             />
           </Tooltip>
         </NavPinnedBottomFocusRow>
-        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={90}>
+        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[1]}>
           <Tooltip label="Add new bookmark" enabled={collapsed}>
             <NavItem
               icon={<NavFocusAddNewIcon />}
@@ -6919,9 +6955,10 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
   const panel = isOpen ? (
     <div
       ref={menuRef}
-      className={shell.isNazgul ? "profile-flyout--nazgul" : undefined}
+      className={"create-flyout-menu" + (shell.isNazgul ? " profile-flyout--nazgul" : "")}
       onPointerEnter={onMenuPointerEnter}
       onPointerLeave={onMenuPointerLeave}
+      onPointerDown={() => document.dispatchEvent(new CustomEvent("hybrid-nav-dismiss-tooltips"))}
       onClick={(e) => e.stopPropagation()}
       style={{
         position: "fixed",
@@ -7187,7 +7224,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
   );
 }
 
-function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null }) {
+function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null, onPeekExpandNav = null }) {
   const anchorRef = useRef(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [createLauncherModalOpen, setCreateLauncherModalOpen] = useState(false);
@@ -7289,6 +7326,7 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
   };
 
   const handleRowClick = () => {
+    if (typeof onPeekExpandNav === "function") onPeekExpandNav();
     clearCreateFlyoutHoverTimers();
     if (flyoutOpen && menuExpanded) {
       if (typeof setMenuExpanded === "function") setMenuExpanded(false);
@@ -7309,7 +7347,7 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
       onPointerEnter={scheduleCreateFlyoutOpen}
       onPointerLeave={handleCreatePointerLeave}
     >
-      <Tooltip label="Create new" enabled={collapsed && !flyoutOpen}>
+      <Tooltip label="Create new" enabled={collapsed && !flyoutOpen} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
         <div ref={anchorRef} style={{ width: "100%", position: "relative" }}>
           <CreateNavButton collapsed={collapsed} flyoutOpen={flyoutOpen} menuExpanded={menuExpanded} onClick={handleRowClick} />
         </div>
@@ -7983,7 +8021,7 @@ function FlyoutItem({ label, isActive, onClick, paddingLeft = 12 }) {
   );
 }
 
-function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onOpenBookmarksWindow, onAddBookmark, onToggleShortcut, shortcutBurstKey, sourceCollapsed = true }) {
+function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, shortcutBurstKey, sourceCollapsed = true }) {
   const shell = useShell();
   const primaryMenuRef = useRef(null);
   const secondaryMenuRef = useRef(null);
@@ -8088,8 +8126,10 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
   const primaryMenu = (
     <div
       ref={primaryMenuRef}
+      className="hover-nav-flyout-menu"
       onPointerEnter={onMenuPointerEnter}
       onPointerLeave={onMenuPointerLeave}
+      onPointerDown={() => document.dispatchEvent(new CustomEvent("hybrid-nav-dismiss-tooltips"))}
       onClick={(e) => e.stopPropagation()}
       style={{
         position: "fixed",
@@ -8110,37 +8150,19 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
     >
       {/* Title only when the source item is icon-only (collapsed rail). When the
           source row already shows its label (expanded nav, or the All-apps
-          submenu source), the title duplicates it, so hide it. The Bookmarks
-          new-window action still shows when relevant. */}
+          submenu source), the title duplicates it, so hide it. */}
       {(() => {
         // EXPERIMENT (B): flyout shows the L0 title only when the rail is icon-only
         // (collapsed). When the rail is expanded (icons + titles), the row already shows
         // its label, so the flyout lists L1 items only — no title. Exception: in B the
         // Bookmarks flyout always shows its title.
         const showTitle = !isMoreAppsFlyout && (sourceCollapsed || (!IS_VARIANT_C && label === "Bookmarks"));
-        const showAction = label === "Bookmarks";
-        if (!showTitle && !showAction) return null;
+        if (!showTitle) return null;
         return (
-          <div style={{ padding: "12px 14px", borderBottom: "1px solid #eef1f3", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: showTitle ? "space-between" : "flex-end", gap: 8 }}>
-            {showTitle ? (
-              <div style={{ minWidth: 0, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: NAV_TEXT_ACTIVE, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {displayLabel}
-              </div>
-            ) : null}
-            {showAction ? (
-              <button
-                type="button"
-                aria-label="Open bookmarks in new window"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (typeof onOpenBookmarksWindow === "function") onOpenBookmarksWindow();
-                  if (typeof onClose === "function") onClose();
-                }}
-                style={{ border: "none", background: "transparent", padding: 0, margin: 0, width: 20, height: 20, color: TEXT_PRIMARY, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-              >
-                <OpenInNewWindowIcon size={20} />
-              </button>
-            ) : null}
+          <div style={{ padding: "12px 14px", borderBottom: "1px solid #eef1f3", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <div style={{ minWidth: 0, fontFamily: FONT_DEMI, fontWeight: NAV_L0_FONT_WEIGHT_ACTIVE, fontSize: NAV_L0_FONT_SIZE, color: NAV_TEXT_ACTIVE, lineHeight: NAV_LABEL_LINE_HEIGHT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {displayLabel}
+            </div>
           </div>
         );
       })()}
@@ -8294,8 +8316,10 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
   const secondaryMenu = hasAllAppsSecondary ? (
     <div
       ref={secondaryMenuRef}
+      className="hover-nav-flyout-menu"
       onPointerEnter={onMenuPointerEnter}
       onPointerLeave={onMenuPointerLeave}
+      onPointerDown={() => document.dispatchEvent(new CustomEvent("hybrid-nav-dismiss-tooltips"))}
       onClick={(e) => e.stopPropagation()}
       style={{
         position: "fixed",
@@ -8646,6 +8670,9 @@ function App() {
   // B: persistent platform-section expansion state (supports multiple open sections).
   const [openPlatformSections, setOpenPlatformSections] = useState({});
   const [bookmarksFocusMode, setBookmarksFocusMode] = useState(false);
+  const [bookmarksFocusExitAnimating, setBookmarksFocusExitAnimating] = useState(false);
+  const bookmarksFocusExitTimerRef = useRef(null);
+  const bookmarksFocusNavCollapsed = bookmarksFocusMode || bookmarksFocusExitAnimating;
   const [hoverFlyoutPos, setHoverFlyoutPos] = useState({ left: 0, top: 0 });
   const [hoverFlyoutAnchorRect, setHoverFlyoutAnchorRect] = useState(null);
   const [homeChatPrompt, setHomeChatPrompt] = useState("");
@@ -8681,6 +8708,10 @@ function App() {
   const shellSnapshotRef = useRef("qbo");
   const [navRevealMode, setNavRevealMode] = useState("button");
   const hoverNavCollapseTimerRef = useRef(null);
+  const [collapsedNavPeekActive, setCollapsedNavPeekActive] = useState(false);
+  const collapsedNavPeekDismissTimerRef = useRef(null);
+  const collapsedPeekL1FlyoutRef = useRef(false);
+  const hybridContentColumnRef = useRef(null);
   const [compactUtils, setCompactUtils] = useState(false);
   const [headerSearchWidth, setHeaderSearchWidth] = useState(HEADER_SEARCH_MAX_WIDTH);
   const [searchNarrow, setSearchNarrow] = useState(false);
@@ -8987,18 +9018,25 @@ function App() {
     };
   }, [appDragName]);
 
-  const hybridNavHidden = !isVariantC && collapsed;
+  const collapsedNavPeekVisible = !isVariantC && collapsed && collapsedNavPeekActive;
+  const hybridNavHidden = !isVariantC && collapsed && !collapsedNavPeekActive;
   const navWidth = isVariantC
     ? (collapsed ? NAV_COLLAPSED : NAV_EXPANDED)
-    : (hybridNavHidden ? 0 : bNavWidth);
+    : (hybridNavHidden ? 0 : (collapsed ? NAV_COLLAPSED : bNavWidth));
   const allowMultipleOpenInB = !isVariantC && sectionBehavior === "multiple";
   const rowNavigatesOnClickInB = !isVariantC && rowBehavior === "navigateAndOpen";
   const canvasLeftInset = 6;
   const hybridCanvasInset = 6;
+  const hybridCanvasLeftPadding = (!isVariantC && hybridNavHidden)
+    ? COLLAPSED_NAV_PEEK_EDGE_WIDTH
+    : (isVariantC ? canvasLeftInset : hybridCanvasInset);
+  const collapsedNavFlyoutSuppressesTooltips = collapsed && (!!hoverFlyoutNavName || createFlyoutOpen);
   const hybridCanvasCornerRadius = 6;
-  const hybridCanvasBottomRightRadius = (!isVariantC && !omniAiPanelOpen)
+  const hybridCanvasOsConcentricRadius = (!isVariantC && !omniAiPanelOpen)
     ? HYBRID_OS_CONCENTRIC_CORNER_RADIUS
     : hybridCanvasCornerRadius;
+  const hybridCanvasBottomRightRadius = hybridCanvasOsConcentricRadius;
+  const hybridCanvasBottomLeftRadius = hybridCanvasCornerRadius;
   const contentAreaLeftMargin = (isVariantC && settingsPanelOpen) ? 240 : 20;
   const shell = buildShell(shellThemeId);
   const navFlyoutSurface = shell.navBg;
@@ -9112,6 +9150,28 @@ function App() {
   const handleFixedClick = (name) => {
     setSettingsPanelOpen(false);
     setCollapsed(false);
+    setActiveFixed(name);
+    setActiveSubItems({});
+    setFlyoutApp(null);
+    setReportsSelection(null);
+    setOpenReports(false);
+    setFlyoutReports(false);
+    setShortcutsSelection(null);
+    setOpenShortcuts(false);
+    setFlyoutShortcuts(false);
+    setFeedSelection(null);
+    setOpenFeed(false);
+    setFlyoutFeed(false);
+    setAppStoreSelection(null);
+    setInboxSelection(null);
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    setActivePanelL0(null);
+    setL1PanelIconMode(false);
+    setHoverFlyoutNavName(null);
+  };
+  const handleFixedClickWithoutExpandingNav = (name) => {
+    setSettingsPanelOpen(false);
     setActiveFixed(name);
     setActiveSubItems({});
     setFlyoutApp(null);
@@ -9785,6 +9845,28 @@ function App() {
     setL0HoverPreviewActive(false);
   };
 
+  const openCollapsedPeekL1Flyout = (name, anchorEl) => {
+    if (!anchorEl) return false;
+    const flyoutItems = panelItemsByL0[name] || [];
+    if (!flyoutItems.length && name !== "Bookmarks") return false;
+    if (hoverFlyoutNavName === name && collapsedPeekL1FlyoutRef.current) {
+      clearHoverFlyoutTimers();
+      hoverFlyoutMenuHoveredRef.current = false;
+      collapsedPeekL1FlyoutRef.current = false;
+      setHoverFlyoutNavName(null);
+      setHoverFlyoutAnchorRect(null);
+      return true;
+    }
+    collapsedPeekL1FlyoutRef.current = true;
+    clearHoverFlyoutTimers();
+    positionHoverFlyout(anchorEl);
+    hoverFlyoutMenuHoveredRef.current = false;
+    setHoverFlyoutNavName(name);
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    return true;
+  };
+
   const clearHoverFlyoutTimers = () => {
     clearTimeout(hoverFlyoutOpenTimerRef.current);
     clearTimeout(hoverFlyoutCloseTimerRef.current);
@@ -9833,12 +9915,21 @@ function App() {
 
   const handleHoverFlyoutMenuPointerLeave = () => {
     hoverFlyoutMenuHoveredRef.current = false;
+    if (collapsedPeekL1FlyoutRef.current) return;
     scheduleHoverFlyoutClose();
   };
 
   const scheduleHoverFlyoutOpen = (item, anchorEl, isActive) => {
     clearTimeout(hoverFlyoutCloseTimerRef.current);
     hoverFlyoutCloseTimerRef.current = null;
+    // B: icon peek shows the full collapsed rail — no L1 hover flyouts while peeking.
+    if (!isVariantC && collapsedNavPeekActive) {
+      clearTimeout(hoverFlyoutOpenTimerRef.current);
+      hoverFlyoutOpenTimerRef.current = null;
+      hoverFlyoutTargetRef.current = null;
+      hoverFlyoutAnchorElRef.current = null;
+      return;
+    }
     // B: hover flyouts only when the left rail is collapsed — expand inline to see L1s.
     if (!isVariantC && !collapsed) {
       clearTimeout(hoverFlyoutOpenTimerRef.current);
@@ -9912,7 +10003,7 @@ function App() {
     }));
     item.onPick();
     // B only: clicking an L1 from a platform hover-flyout expands that platform section.
-    if (fromHoverFlyout && !isVariantC && PLATFORM_EXPAND_L0S.has(l0Name)) {
+    if (fromHoverFlyout && !isVariantC && PLATFORM_EXPAND_L0S.has(l0Name) && !collapsedPeekL1FlyoutRef.current) {
       if (allowMultipleOpenInB) {
         setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: true }));
       } else {
@@ -9940,14 +10031,29 @@ function App() {
   };
 
   const toggleBookmarksFocusMode = () => {
+    if (bookmarksFocusExitTimerRef.current) {
+      clearTimeout(bookmarksFocusExitTimerRef.current);
+      bookmarksFocusExitTimerRef.current = null;
+    }
     setBookmarksFocusMode((prev) => {
       const next = !prev;
       if (next) {
+        setBookmarksFocusExitAnimating(false);
         setOpenPlatformSections((sections) => ({ ...sections, Bookmarks: true }));
+      } else {
+        setBookmarksFocusExitAnimating(true);
+        bookmarksFocusExitTimerRef.current = setTimeout(() => {
+          bookmarksFocusExitTimerRef.current = null;
+          setBookmarksFocusExitAnimating(false);
+        }, BOOKMARKS_FOCUS_EXIT_SETTLE_MS);
       }
       return next;
     });
   };
+
+  useEffect(() => () => {
+    if (bookmarksFocusExitTimerRef.current) clearTimeout(bookmarksFocusExitTimerRef.current);
+  }, []);
 
   const toggleAppSectionExpand = (appName) => {
     const isExpanded = allowMultipleOpenInB ? !!openAppsByName[appName] : openApp === appName;
@@ -10583,6 +10689,105 @@ function App() {
       scrollNodeIntoView(sectionNode);
     }
   }, [navPinnedTopHeight, navPinnedBottomHeight]);
+  const dismissCollapsedNavPeek = React.useCallback((immediate = false) => {
+    if (collapsedNavPeekDismissTimerRef.current) {
+      clearTimeout(collapsedNavPeekDismissTimerRef.current);
+      collapsedNavPeekDismissTimerRef.current = null;
+    }
+    const close = () => setCollapsedNavPeekActive(false);
+    if (immediate) {
+      close();
+      return;
+    }
+    collapsedNavPeekDismissTimerRef.current = setTimeout(() => {
+      collapsedNavPeekDismissTimerRef.current = null;
+      close();
+    }, 180);
+  }, []);
+  const showCollapsedNavPeek = React.useCallback(() => {
+    if (isVariantC || !collapsed) return;
+    if (collapsedNavPeekDismissTimerRef.current) {
+      clearTimeout(collapsedNavPeekDismissTimerRef.current);
+      collapsedNavPeekDismissTimerRef.current = null;
+    }
+    clearHoverFlyoutTimers();
+    hoverFlyoutMenuHoveredRef.current = false;
+    setHoverFlyoutNavName(null);
+    setHoverFlyoutAnchorRect(null);
+    setCreateFlyoutOpen(false);
+    setCollapsedNavPeekActive(true);
+  }, [isVariantC, collapsed]);
+  const collapsedIconNavB = !isVariantC && collapsed;
+  const collapsedL0HasFlyout = (l0Name) => {
+    const flyoutItems = panelItemsByL0[l0Name] || [];
+    return flyoutItems.length > 0 || l0Name === "Bookmarks";
+  };
+  const handleCollapsedNavPeekL0Click = React.useCallback((item, anchorEl) => {
+    if (!item) return;
+    const l0Name = item.name;
+    const isApp = !!item.isApp;
+    if (collapsedL0HasFlyout(l0Name) && openCollapsedPeekL1Flyout(l0Name, anchorEl)) return;
+    setHoverFlyoutNavName(null);
+    setHoverFlyoutAnchorRect(null);
+    collapsedPeekL1FlyoutRef.current = false;
+    if (isApp && !item.isThirdParty) {
+      handleSubItemClick(l0Name, getAppDefaultPage(l0Name));
+    } else if (!isApp) {
+      handleFixedClickWithoutExpandingNav(l0Name);
+    }
+    dismissCollapsedNavPeek(true);
+  }, [dismissCollapsedNavPeek]);
+  const handleCollapsedPeekCreateClick = React.useCallback(() => {
+    setCreateHoverSuspended(false);
+  }, []);
+  const isCollapsedPeekPointerTarget = React.useCallback((target) => {
+    if (!target || !(target instanceof Element)) return false;
+    if (navRailRef.current && navRailRef.current.contains(target)) return true;
+    if (target.closest(".hover-nav-flyout-menu")) return true;
+    if (target.closest(".create-flyout-menu")) return true;
+    return false;
+  }, []);
+  const handleCollapsedNavPeekPointerLeave = React.useCallback((event) => {
+    const next = event.relatedTarget;
+    if (next && isCollapsedPeekPointerTarget(next)) return;
+    dismissCollapsedNavPeek(true);
+  }, [dismissCollapsedNavPeek, isCollapsedPeekPointerTarget]);
+  React.useEffect(() => {
+    if (!collapsedNavPeekActive || isVariantC) return undefined;
+    const dismissIfPointerOutsideNav = (clientX, clientY) => {
+      if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
+      const nav = navRailRef.current;
+      if (!nav) {
+        dismissCollapsedNavPeek(true);
+        return;
+      }
+      if (clientX < 0 || clientY < 0 || clientX > window.innerWidth || clientY > window.innerHeight) {
+        dismissCollapsedNavPeek(true);
+        return;
+      }
+      const target = document.elementFromPoint(clientX, clientY);
+      if (!isCollapsedPeekPointerTarget(target)) dismissCollapsedNavPeek(true);
+    };
+    const onPointerMove = (event) => {
+      if (event.buttons > 0) return;
+      dismissIfPointerOutsideNav(event.clientX, event.clientY);
+    };
+    const onPointerLeave = (event) => {
+      if (!event.relatedTarget) dismissCollapsedNavPeek(true);
+    };
+    const onWindowBlur = () => dismissCollapsedNavPeek(true);
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onWindowBlur);
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onWindowBlur);
+    };
+  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
+  React.useEffect(() => {
+    if (!collapsed) setCollapsedNavPeekActive(false);
+  }, [collapsed]);
   React.useLayoutEffect(() => {
     if (globalNavSearchOpen || isVariantC) return;
     const reveal = pendingOverflowNavRevealRef.current;
@@ -10634,8 +10839,15 @@ function App() {
     setCollapsed(false);
   };
 
-  const handleBNavRailPointerLeave = () => {
+  const handleBNavRailPointerLeave = (event) => {
     handleL0RailMouseLeave();
+    if (collapsedNavPeekActive) {
+      const next = event.relatedTarget;
+      if (next && isCollapsedPeekPointerTarget(next)) return;
+      if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
+      dismissCollapsedNavPeek(true);
+      return;
+    }
     if (isVariantC || navRevealMode !== "hover") return;
     if (hoverNavCollapseTimerRef.current) clearTimeout(hoverNavCollapseTimerRef.current);
     hoverNavCollapseTimerRef.current = setTimeout(() => {
@@ -10843,6 +11055,7 @@ function App() {
         activePanelL0: activePanelL0 || null,
         l1PanelIconMode: !!l1PanelIconMode,
       };
+      setCollapsedNavPeekActive(false);
       setCollapsed(true);
       setActivePanelL0(null);
       setL1PanelIconMode(false);
@@ -11006,8 +11219,8 @@ function App() {
       || (item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
     const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
     return (
-      <div key={item.name} style={bExpandedSectionTrailingGap ? { marginBottom: bExpandedSectionTrailingGap } : undefined}>
-        <Tooltip label={itemLabel} enabled={collapsed && hoverFlyoutNavName !== item.name && !isActive && item.name !== "Bookmarks" && item.name !== "More apps"}>
+      <div key={item.name} data-search-section={item.name} style={bExpandedSectionTrailingGap ? { marginBottom: bExpandedSectionTrailingGap } : undefined}>
+        <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
           <NavItem
             icon={item.name === "Bookmarks"
               ? <ShortcutsIcon active={isActive || bookmarksNavIconBurst} pulse={bookmarksNavIconBurst} />
@@ -11024,6 +11237,7 @@ function App() {
             chevronHoverOnly={isVariantC || collapsed}
             forceHoverVisual={isClickFlyoutItem && collapsed && hoverFlyoutNavName === item.name}
             onHoverStart={(anchorEl) => {
+              if (collapsedNavPeekActive) return;
               if (!isClickFlyoutItem || !collapsed) return;
               scheduleHoverFlyoutOpen(item, anchorEl, isActive);
             }}
@@ -11033,6 +11247,10 @@ function App() {
             }}
             onChevronClick={!isVariantC && !collapsed && isClickFlyoutItem && rowNavigatesOnClickInB ? () => togglePlatformSectionExpand(item.name) : null}
             onClick={(event) => {
+              if (collapsedIconNavB) {
+                handleCollapsedNavPeekL0Click({ ...item, isApp: false }, event.currentTarget);
+                return;
+              }
               if (isClickFlyoutItem) {
                 if (!isVariantC && !collapsed) {
                   if (rowNavigatesOnClickInB) handlePlatformL0Click(item.name);
@@ -11069,7 +11287,7 @@ function App() {
                 collapsed={collapsed}
                 measureDep={
                   item.name === "Bookmarks"
-                    ? rows.length + (bookmarksFocusMode ? 0 : 1)
+                    ? rows.length + (bookmarksFocusNavCollapsed ? 0 : 1)
                     : rows.length
                 }
                 heightTransitionMs={item.name === "Bookmarks" ? BOOKMARKS_FOCUS_TRANSITION_MS : 220}
@@ -11106,7 +11324,7 @@ function App() {
                     />
                   )
                 ))}
-                {item.name === "Bookmarks" && !bookmarksFocusMode ? (
+                {item.name === "Bookmarks" && !bookmarksFocusNavCollapsed ? (
                   <AddNewBookmarkRow onClick={() => openCustomizeModal("bookmarks")} />
                 ) : null}
               </AnimatedNavSection>
@@ -11275,7 +11493,7 @@ function App() {
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
-                            <Tooltip label={itemLabel} enabled={collapsed && hoverFlyoutNavName !== item.name && !isActive && item.name !== "Bookmarks" && item.name !== "More apps"}>
+                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                               <NavItem
                                 icon={item.iconFn(isActive)}
                                 label={itemLabel}
@@ -11363,8 +11581,9 @@ function App() {
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
                         closeOtherFlyouts={closeAppSections}
-                        suspendHoverOpen={!isVariantC && createHoverSuspended}
+                        suspendHoverOpen={!isVariantC && (createHoverSuspended || collapsedNavPeekActive)}
                         onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
+                        onPeekExpandNav={!isVariantC && collapsed ? handleCollapsedPeekCreateClick : null}
                         closeHoverFlyouts={() => {
                           setOpenApp(null);
                           setFlyoutApp(null);
@@ -11383,7 +11602,7 @@ function App() {
                   <div style={{ flexShrink: 0, display: "block" }}>
                     <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: NAV_ZONE_LEADING_PADDING, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
-                      <div className={"nav-focus-collapse" + (bookmarksFocusMode ? " is-collapsed" : "")} aria-hidden={bookmarksFocusMode ? true : undefined}>
+                      <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                         <div className="nav-focus-collapse-inner">
                           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                             {primaryNavItems.filter((item) => item.name !== "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
@@ -11395,7 +11614,7 @@ function App() {
                   </React.Fragment>
                 ) : null}
                 <div style={!isVariantC ? { flexShrink: 0, paddingTop: NAV_ZONE_LEADING_PADDING } : undefined}>
-                <div className={"nav-focus-collapse" + (bookmarksFocusMode ? " is-collapsed" : "")} aria-hidden={bookmarksFocusMode ? true : undefined}>
+                <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
                   // Blue insertion line shown between rows during app drag.
@@ -11434,7 +11653,7 @@ function App() {
                           <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, bottom: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
                         ) : null}
                         <div style={{ flex: 1, minWidth: 0 }}>
-                      <Tooltip label={item.name} enabled={collapsed && !iconActive && !hasHoverFlyout}>
+                      <Tooltip label={item.name} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !iconActive && (!hasHoverFlyout || collapsedNavPeekActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                         <NavItem
                           icon={item.iconFn(iconActive)}
                           label={item.name}
@@ -11451,6 +11670,7 @@ function App() {
                           chevronHoverOnly={isVariantC || collapsed}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
+                            if (collapsedNavPeekActive) return;
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
@@ -11462,6 +11682,10 @@ function App() {
                           onClick={(event) => {
                             if (appDragConsumedClickRef.current) {
                               appDragConsumedClickRef.current = false;
+                              return;
+                            }
+                            if (collapsedIconNavB) {
+                              handleCollapsedNavPeekL0Click({ ...item, isApp: true }, event.currentTarget);
                               return;
                             }
                             setHoverFlyoutNavName(null);
@@ -11512,7 +11736,7 @@ function App() {
                   );
                   };
                   const renderMoreAppsToggle = () => (
-                    <Tooltip label={moreAppsExpanded ? "Hide apps" : "Show more apps"} enabled={collapsed}>
+                    <Tooltip label={moreAppsExpanded ? "Hide apps" : "Show more apps"} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={moreAppsExpanded ? "Hide apps" : "Show more apps"}
@@ -11523,7 +11747,14 @@ function App() {
                         forceHoverVisual={showMoreAppsSearchPreview}
                         disableHoverBg={!!appDragName}
                         cursor={appDragName ? "grabbing" : "pointer"}
-                        onClick={() => { if (!appDragName) setMoreAppsExpanded((prev) => !prev); }}
+                        onClick={() => {
+                          if (appDragName) return;
+                          if (collapsedNavPeekActive) {
+                            if (!appDragName) setMoreAppsExpanded((prev) => !prev);
+                            return;
+                          }
+                          setMoreAppsExpanded((prev) => !prev);
+                        }}
                         collapsed={collapsed}
                       />
                     </Tooltip>
@@ -11661,14 +11892,16 @@ function App() {
                       )}
                     </div>
                   </button>
-                  <Tooltip label="Customize" enabled={collapsed}>
+                  <Tooltip label="Customize" enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                     <CustomizeButton collapsed={collapsed} leftMargin={0} rightMargin={0} onClick={() => { setProfileSettingsFlyout(false); setCreateFlyoutOpen(false); setOpenFeed(false); setFlyoutFeed(false); shellSnapshotRef.current = shellThemeId; setCustomizeModalOpen(true); }} />
                   </Tooltip>
                 </div>
               ) : (
                 <NavPinnedBottomControls
                   bookmarksFocusMode={bookmarksFocusMode}
+                  deferNormalBottomUi={bookmarksFocusExitAnimating}
                   collapsed={collapsed}
+                  suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
@@ -11731,7 +11964,51 @@ function App() {
         ) : null}
           </div>
       ) : null}
-      <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
+      <div
+        ref={hybridContentColumnRef}
+        onPointerLeave={!isVariantC && collapsedNavPeekActive ? handleCollapsedNavPeekPointerLeave : undefined}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          position: "relative",
+        }}
+      >
+      {!isVariantC && collapsed && !collapsedNavPeekVisible ? (
+        <div
+          aria-label="Show navigation"
+          onPointerEnter={showCollapsedNavPeek}
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: COLLAPSED_NAV_PEEK_EDGE_WIDTH,
+            zIndex: 130,
+            pointerEvents: "auto",
+            cursor: "pointer",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
+              height: `min(${COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT}px, 20vh)`,
+              borderRadius: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2,
+              backgroundColor: shell.isNazgul ? "rgba(255,255,255,0.28)" : "rgba(43,49,53,0.22)",
+              pointerEvents: "none",
+              transition: "background-color 150ms ease, opacity 150ms ease",
+            }}
+          />
+        </div>
+      ) : null}
       {/* ── Header (variant C only; hybrid global bar lives in canvas) ── */}
       {isVariantC ? (
       <header ref={headerRef} style={{ position: "absolute", top: 8, left: navWidth + canvasLeftInset, right: 6, height: CANVAS_GLOBAL_HEADER_HEIGHT, display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 8, paddingBottom: 8, paddingLeft: 10, paddingRight: 16, boxSizing: "border-box", flexShrink: 0, backgroundColor: shell.canvasBg, borderBottom: "1px solid " + shell.canvasDivider, borderTopLeftRadius: 6, borderTopRightRadius: 6, zIndex: 120 }}>
@@ -11884,7 +12161,7 @@ function App() {
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
-                            <Tooltip label={itemLabel} enabled={collapsed && hoverFlyoutNavName !== item.name && !isActive && item.name !== "Bookmarks" && item.name !== "More apps"}>
+                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                               <NavItem
                                 icon={item.iconFn(isActive)}
                                 label={itemLabel}
@@ -11972,8 +12249,9 @@ function App() {
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
                         closeOtherFlyouts={closeAppSections}
-                        suspendHoverOpen={!isVariantC && createHoverSuspended}
+                        suspendHoverOpen={!isVariantC && (createHoverSuspended || collapsedNavPeekActive)}
                         onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
+                        onPeekExpandNav={!isVariantC && collapsed ? handleCollapsedPeekCreateClick : null}
                         closeHoverFlyouts={() => {
                           setOpenApp(null);
                           setFlyoutApp(null);
@@ -11992,7 +12270,7 @@ function App() {
                   <div style={{ flexShrink: 0, display: "block" }}>
                     <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: NAV_ZONE_LEADING_PADDING, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
-                      <div className={"nav-focus-collapse" + (bookmarksFocusMode ? " is-collapsed" : "")} aria-hidden={bookmarksFocusMode ? true : undefined}>
+                      <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                         <div className="nav-focus-collapse-inner">
                           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                             {primaryNavItems.filter((item) => item.name !== "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
@@ -12004,7 +12282,7 @@ function App() {
                   </React.Fragment>
                 ) : null}
                 <div style={!isVariantC ? { flexShrink: 0, paddingTop: NAV_ZONE_LEADING_PADDING } : undefined}>
-                <div className={"nav-focus-collapse" + (bookmarksFocusMode ? " is-collapsed" : "")} aria-hidden={bookmarksFocusMode ? true : undefined}>
+                <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
                   // Blue insertion line shown between rows during app drag.
@@ -12043,7 +12321,7 @@ function App() {
                           <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, bottom: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
                         ) : null}
                         <div style={{ flex: 1, minWidth: 0 }}>
-                      <Tooltip label={item.name} enabled={collapsed && !iconActive && !hasHoverFlyout}>
+                      <Tooltip label={item.name} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !iconActive && (!hasHoverFlyout || collapsedNavPeekActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                         <NavItem
                           icon={item.iconFn(iconActive)}
                           label={item.name}
@@ -12060,6 +12338,7 @@ function App() {
                           chevronHoverOnly={isVariantC || collapsed}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
+                            if (collapsedNavPeekActive) return;
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
@@ -12071,6 +12350,10 @@ function App() {
                           onClick={(event) => {
                             if (appDragConsumedClickRef.current) {
                               appDragConsumedClickRef.current = false;
+                              return;
+                            }
+                            if (collapsedIconNavB) {
+                              handleCollapsedNavPeekL0Click({ ...item, isApp: true }, event.currentTarget);
                               return;
                             }
                             setHoverFlyoutNavName(null);
@@ -12121,7 +12404,7 @@ function App() {
                   );
                   };
                   const renderMoreAppsToggle = () => (
-                    <Tooltip label={moreAppsExpanded ? "Hide apps" : "Show more apps"} enabled={collapsed}>
+                    <Tooltip label={moreAppsExpanded ? "Hide apps" : "Show more apps"} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={moreAppsExpanded ? "Hide apps" : "Show more apps"}
@@ -12132,7 +12415,14 @@ function App() {
                         forceHoverVisual={showMoreAppsSearchPreview}
                         disableHoverBg={!!appDragName}
                         cursor={appDragName ? "grabbing" : "pointer"}
-                        onClick={() => { if (!appDragName) setMoreAppsExpanded((prev) => !prev); }}
+                        onClick={() => {
+                          if (appDragName) return;
+                          if (collapsedNavPeekActive) {
+                            if (!appDragName) setMoreAppsExpanded((prev) => !prev);
+                            return;
+                          }
+                          setMoreAppsExpanded((prev) => !prev);
+                        }}
                         collapsed={collapsed}
                       />
                     </Tooltip>
@@ -12270,14 +12560,16 @@ function App() {
                       )}
                     </div>
                   </button>
-                  <Tooltip label="Customize" enabled={collapsed}>
+                  <Tooltip label="Customize" enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                     <CustomizeButton collapsed={collapsed} leftMargin={0} rightMargin={0} onClick={() => { setProfileSettingsFlyout(false); setCreateFlyoutOpen(false); setOpenFeed(false); setFlyoutFeed(false); shellSnapshotRef.current = shellThemeId; setCustomizeModalOpen(true); }} />
                   </Tooltip>
                 </div>
               ) : (
                 <NavPinnedBottomControls
                   bookmarksFocusMode={bookmarksFocusMode}
+                  deferNormalBottomUi={bookmarksFocusExitAnimating}
                   collapsed={collapsed}
+                  suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
@@ -12621,22 +12913,29 @@ function App() {
           onClose={() => {
             clearHoverFlyoutTimers();
             hoverFlyoutMenuHoveredRef.current = false;
+            collapsedPeekL1FlyoutRef.current = false;
             setHoverFlyoutNavName(null);
             setHoverFlyoutAnchorRect(null);
           }}
           onItemClick={(entry) => {
+            const fromCollapsedPeek = collapsedPeekL1FlyoutRef.current;
+            const activeFlyoutL0 = hoverFlyoutNavName;
             const keepFlyoutOpenForFinancialPlanning =
               entry &&
               entry.financialPlanningParent &&
-              (hoverFlyoutNavName === "Reports" || (isVariantC && hoverFlyoutNavName === "More apps"));
+              (activeFlyoutL0 === "Reports" || (isVariantC && activeFlyoutL0 === "More apps"));
             clearHoverFlyoutTimers();
             hoverFlyoutMenuHoveredRef.current = keepFlyoutOpenForFinancialPlanning;
             if (!keepFlyoutOpenForFinancialPlanning) {
               setHoverFlyoutNavName(null);
               setHoverFlyoutAnchorRect(null);
+              collapsedPeekL1FlyoutRef.current = false;
             }
-            if (hoverFlyoutNavName) {
-              handlePanelItemPick(hoverFlyoutNavName, entry, true);
+            if (activeFlyoutL0) {
+              handlePanelItemPick(activeFlyoutL0, entry, true);
+            }
+            if (fromCollapsedPeek && !keepFlyoutOpenForFinancialPlanning) {
+              dismissCollapsedNavPeek(true);
             }
           }}
           onToggleShortcut={(entry) => {
@@ -12653,7 +12952,6 @@ function App() {
             window.setTimeout(() => setShortcutBurstKey((prev) => (prev === key ? "" : prev)), 280);
           }}
           shortcutBurstKey={shortcutBurstKey}
-          onOpenBookmarksWindow={() => setBookmarksWindowOpen(true)}
           onAddBookmark={() => openCustomizeModal("bookmarks")}
           onMenuPointerEnter={handleHoverFlyoutMenuPointerEnter}
           onMenuPointerLeave={handleHoverFlyoutMenuPointerLeave}
@@ -12821,8 +13119,8 @@ function App() {
         ) : null}
 
         {/* Content */}
-        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && omniAiPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: isVariantC ? canvasLeftInset : hybridCanvasInset, backgroundColor: shell.mainStripBg }}>
-          <div className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasCornerRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
+        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && omniAiPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: hybridCanvasLeftPadding, backgroundColor: shell.mainStripBg, transition: !isVariantC ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : undefined }}>
+          <div className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasBottomLeftRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
             {!isVariantC ? (
               <header
                 ref={headerRef}
