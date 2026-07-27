@@ -746,14 +746,6 @@
     flex-direction: column;
     gap: 28px;
   }
-  .concept-cover-eyebrow {
-    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #607280;
-  }
   .concept-cover-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8697,23 +8689,22 @@ function ConceptCoverScreen({ onSelect }) {
   return (
     <div className="concept-cover">
       <div className="concept-cover-inner">
-        <div className="concept-cover-eyebrow">Hybrid navigation prototype</div>
         <div className="concept-cover-grid">
           <button type="button" className="concept-cover-card" onClick={() => onSelect("a")}>
             <span className="concept-cover-card-badge">Interactive</span>
             <span className="concept-cover-card-title">Concept A</span>
             <span className="concept-cover-card-copy">
-              Hybrid left nav with bookmarks focus, collapsed peek flyouts, global search, and the Intuit Intelligence side panel.
+              A working QuickBooks prototype
             </span>
-            <span className="concept-cover-card-cta">Open Concept A →</span>
+            <span className="concept-cover-card-cta">View prototype</span>
           </button>
           <button type="button" className="concept-cover-card" onClick={() => onSelect("b")}>
-            <span className="concept-cover-card-badge concept-cover-card-badge--muted">Placeholder</span>
+            <span className="concept-cover-card-badge concept-cover-card-badge--muted">Work in progress</span>
             <span className="concept-cover-card-title">Concept B</span>
             <span className="concept-cover-card-copy">
-              Alternative navigation model with top-level wayfinding and a simplified content shell. Mocked for now while we define the direction.
+              A working QuickBooks prototype
             </span>
-            <span className="concept-cover-card-cta">Preview Concept B →</span>
+            <span className="concept-cover-card-cta">View prototype</span>
           </button>
         </div>
       </div>
