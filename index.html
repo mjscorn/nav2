@@ -727,6 +727,102 @@
     color: #6b6c72;
   }
 
+  .concept-cover {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(22, 88, 122, 0.12), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(22, 88, 122, 0.08), transparent 55%),
+      #f4f7f9;
+    overflow: auto;
+  }
+  .concept-cover-inner {
+    width: min(920px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .concept-cover-eyebrow {
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #607280;
+  }
+  .concept-cover-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 760px) {
+    .concept-cover-grid { grid-template-columns: 1fr; }
+  }
+  .concept-cover-card {
+    appearance: none;
+    border: 1px solid #d5dee3;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(43, 49, 53, 0.06);
+    padding: 20px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 220px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+  .concept-cover-card:hover {
+    border-color: #9eb4c2;
+    box-shadow: 0 14px 32px rgba(22, 88, 122, 0.12);
+    transform: translateY(-2px);
+  }
+  .concept-cover-card:focus-visible {
+    outline: 2px solid #16587A;
+    outline-offset: 2px;
+  }
+  .concept-cover-card-badge {
+    align-self: flex-start;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #16587A 10%, #ffffff);
+    color: #16587A;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .concept-cover-card-badge--muted {
+    background: #eef1f3;
+    color: #607280;
+  }
+  .concept-cover-card-title {
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #2B3135;
+  }
+  .concept-cover-card-copy {
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #607280;
+    flex: 1;
+  }
+  .concept-cover-card-cta {
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #16587A;
+  }
+
 </style>
 </head>
 <body>
@@ -8595,6 +8691,114 @@ function AccountAndSettingsPage() {
   );
 }
 
+// Concept picker + forks
+// ═══════════════════════════════════
+function ConceptCoverScreen({ onSelect }) {
+  return (
+    <div className="concept-cover">
+      <div className="concept-cover-inner">
+        <div className="concept-cover-eyebrow">Hybrid navigation prototype</div>
+        <div className="concept-cover-grid">
+          <button type="button" className="concept-cover-card" onClick={() => onSelect("a")}>
+            <span className="concept-cover-card-badge">Interactive</span>
+            <span className="concept-cover-card-title">Concept A</span>
+            <span className="concept-cover-card-copy">
+              Hybrid left nav with bookmarks focus, collapsed peek flyouts, global search, and the Intuit Intelligence side panel.
+            </span>
+            <span className="concept-cover-card-cta">Open Concept A →</span>
+          </button>
+          <button type="button" className="concept-cover-card" onClick={() => onSelect("b")}>
+            <span className="concept-cover-card-badge concept-cover-card-badge--muted">Placeholder</span>
+            <span className="concept-cover-card-title">Concept B</span>
+            <span className="concept-cover-card-copy">
+              Alternative navigation model with top-level wayfinding and a simplified content shell. Mocked for now while we define the direction.
+            </span>
+            <span className="concept-cover-card-cta">Preview Concept B →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConceptBPlaceholder() {
+  const tabs = ["Home", "Money", "Customers", "Reports", "Apps"];
+  const [activeTab, setActiveTab] = useState("Home");
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f4f7f9" }}>
+      <header style={{ height: 56, padding: "0 20px", borderBottom: "1px solid #d5dee3", background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 6, background: BRAND_PRIMARY, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_DEMI, fontSize: 13, fontWeight: 600 }}>B</div>
+          <span style={{ fontFamily: FONT_DEMI, fontSize: 15, fontWeight: 600, color: TEXT_PRIMARY }}>Concept B</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0, overflow: "auto" }}>
+          {tabs.map((tab) => {
+            const isActive = tab === activeTab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                style={{
+                  height: 32,
+                  padding: "0 12px",
+                  border: "none",
+                  borderRadius: 999,
+                  background: isActive ? "color-mix(in srgb, #16587A 12%, #ffffff)" : "transparent",
+                  color: isActive ? BRAND_PRIMARY : "#607280",
+                  fontFamily: FONT,
+                  fontSize: 13,
+                  fontWeight: isActive ? 600 : 400,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#d9effb", border: "1px solid #c5d8e2", flexShrink: 0 }} aria-hidden="true" />
+      </header>
+      <main style={{ flex: 1, minHeight: 0, padding: 24, overflow: "auto" }}>
+        <div style={{ maxWidth: 920, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ padding: "28px 24px", borderRadius: 12, border: "1px dashed #c5d4dc", background: "#ffffff" }}>
+            <div style={{ fontFamily: FONT_DEMI, fontSize: 24, fontWeight: 600, color: TEXT_PRIMARY, marginBottom: 8 }}>{activeTab}</div>
+            <p style={{ fontFamily: FONT, fontSize: 14, lineHeight: 1.5, color: "#607280", maxWidth: "60ch" }}>
+              Concept B placeholder shell. This fork will explore a different navigation paradigm from Concept A — top-level tabs, lighter chrome, and a content-first layout.
+            </p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+            {[0, 1, 2].map((blockIndex) => (
+              <div
+                key={blockIndex}
+                style={{
+                  height: 140,
+                  borderRadius: 12,
+                  border: "1px solid #e2e9ed",
+                  background: "linear-gradient(180deg, #ffffff 0%, #f7fafb 100%)",
+                }}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function PrototypeRoot() {
+  const [selectedConcept, setSelectedConcept] = useState(null);
+  if (!selectedConcept) {
+    return <ConceptCoverScreen onSelect={setSelectedConcept} />;
+  }
+  if (selectedConcept === "a") {
+    return <App />;
+  }
+  return <ConceptBPlaceholder />;
+}
+
 // Main App
 // ═══════════════════════════════════
 function App() {
@@ -13766,7 +13970,7 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+ReactDOM.createRoot(document.getElementById("root")).render(<PrototypeRoot />);
 </script>
 </body>
 </html>
