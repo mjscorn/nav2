@@ -339,6 +339,10 @@
   .checkbox-box.on{background:#003e31;border-color:#003e31}
   .checkbox-box.on::after{content:'';display:block;width:10px;height:6px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) translateY(-1px)}
   .checkbox-label{font-size:16px;font-weight:400;color:#2B3135;line-height:1.3}
+  .customer-detail-field-input{width:100%;box-sizing:border-box;min-height:32px;border:1px solid #D5DEE3;border-radius:4px;background:#FFFFFF;color:#425B68;font-family:"Avenir Next for INTUIT","Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:400;line-height:20px;padding:6px 8px;outline:none;transition:border-color 120ms ease,background-color 120ms ease}
+  .customer-detail-field-input:hover{border-color:#8D9096;background:#F8FAFB}
+  .customer-detail-field-input:focus,.customer-detail-field-input:focus-visible{border-color:#16587A;background:#FFFFFF}
+  .customer-detail-field-input--title{font-size:16px;font-weight:500;height:32px;min-height:32px;padding:0 8px}
   .app-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .app-list-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:transparent;transition:background-color .1s ease}
   .app-list-item--pinned-l0{position:relative;min-height:40px;box-sizing:border-box}
@@ -1017,6 +1021,7 @@
 
 const { useState, useRef, useEffect, useCallback, useLayoutEffect, createContext } = React;
 const ShellContext = createContext(null);
+const CustomerPanelLayoutContext = createContext({ canvasSurfaceRef: null, headerRef: null });
 const VARIANT_MODE = "b";
 const IS_VARIANT_C = false;
 document.title = "Hybrid nav concept";
@@ -9307,30 +9312,441 @@ function AccountAndSettingsPage() {
   );
 }
 
-const BANK_TRANSACTIONS_MOCK = [
-  { id: "bt-1", date: "07/24/26", bankDetail: "STAPLES STORE #4421", payee: "Staples", category: "Select category", spent: 127.84, received: null, status: "uncategorized", needsCategory: true },
-  { id: "bt-2", date: "07/24/26", bankDetail: "SHELL OIL 574321", payee: "Shell", category: "Select category", spent: 68.42, received: null, status: "uncategorized", needsCategory: true },
-  { id: "bt-3", date: "07/23/26", bankDetail: "AMAZON WEB SERVICES", payee: "Amazon Web Services", category: "Software & apps", spent: 89.42, received: null, status: "categorized" },
-  { id: "bt-4", date: "07/22/26", bankDetail: "WIRE IN ACME CORP", payee: "Acme Corp", category: "Sales", spent: null, received: 4500.00, status: "categorized" },
-  { id: "bt-5", date: "07/21/26", bankDetail: "CHECK 1042", payee: "Office Depot", category: "Office supplies", spent: 342.18, received: null, status: "matched" },
-  { id: "bt-6", date: "07/18/26", bankDetail: "PAYROLL ADP", payee: "ADP", category: "Payroll", spent: 8240.00, received: null, status: "categorized" },
-  { id: "bt-7", date: "07/17/26", bankDetail: "POS DEPOSIT STRIPE", payee: "Stripe", category: "Sales", spent: null, received: 2180.00, status: "categorized" },
-  { id: "bt-8", date: "07/15/26", bankDetail: "UTIL PG&E AUTO PAY", payee: "PG&E", category: "Utilities", spent: 186.73, received: null, status: "matched" },
+const BANK_TX_PAGE_SIZE = 20;
+const BANK_TX_TOTAL_PAGES = 10;
+const BANK_TX_CANVAS_BOTTOM_INSET = 20;
+
+function BankTransactionsPaginationChevron({ direction, disabled, onClick, ariaLabel }) {
+  const path = direction === "left" ? "M12.5 5L7.5 10L12.5 15" : "M7.5 5L12.5 10L7.5 15";
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      disabled={disabled}
+      onClick={onClick}
+      style={{
+        width: 24,
+        height: 24,
+        padding: 2,
+        margin: 0,
+        border: "none",
+        borderRadius: 4,
+        background: "transparent",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: disabled ? "default" : "pointer",
+        color: disabled ? "#BABEC5" : "#393A3D",
+        opacity: disabled ? 0.55 : 1,
+      }}
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d={path} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+function BankTransactionsPagination({ page, totalPages, totalItems, pageStart, pageSize, onPageChange, dividerColor = "#E2E9ED" }) {
+  const [pageInput, setPageInput] = React.useState(String(page));
+  React.useEffect(() => {
+    setPageInput(String(page));
+  }, [page]);
+  const rangeStart = totalItems === 0 ? 0 : pageStart + 1;
+  const rangeEnd = Math.min(pageStart + pageSize, totalItems);
+  const commitPageInput = () => {
+    const next = parseInt(pageInput, 10);
+    if (!Number.isFinite(next)) {
+      setPageInput(String(page));
+      return;
+    }
+    onPageChange(Math.min(totalPages, Math.max(1, next)));
+  };
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 20, height: 44, padding: "0 20px", borderTop: "1px solid " + dividerColor, backgroundColor: "#F4F5F8", borderBottomLeftRadius: 8, borderBottomRightRadius: 8, flexShrink: 0, boxSizing: "border-box" }}>
+      <span style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "18px", color: "#393A3D", whiteSpace: "nowrap" }}>
+        {rangeStart + "-" + rangeEnd + " of " + totalItems + " items"}
+      </span>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4 }}>
+        <BankTransactionsPaginationChevron direction="left" disabled={page <= 1} onClick={() => onPageChange(page - 1)} ariaLabel="Previous page" />
+        <span style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", whiteSpace: "nowrap" }}>Page</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          aria-label="Current page"
+          value={pageInput}
+          onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
+          onBlur={commitPageInput}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.currentTarget.blur();
+            }
+          }}
+          style={{
+            width: 24,
+            height: 24,
+            boxSizing: "border-box",
+            border: "1px solid #8D9096",
+            borderRadius: 4,
+            background: "#FFFFFF",
+            color: "#393A3D",
+            fontFamily: FONT,
+            fontSize: 14,
+            fontWeight: 400,
+            lineHeight: "20px",
+            textAlign: "center",
+            padding: 0,
+          }}
+        />
+        <span style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", whiteSpace: "nowrap" }}>{"of " + totalPages}</span>
+        <BankTransactionsPaginationChevron direction="right" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} ariaLabel="Next page" />
+      </div>
+    </div>
+  );
+}
+
+const BANK_ACCOUNTS_MOCK = [
+  { id: "chase-checking", name: "Chase business checking", pendingCount: 2, messageCount: 2, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14, showBankRegister: true },
+  { id: "amex-blue", name: "American Express", pendingCount: 101, messageCount: 123, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14, showBankRegister: true },
 ];
 
+function BankAccountMetaIcon({ children }) {
+  return (
+    <span style={{ width: 16, height: 16, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#6B6C72", flexShrink: 0 }}>
+      {children}
+    </span>
+  );
+}
+
+function BankAccountCard({ account, selected, onSelect }) {
+  const pendingLabel = typeof account.pendingCount === "number" ? String(account.pendingCount) : account.pendingCount;
+  const messageLabel = typeof account.messageCount === "number" ? String(account.messageCount) : account.messageCount;
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      style={{
+        width: 288,
+        flexShrink: 0,
+        boxSizing: "border-box",
+        padding: "12px 16px",
+        borderRadius: 8,
+        border: selected ? "1.5px solid #055393" : "1px solid #BABEC5",
+        background: selected ? "rgba(0, 119, 197, 0.1)" : "#FFFFFF",
+        cursor: "pointer",
+        textAlign: "left",
+        fontFamily: FONT,
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, width: 256 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
+            {account.name}
+          </span>
+          <span style={{ height: 20, padding: "2px 6px", borderRadius: 6, backgroundColor: "#EEEEEF", fontSize: 12, fontWeight: 500, lineHeight: "16px", color: "#393A3D", whiteSpace: "nowrap", flexShrink: 0 }}>
+            {pendingLabel}
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0, overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+              <BankAccountMetaIcon>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 4.5C3.5 3.395 4.395 2.5 5.5 2.5H7.2C7.97 2.5 8.6 3.13 8.6 3.9V4.1C8.6 4.32 8.78 4.5 9 4.5H10.5C11.605 4.5 12.5 5.395 12.5 6.5V11.5C12.5 12.605 11.605 13.5 10.5 13.5H5.5C4.395 13.5 3.5 12.605 3.5 11.5V4.5Z" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M6 7.5H10M6 9.5H8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+              </BankAccountMetaIcon>
+              <span style={{ fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", whiteSpace: "nowrap" }}>{messageLabel}</span>
+            </div>
+            <span style={{ width: 1, height: 14, backgroundColor: "#BABEC5", flexShrink: 0 }} aria-hidden="true" />
+            <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+              <BankAccountMetaIcon>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M13 8C13 10.761 10.761 13 8 13C5.239 13 3 10.761 3 8C3 5.239 5.239 3 8 3C9.22 3 10.32 3.47 11.15 4.24" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                  <path d="M11.5 2.5V4.75H9.25" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </BankAccountMetaIcon>
+              <span style={{ fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", whiteSpace: "nowrap" }}>{account.lastSync}</span>
+            </div>
+            {selected && account.showBankRegister ? (
+              <>
+                <span style={{ width: 1, height: 14, backgroundColor: "#BABEC5", flexShrink: 0 }} aria-hidden="true" />
+                <span style={{ fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#0365AC", whiteSpace: "nowrap" }}>Bank register</span>
+              </>
+            ) : null}
+          </div>
+          {selected ? (
+            <span style={{ width: 24, height: 24, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#6B6C72", flexShrink: 0 }} aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M10.8 2.8L13.2 5.2L5.6 12.8H3.2V10.4L10.8 2.8Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+              </svg>
+            </span>
+          ) : null}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 14, fontWeight: 400, lineHeight: "21px", color: "#6B6C72", whiteSpace: "nowrap" }}>Bank balance</span>
+            <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "21px", color: "#393A3D", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(account.bankBalance)}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span style={{ fontSize: 14, fontWeight: 400, lineHeight: "21px", color: "#6B6C72", whiteSpace: "nowrap" }}>Posted balance</span>
+            <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "21px", color: "#393A3D", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(account.postedBalance)}</span>
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function BankAccountCardsRow({ accounts, selectedId, onSelect }) {
+  const scrollRef = React.useRef(null);
+  const [canScrollNext, setCanScrollNext] = React.useState(false);
+  const updateScrollState = React.useCallback(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    setCanScrollNext(node.scrollLeft + node.clientWidth < node.scrollWidth - 1);
+  }, []);
+  React.useEffect(() => {
+    updateScrollState();
+    const node = scrollRef.current;
+    if (!node) return undefined;
+    node.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      node.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, accounts.length]);
+  const scrollNext = () => {
+    const node = scrollRef.current;
+    if (!node) return;
+    node.scrollBy({ left: 300, behavior: "smooth" });
+  };
+  return (
+    <div style={{ position: "relative", flexShrink: 0, minWidth: 0 }}>
+      <div
+        ref={scrollRef}
+        className="canvas-widget-scroll"
+        style={{ display: "flex", alignItems: "stretch", gap: 12, overflowX: "auto", overflowY: "hidden", paddingRight: canScrollNext ? 56 : 0, scrollbarWidth: "none" }}
+      >
+        {accounts.map((account) => (
+          <BankAccountCard
+            key={account.id}
+            account={account}
+            selected={account.id === selectedId}
+            onSelect={() => onSelect(account.id)}
+          />
+        ))}
+      </div>
+      {canScrollNext ? (
+        <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, display: "flex", alignItems: "center", paddingLeft: 20, paddingRight: 0, background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 36%)", pointerEvents: "none" }}>
+          <button
+            type="button"
+            aria-label="Scroll bank accounts"
+            onClick={scrollNext}
+            style={{ width: 32, height: 32, border: "1px solid #8D9096", borderRadius: 4, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 0 12px rgba(0,0,0,0.12)", pointerEvents: "auto", color: "#393A3D", padding: 0 }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6.5 4L10.5 8L6.5 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const BANK_TX_PAYEES = [
+  { payee: "Amazon web services", bankDetail: "Amazon web services", category: "Software & apps", spent: 89.42 },
+  { payee: "Office depot", bankDetail: "Check 1042", category: "Office supplies", spent: 342.18 },
+  { payee: "ADP", bankDetail: "Payroll ADP", category: "Payroll", spent: 8240.00 },
+  { payee: "Stripe", bankDetail: "POS deposit Stripe", category: "Sales", received: 2180.00 },
+  { payee: "PG&E", bankDetail: "Util PG&E auto pay", category: "Utilities", spent: 186.73 },
+  { payee: "Acme corp", bankDetail: "Wire in Acme corp", category: "Sales", received: 4500.00 },
+  { payee: "FedEx", bankDetail: "FedEx office #882", category: "Shipping", spent: 54.20 },
+  { payee: "Google", bankDetail: "Google workspace", category: "Software & apps", spent: 72.00 },
+  { payee: "Costco", bankDetail: "Costco wholesale", category: "Office supplies", spent: 241.67 },
+  { payee: "Square", bankDetail: "ACH deposit Square", category: "Sales", received: 980.00 },
+];
+
+const BANK_TX_CATEGORY_OPTIONS = [
+  "Office supplies",
+  "Software & apps",
+  "Payroll",
+  "Sales",
+  "Utilities",
+  "Shipping",
+  "Meals & entertainment",
+  "Rent & lease",
+  "Insurance",
+  "Bank charges",
+];
+
+const BANK_TX_CATEGORY_SELECT_WIDTH = 240;
+
+function BankTransactionCategoryCell({ value, onChange }) {
+  const showCheckmark = Boolean(value);
+  return (
+    <div style={{ position: "relative", width: BANK_TX_CATEGORY_SELECT_WIDTH, flexShrink: 0 }}>
+      {showCheckmark ? (
+        <span
+          style={{
+            position: "absolute",
+            left: 8,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 20,
+            height: 20,
+            borderRadius: 999,
+            backgroundColor: "#D8FFDB",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none",
+            zIndex: 1,
+          }}
+          aria-hidden="true"
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 6L5 8.5L9.5 4" stroke="#425B68" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      ) : null}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Select category"
+        style={{
+          width: BANK_TX_CATEGORY_SELECT_WIDTH,
+          minHeight: 36,
+          boxSizing: "border-box",
+          border: "1px solid #D5DEE3",
+          borderRadius: 4,
+          background: "#FFFFFF",
+          color: value ? "#425B68" : "#859299",
+          fontFamily: FONT,
+          fontSize: 13,
+          fontWeight: 400,
+          lineHeight: "20px",
+          padding: showCheckmark ? "8px 28px 8px 36px" : "8px 28px 8px 8px",
+          cursor: "pointer",
+          appearance: "none",
+          WebkitAppearance: "none",
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23425B68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "right 8px center",
+        }}
+      >
+        <option value="">Select category</option>
+        {BANK_TX_CATEGORY_OPTIONS.map((category) => (
+          <option key={category} value={category}>{category}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function buildBankTransactionsMock() {
+  const pendingTemplates = [
+    { bankDetail: "Staples store #4421", payee: "Staples", spent: 127.84 },
+    { bankDetail: "Shell oil 574321", payee: "Shell", spent: 68.42 },
+    { bankDetail: "Costco wholesale", payee: "Costco", spent: 241.67, category: "Office supplies" },
+    { bankDetail: "Google workspace", payee: "Google", spent: 72.00, category: "Software & apps" },
+    { bankDetail: "FedEx office #882", payee: "FedEx", spent: 54.20, category: "Shipping" },
+    { bankDetail: "Check 1042", payee: "Office depot", spent: 342.18, category: "Office supplies" },
+    { bankDetail: "Amazon web services", payee: "Amazon web services", spent: 89.42, category: "Software & apps" },
+    { bankDetail: "Util PG&E auto pay", payee: "PG&E", spent: 186.73, category: "Utilities" },
+    { bankDetail: "POS deposit Stripe", payee: "Stripe", received: 2180.00, category: "Sales" },
+    { bankDetail: "ACH deposit Square", payee: "Square", received: 980.00, category: "Sales" },
+    { bankDetail: "Wire in Acme corp", payee: "Acme corp", received: 4500.00, category: "Sales" },
+    { bankDetail: "Payroll ADP", payee: "ADP", spent: 8240.00, category: "Payroll" },
+    { bankDetail: "Office supplies direct", payee: "Office depot", spent: 56.19, category: "Office supplies" },
+    { bankDetail: "Coffee supply co", payee: "Coffee supply co", spent: 34.50, category: "Meals & entertainment" },
+  ];
+  const rows = pendingTemplates.map((template, index) => ({
+    id: "bt-" + (index + 1),
+    date: "07/" + String(24 - (index % 6)).padStart(2, "0") + "/26",
+    bankDetail: template.bankDetail,
+    payee: template.payee,
+    category: template.category || "Select category",
+    spent: template.spent != null ? template.spent : null,
+    received: template.received != null ? template.received : null,
+    status: "pending",
+    needsCategory: !template.category,
+  }));
+  const total = BANK_TX_PAGE_SIZE * BANK_TX_TOTAL_PAGES;
+  for (let i = rows.length + 1; i <= total; i += 1) {
+    const template = BANK_TX_PAYEES[(i - rows.length - 1) % BANK_TX_PAYEES.length];
+    const day = ((i % 28) + 1).toString().padStart(2, "0");
+    const month = i % 2 === 0 ? "07" : "06";
+    const status = i % 11 === 0 ? "excluded" : "posted";
+    rows.push({
+      id: "bt-" + i,
+      date: month + "/" + day + "/26",
+      bankDetail: template.bankDetail + (i > 12 ? " #" + i : ""),
+      payee: template.payee,
+      category: template.category,
+      spent: template.spent != null ? template.spent + (i % 7) * 3.17 : null,
+      received: template.received != null ? template.received + (i % 5) * 12.5 : null,
+      status,
+      needsCategory: false,
+    });
+  }
+  return rows;
+}
+
+const BANK_TRANSACTIONS_MOCK = buildBankTransactionsMock();
+
 const BANK_TX_STATUS_META = {
-  uncategorized: { label: "Uncategorized", bg: "#FFF4E5", color: "#9A5B00", border: "#F5D9A8" },
-  added: { label: "Added", bg: "#E8F4FA", color: "#16587A", border: "#B8D9EA" },
-  categorized: { label: "Categorized", bg: "#EEF6EE", color: "#2D6A2E", border: "#C5E0C6" },
-  matched: { label: "Matched", bg: "#F3F5F7", color: "#425B68", border: "#D5DEE3" },
+  pending: { label: "Pending", bg: "#FFECD9", color: "#425B68" },
+  posted: { label: "Posted", bg: "#E5F4D9", color: "#425B68" },
+  excluded: { label: "Excluded", bg: "#EEEEEF", color: "#425B68" },
 };
 
 function BankTransactionStatusBadge({ status }) {
-  const meta = BANK_TX_STATUS_META[status] || BANK_TX_STATUS_META.added;
+  const meta = BANK_TX_STATUS_META[status] || BANK_TX_STATUS_META.pending;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, border: "1px solid " + meta.border, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, whiteSpace: "nowrap", textTransform: "none" }}>
       {meta.label}
     </span>
+  );
+}
+
+function DataTableCheckbox({ ariaLabel }) {
+  const [checked, setChecked] = useState(false);
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      onClick={(event) => {
+        event.stopPropagation();
+        setChecked((prev) => !prev);
+      }}
+      style={{
+        width: 14,
+        height: 14,
+        padding: 0,
+        margin: 0,
+        border: "1px solid " + (checked ? PRIMARY_BTN_BG : "#8D9096"),
+        borderRadius: 2,
+        background: checked ? PRIMARY_BTN_BG : "#FFFFFF",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        flexShrink: 0,
+        boxSizing: "border-box",
+      }}
+    >
+      {checked ? (
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+          <path d="M1.25 4.25L3.75 6.75L8.75 1.25" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+    </button>
   );
 }
 
@@ -9340,107 +9756,907 @@ function formatBankAmount(value) {
   return value < 0 ? "-$" + Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$" + formatted;
 }
 
-function BankTransactionsPage() {
-  const shell = useShell();
-  const [filter, setFilter] = useState("all");
-  const uncategorizedCount = BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "uncategorized").length;
-  const filteredRows = filter === "uncategorized"
-    ? BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "uncategorized")
-    : filter === "categorized"
-      ? BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "categorized" || tx.status === "matched")
-      : BANK_TRANSACTIONS_MOCK;
-  const filterTabs = [
-    { id: "all", label: "All" },
-    { id: "uncategorized", label: "Uncategorized", count: uncategorizedCount },
-    { id: "categorized", label: "Categorized" },
-  ];
-  const thStyle = { padding: "10px 12px", fontSize: 12, fontWeight: 600, color: "#607280", textAlign: "left", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F8FAFB", whiteSpace: "nowrap" };
-  const tdStyle = { padding: "12px", fontSize: 13, color: TEXT_PRIMARY, borderBottom: "1px solid #F3F5F7", verticalAlign: "middle" };
+const INVOICE_PAGE_SIZE = 20;
+const INVOICE_TOTAL_PAGES = 5;
+const INVOICE_CANVAS_BOTTOM_INSET = 20;
+
+const INVOICE_CUSTOMERS = [
+  "Acme corp",
+  "Brightline studio",
+  "Cedar industries",
+  "Delta logistics",
+  "Evergreen design",
+  "Frontier health",
+  "Granite builders",
+  "Harbor cafe",
+  "Ironclad security",
+  "Juniper labs",
+];
+
+const INVOICE_STATUS_META = {
+  draft: { label: "Draft", bg: "#EEEEEF", color: "#425B68" },
+  open: { label: "Open", bg: "#E8F4FA", color: "#425B68" },
+  dueSoon: { label: "Due Soon", bg: "#FFF4D9", color: "#425B68" },
+  overdue: { label: "Overdue", bg: "#FFECD9", color: "#425B68" },
+  paid: { label: "Paid", bg: "#E5F4D9", color: "#425B68" },
+};
+
+function buildInvoicesMock() {
+  const rows = [];
+  const total = INVOICE_PAGE_SIZE * INVOICE_TOTAL_PAGES;
+  const statusCycle = ["draft", "open", "dueSoon", "overdue", "paid"];
+  for (let i = 1; i <= total; i += 1) {
+    const customer = INVOICE_CUSTOMERS[(i - 1) % INVOICE_CUSTOMERS.length];
+    const day = ((i % 28) + 1).toString().padStart(2, "0");
+    const month = i % 3 === 0 ? "06" : "07";
+    const dueMonth = i % 4 === 0 ? "06" : "07";
+    const dueDay = ((i % 25) + 5).toString().padStart(2, "0");
+    const status = statusCycle[(i - 1) % statusCycle.length];
+    rows.push({
+      id: "inv-" + i,
+      date: month + "/" + day + "/26",
+      invoiceNo: "INV-" + (1040 + i),
+      customer,
+      amount: 125 + (i % 19) * 47.35 + (i % 3) * 12.5,
+      dueDate: dueMonth + "/" + dueDay + "/26",
+      status,
+    });
+  }
+  return rows;
+}
+
+const INVOICES_MOCK = buildInvoicesMock();
+
+function InvoiceStatusBadge({ status }) {
+  const meta = INVOICE_STATUS_META[status] || INVOICE_STATUS_META.open;
   return (
-    <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 12, minWidth: 0, overflowY: "auto", paddingBottom: CHAT_BAR_CONTENT_CLEARANCE_FROM_VIEWPORT_BOTTOM }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: TEXT_PRIMARY, lineHeight: "20px" }}>Chase Business Checking</span>
-          <span style={{ fontSize: 12, color: "#607280", lineHeight: "18px" }}>••••4521 · Last updated today at 9:14 AM</span>
+    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, whiteSpace: "nowrap", textTransform: "none" }}>
+      {meta.label}
+    </span>
+  );
+}
+
+function InvoicesPage() {
+  const shell = useShell();
+  const [filter, setFilter] = useState("open");
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const { detailCustomer, detailPanelActive, customerRevision, openCustomerDetailByName, closeCustomerDetail, updateDetailCustomer } = useCustomerDetailPanel();
+  const statusFilteredRows = INVOICES_MOCK.filter((invoice) => invoice.status === filter);
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredRows = normalizedSearch
+    ? statusFilteredRows.filter((invoice) => (
+      invoice.invoiceNo.toLowerCase().includes(normalizedSearch)
+      || invoice.customer.toLowerCase().includes(normalizedSearch)
+      || invoice.date.toLowerCase().includes(normalizedSearch)
+      || invoice.dueDate.toLowerCase().includes(normalizedSearch)
+    ))
+    : statusFilteredRows;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / INVOICE_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * INVOICE_PAGE_SIZE;
+  const pageRows = React.useMemo(
+    () => filteredRows.slice(pageStart, pageStart + INVOICE_PAGE_SIZE),
+    [filteredRows, pageStart, customerRevision]
+  );
+  const handleFilterChange = (nextFilter) => {
+    setFilter(nextFilter);
+    setPage(1);
+  };
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+  const handlePageChange = (nextPage) => {
+    setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const filterCounts = {
+    draft: INVOICES_MOCK.filter((invoice) => invoice.status === "draft").length,
+    open: INVOICES_MOCK.filter((invoice) => invoice.status === "open").length,
+    dueSoon: INVOICES_MOCK.filter((invoice) => invoice.status === "dueSoon").length,
+    overdue: INVOICES_MOCK.filter((invoice) => invoice.status === "overdue").length,
+    paid: INVOICES_MOCK.filter((invoice) => invoice.status === "paid").length,
+  };
+  const filterTabs = [
+    { id: "draft", label: "Draft", count: filterCounts.draft },
+    { id: "open", label: "Open", count: filterCounts.open },
+    { id: "dueSoon", label: "Due Soon", count: filterCounts.dueSoon },
+    { id: "overdue", label: "Overdue", count: filterCounts.overdue },
+    { id: "paid", label: "Paid", count: filterCounts.paid },
+  ];
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const tdStyleLast = { ...tdStyle, textAlign: "right" };
+  return (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: INVOICE_CANVAS_BOTTOM_INSET }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+          {filterTabs.map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleFilterChange(tab.id)}
+                style={{
+                  boxSizing: "border-box",
+                  border: active ? "1px solid #16587A" : "1px solid #D5DEE3",
+                  borderRadius: 8,
+                  background: active ? "#E8F4FA" : "#FFFFFF",
+                  color: active ? "#16587A" : "#425B68",
+                  fontFamily: FONT,
+                  fontSize: 13,
+                  fontWeight: 400,
+                  lineHeight: "20px",
+                  padding: "2px 16px",
+                  cursor: "pointer",
+                }}
+              >
+                {tab.label + " (" + tab.count + ")"}
+              </button>
+            );
+          })}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button type="button" style={{ border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", color: TEXT_PRIMARY, fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", padding: "6px 12px", cursor: "pointer" }}>Update</button>
-          <button type="button" style={{ border: "1px solid #16587A", borderRadius: 6, background: "#16587A", color: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", padding: "6px 12px", cursor: "pointer" }}>Categorize</button>
+        <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search invoices"
+              aria-label="Search invoices"
+              style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}
+            />
+          </div>
         </div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
-        {filterTabs.map((tab) => {
-          const active = filter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              style={{
-                border: active ? "1px solid #16587A" : "1px solid #D5DEE3",
-                borderRadius: 999,
-                background: active ? "#E8F4FA" : "#FFFFFF",
-                color: active ? "#16587A" : "#425B68",
-                fontFamily: FONT,
-                fontSize: 12,
-                fontWeight: active ? 600 : 500,
-                lineHeight: "18px",
-                padding: "5px 12px",
-                cursor: "pointer",
-              }}
-            >
-              {tab.label}{tab.count != null ? " (" + tab.count + ")" : ""}
-            </button>
-          );
-        })}
-      </div>
-      <div style={{ border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920 }}>
+      <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
             <thead>
               <tr>
-                <th style={{ ...thStyle, width: 36 }} aria-label="Select" />
-                <th style={thStyle}>Date</th>
-                <th style={thStyle}>Bank detail</th>
-                <th style={thStyle}>Payee</th>
-                <th style={thStyle}>Category</th>
-                <th style={{ ...thStyle, textAlign: "right" }}>Spent</th>
-                <th style={{ ...thStyle, textAlign: "right" }}>Received</th>
-                <th style={thStyle}>Status</th>
+                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Date</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Invoice no.</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Customer</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Amount</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Due date</th>
+                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Status</th>
               </tr>
             </thead>
             <tbody>
-              {filteredRows.map((tx) => (
-                <tr
-                  key={tx.id}
-                  style={{
-                    backgroundColor: tx.needsCategory ? (shell.isNazgul ? "rgba(255, 196, 86, 0.08)" : "#FFFBF5") : "transparent",
-                  }}
-                >
+              {pageRows.map((invoice) => (
+                <tr key={invoice.id}>
                   <td style={{ ...tdStyle, width: 36 }}>
-                    <input type="checkbox" aria-label={"Select " + tx.bankDetail} style={{ width: 14, height: 14, cursor: "pointer" }} />
+                    <DataTableCheckbox ariaLabel={"Select " + invoice.invoiceNo} />
                   </td>
-                  <td style={{ ...tdStyle, whiteSpace: "nowrap", color: "#425B68" }}>{tx.date}</td>
-                  <td style={{ ...tdStyle, fontWeight: 500 }}>{tx.bankDetail}</td>
-                  <td style={{ ...tdStyle, color: "#425B68" }}>{tx.payee}</td>
-                  <td style={{ ...tdStyle, color: tx.needsCategory ? "#9A5B00" : "#425B68", fontStyle: tx.needsCategory ? "italic" : "normal" }}>{tx.category}</td>
-                  <td style={{ ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums", color: tx.spent ? TEXT_PRIMARY : "#C5CDD3" }}>{tx.spent != null ? formatBankAmount(tx.spent) : "—"}</td>
-                  <td style={{ ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums", color: tx.received ? "#2D6A2E" : "#C5CDD3" }}>{tx.received != null ? formatBankAmount(tx.received) : "—"}</td>
-                  <td style={tdStyle}><BankTransactionStatusBadge status={tx.status} /></td>
+                  <td style={tdStyle}>{invoice.date}</td>
+                  <td style={tdStyle}>{invoice.invoiceNo}</td>
+                  <td style={tdStyle}>
+                    <CustomerNameLink onClick={() => openCustomerDetailByName(invoice.customer)}>
+                      {invoice.customer}
+                    </CustomerNameLink>
+                  </td>
+                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(invoice.amount)}</td>
+                  <td style={tdStyle}>{invoice.dueDate}</td>
+                  <td style={tdStyleLast}><InvoiceStatusBadge status={invoice.status} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <BankTransactionsPagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          pageStart={pageStart}
+          pageSize={INVOICE_PAGE_SIZE}
+          onPageChange={handlePageChange}
+          dividerColor={shell.canvasDivider}
+        />
       </div>
-      {filter === "all" && uncategorizedCount > 0 ? (
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 14px", borderRadius: 8, border: "1px solid #F5D9A8", backgroundColor: "#FFF8EE" }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#9A5B00", lineHeight: "20px", flexShrink: 0 }}>Categorize</span>
-          <span style={{ fontSize: 13, color: "#425B68", lineHeight: "20px" }}>
-            {uncategorizedCount} bank transactions need a category before they can be added to your books.
-          </span>
-        </div>
+      {detailCustomer ? (
+        <CustomerDetailPanel
+          customer={detailCustomer}
+          active={detailPanelActive}
+          onClose={closeCustomerDetail}
+          onCustomerChange={updateDetailCustomer}
+        />
       ) : null}
+    </div>
+  );
+}
+
+const CUSTOMER_PAGE_SIZE = 20;
+const CUSTOMER_TOTAL = 120;
+const CUSTOMER_CANVAS_BOTTOM_INSET = 20;
+const CUSTOMER_DETAIL_PANEL_WIDTH = 420;
+const CUSTOMER_DETAIL_PANEL_MOTION = "300ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+const CUSTOMER_CONTACT_FIRST = ["Jordan", "Alex", "Sam", "Taylor", "Morgan", "Casey", "Riley", "Avery", "Quinn", "Jamie"];
+const CUSTOMER_CONTACT_LAST = ["Lee", "Kim", "Patel", "Nguyen", "Garcia", "Brooks", "Chen", "Martinez", "Wilson", "Singh"];
+
+function slugifyCustomerName(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function getCustomerInvoices(customerName) {
+  return INVOICES_MOCK.filter((invoice) => invoice.customer === customerName);
+}
+
+function getCustomerOpenBalance(customerName) {
+  return getCustomerInvoices(customerName)
+    .filter((invoice) => invoice.status === "open" || invoice.status === "dueSoon" || invoice.status === "overdue")
+    .reduce((sum, invoice) => sum + invoice.amount, 0);
+}
+
+function buildCustomersMock() {
+  const rows = [];
+  for (let i = 1; i <= CUSTOMER_TOTAL; i += 1) {
+    const name = INVOICE_CUSTOMERS[(i - 1) % INVOICE_CUSTOMERS.length];
+    const slug = slugifyCustomerName(name);
+    const duplicateIndex = Math.floor((i - 1) / INVOICE_CUSTOMERS.length);
+    rows.push({
+      id: "cust-" + i,
+      name,
+      contactName: CUSTOMER_CONTACT_FIRST[(i - 1) % CUSTOMER_CONTACT_FIRST.length] + " " + CUSTOMER_CONTACT_LAST[(i - 1) % CUSTOMER_CONTACT_LAST.length],
+      email: slug + (duplicateIndex > 0 ? "." + i : "") + "@example.com",
+      phone: "(" + String(415 + (i % 50)).padStart(3, "0") + ") " + String(200 + (i % 800)).padStart(3, "0") + "-" + String(1000 + (i % 9000)).padStart(4, "0"),
+      address: (100 + (i % 900)) + " Market St, San Francisco, CA 9410" + (i % 10),
+      lastActivity: (i % 2 === 0 ? "07" : "06") + "/" + ((i % 28) + 1).toString().padStart(2, "0") + "/26",
+    });
+  }
+  return rows;
+}
+
+const CUSTOMERS_MOCK = buildCustomersMock();
+
+function findCustomerByName(customerName) {
+  return CUSTOMERS_MOCK.find((customer) => customer.name === customerName) || null;
+}
+
+function updateCustomerRecord(customerId, updates) {
+  const index = CUSTOMERS_MOCK.findIndex((customer) => customer.id === customerId);
+  if (index === -1) return null;
+  CUSTOMERS_MOCK[index] = { ...CUSTOMERS_MOCK[index], ...updates };
+  return CUSTOMERS_MOCK[index];
+}
+
+function useCustomerDetailPanel() {
+  const [detailCustomer, setDetailCustomer] = useState(null);
+  const [detailPanelActive, setDetailPanelActive] = useState(false);
+  const [customerRevision, setCustomerRevision] = useState(0);
+  const openCustomerDetail = (customer) => {
+    if (!customer) return;
+    setDetailCustomer(customer);
+    setDetailPanelActive(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setDetailPanelActive(true));
+    });
+  };
+  const openCustomerDetailByName = (customerName) => {
+    openCustomerDetail(findCustomerByName(customerName));
+  };
+  const closeCustomerDetail = () => {
+    setDetailPanelActive(false);
+    window.setTimeout(() => setDetailCustomer(null), 300);
+  };
+  const updateDetailCustomer = (customerId, updates) => {
+    const updated = updateCustomerRecord(customerId, updates);
+    if (!updated) return;
+    setCustomerRevision((value) => value + 1);
+    setDetailCustomer((current) => (current && current.id === customerId ? updated : current));
+  };
+  return {
+    detailCustomer,
+    detailPanelActive,
+    customerRevision,
+    openCustomerDetail,
+    openCustomerDetailByName,
+    closeCustomerDetail,
+    updateDetailCustomer,
+  };
+}
+
+function CustomerNameLink({ children, onClick }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        border: "none",
+        background: "transparent",
+        padding: 0,
+        margin: 0,
+        color: PRIMARY_BTN_BG,
+        fontFamily: FONT,
+        fontSize: 13,
+        fontWeight: 400,
+        lineHeight: "20px",
+        cursor: "pointer",
+        textAlign: "left",
+        textDecoration: hovered ? "underline" : "none",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CustomerDetailFieldInput({ value, onChange, ariaLabel, style, titleField = false }) {
+  return (
+    <input
+      type="text"
+      className={"customer-detail-field-input" + (titleField ? " customer-detail-field-input--title" : "")}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      aria-label={ariaLabel}
+      style={style}
+    />
+  );
+}
+
+function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
+  const shell = useShell();
+  const layout = React.useContext(CustomerPanelLayoutContext);
+  const [panelBounds, setPanelBounds] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState({
+    name: "",
+    contactName: "",
+    email: "",
+    phone: "",
+    address: "",
+  });
+
+  const measurePanelBounds = React.useCallback(() => {
+    const surface = layout?.canvasSurfaceRef?.current;
+    if (!surface) return;
+    const surfaceRect = surface.getBoundingClientRect();
+    const headerEl = layout?.headerRef?.current;
+    const top = headerEl
+      ? headerEl.getBoundingClientRect().bottom
+      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
+    setPanelBounds({
+      top,
+      right: Math.max(0, window.innerWidth - surfaceRect.right),
+      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
+    });
+  }, [layout]);
+
+  React.useLayoutEffect(() => {
+    if (!customer) {
+      setPanelBounds(null);
+      return undefined;
+    }
+    measurePanelBounds();
+    window.addEventListener("resize", measurePanelBounds);
+    return () => window.removeEventListener("resize", measurePanelBounds);
+  }, [customer, active, measurePanelBounds]);
+
+  React.useEffect(() => {
+    if (!customer) {
+      setIsEditing(false);
+      return;
+    }
+    setDraft({
+      name: customer.name,
+      contactName: customer.contactName,
+      email: customer.email,
+      phone: customer.phone,
+      address: customer.address,
+    });
+    setIsEditing(false);
+  }, [customer]);
+
+  if (!customer || !panelBounds) return null;
+
+  const displayCustomer = isEditing ? draft : customer;
+  const invoices = getCustomerInvoices(customer.name);
+  const openBalance = getCustomerOpenBalance(customer.name);
+  const paidTotal = invoices
+    .filter((invoice) => invoice.status === "paid")
+    .reduce((sum, invoice) => sum + invoice.amount, 0);
+  const sectionLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" };
+  const fieldLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#859299" };
+  const fieldValueStyle = { fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" };
+  const historyThStyle = { padding: "0 12px 8px 0", fontSize: 12, fontWeight: 500, color: "#6B6C72", textAlign: "left", borderBottom: "1px solid #E2E9ED" };
+  const historyTdStyle = { padding: "10px 12px 10px 0", fontSize: 13, fontWeight: 400, color: "#425B68", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle" };
+  const headerActionButtonStyle = {
+    height: 32,
+    boxSizing: "border-box",
+    border: "1px solid #D5DEE3",
+    borderRadius: 4,
+    background: "#FFFFFF",
+    color: "#425B68",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    padding: 0,
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: "20px",
+  };
+  const updateDraftField = (field, value) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+  };
+  const handleEditClick = () => {
+    if (isEditing) {
+      if (onCustomerChange) onCustomerChange(customer.id, draft);
+      setIsEditing(false);
+      return;
+    }
+    setDraft({
+      name: customer.name,
+      contactName: customer.contactName,
+      email: customer.email,
+      phone: customer.phone,
+      address: customer.address,
+    });
+    setIsEditing(true);
+  };
+  const panel = (
+      <aside
+        aria-label={"Customer details for " + displayCustomer.name}
+        style={{
+          position: "fixed",
+          top: panelBounds.top,
+          right: panelBounds.right,
+          bottom: panelBounds.bottom,
+          width: CUSTOMER_DETAIL_PANEL_WIDTH,
+          maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+          zIndex: 125,
+          background: "#FFFFFF",
+          borderLeft: "1px solid " + shell.canvasDivider,
+          display: "flex",
+          flexDirection: "column",
+          transform: active ? "translateX(0)" : "translateX(100%)",
+          transition: "transform " + CUSTOMER_DETAIL_PANEL_MOTION,
+          pointerEvents: "auto",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: -10,
+            width: 10,
+            pointerEvents: "none",
+            background: "linear-gradient(to right, rgba(43, 49, 53, 0.1), rgba(43, 49, 53, 0))",
+          }}
+        />
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid #E2E9ED", flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+              {isEditing ? (
+                <>
+                  <CustomerDetailFieldInput
+                    value={draft.name}
+                    onChange={(value) => updateDraftField("name", value)}
+                    ariaLabel="Customer name"
+                    titleField
+                  />
+                  <CustomerDetailFieldInput
+                    value={draft.contactName}
+                    onChange={(value) => updateDraftField("contactName", value)}
+                    ariaLabel="Contact name"
+                  />
+                </>
+              ) : (
+                <>
+                  <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 500, lineHeight: "32px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {displayCustomer.name}
+                  </div>
+                  <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#6B6C72" }}>
+                    {displayCustomer.contactName}
+                  </div>
+                </>
+              )}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, height: 32 }}>
+              <button
+                type="button"
+                aria-label={isEditing ? "Save customer" : "Edit customer"}
+                onClick={handleEditClick}
+                style={{
+                  ...headerActionButtonStyle,
+                  gap: 6,
+                  padding: "0 12px",
+                  ...(isEditing ? {
+                    border: "none",
+                    background: PRIMARY_BTN_BG,
+                    color: "#FFFFFF",
+                    fontWeight: 500,
+                  } : null),
+                }}
+              >
+                {isEditing ? null : (
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M8.75 2.75L11.25 5.25L4.75 11.75H2.25V9.25L8.75 2.75Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+                {isEditing ? "Save" : "Edit"}
+              </button>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={onClose}
+                style={{ ...headerActionButtonStyle, width: 32 }}
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "20px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={sectionLabelStyle}>Contact details</div>
+              <div style={{ display: "grid", gridTemplateColumns: "88px 1fr", rowGap: 10, columnGap: 12, alignItems: "center" }}>
+                <span style={fieldLabelStyle}>Email</span>
+                {isEditing ? (
+                  <CustomerDetailFieldInput
+                    value={draft.email}
+                    onChange={(value) => updateDraftField("email", value)}
+                    ariaLabel="Email"
+                  />
+                ) : (
+                  <span style={fieldValueStyle}>{displayCustomer.email}</span>
+                )}
+                <span style={fieldLabelStyle}>Phone</span>
+                {isEditing ? (
+                  <CustomerDetailFieldInput
+                    value={draft.phone}
+                    onChange={(value) => updateDraftField("phone", value)}
+                    ariaLabel="Phone"
+                  />
+                ) : (
+                  <span style={fieldValueStyle}>{displayCustomer.phone}</span>
+                )}
+                <span style={fieldLabelStyle}>Address</span>
+                {isEditing ? (
+                  <CustomerDetailFieldInput
+                    value={draft.address}
+                    onChange={(value) => updateDraftField("address", value)}
+                    ariaLabel="Address"
+                  />
+                ) : (
+                  <span style={fieldValueStyle}>{displayCustomer.address}</span>
+                )}
+              </div>
+            </section>
+            <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={sectionLabelStyle}>Billing summary</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+                <div style={{ padding: "12px 14px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB" }}>
+                  <div style={fieldLabelStyle}>Open balance</div>
+                  <div style={{ ...fieldValueStyle, fontWeight: 500, marginTop: 4 }}>{formatBankAmount(openBalance)}</div>
+                </div>
+                <div style={{ padding: "12px 14px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB" }}>
+                  <div style={fieldLabelStyle}>Paid total</div>
+                  <div style={{ ...fieldValueStyle, fontWeight: 500, marginTop: 4 }}>{formatBankAmount(paidTotal)}</div>
+                </div>
+                <div style={{ padding: "12px 14px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB" }}>
+                  <div style={fieldLabelStyle}>Invoices</div>
+                  <div style={{ ...fieldValueStyle, fontWeight: 500, marginTop: 4 }}>{invoices.length}</div>
+                </div>
+              </div>
+            </section>
+            <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={sectionLabelStyle}>Invoicing history</div>
+              {invoices.length > 0 ? (
+                <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT }}>
+                  <thead>
+                    <tr>
+                      <th style={historyThStyle}>Date</th>
+                      <th style={historyThStyle}>Invoice no.</th>
+                      <th style={historyThStyle}>Amount</th>
+                      <th style={{ ...historyThStyle, textAlign: "right", paddingRight: 0 }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoices.map((invoice) => (
+                      <tr key={invoice.id}>
+                        <td style={historyTdStyle}>{invoice.date}</td>
+                        <td style={historyTdStyle}>{invoice.invoiceNo}</td>
+                        <td style={{ ...historyTdStyle, fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(invoice.amount)}</td>
+                        <td style={{ ...historyTdStyle, textAlign: "right", paddingRight: 0 }}>
+                          <InvoiceStatusBadge status={invoice.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <div style={fieldValueStyle}>No invoices yet.</div>
+              )}
+            </section>
+          </div>
+        </div>
+      </aside>
+  );
+
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
+function CustomersPage() {
+  const shell = useShell();
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const { detailCustomer, detailPanelActive, customerRevision, openCustomerDetail, closeCustomerDetail, updateDetailCustomer } = useCustomerDetailPanel();
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredRows = normalizedSearch
+    ? CUSTOMERS_MOCK.filter((customer) => (
+      customer.name.toLowerCase().includes(normalizedSearch)
+      || customer.contactName.toLowerCase().includes(normalizedSearch)
+      || customer.email.toLowerCase().includes(normalizedSearch)
+      || customer.phone.toLowerCase().includes(normalizedSearch)
+    ))
+    : CUSTOMERS_MOCK;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / CUSTOMER_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * CUSTOMER_PAGE_SIZE;
+  const pageRows = React.useMemo(
+    () => filteredRows.slice(pageStart, pageStart + CUSTOMER_PAGE_SIZE),
+    [filteredRows, pageStart, customerRevision]
+  );
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+  const handlePageChange = (nextPage) => {
+    setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const tdStyleLast = { ...tdStyle, textAlign: "right" };
+  return (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: CUSTOMER_CANVAS_BOTTOM_INSET }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
+        <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search customers"
+              aria-label="Search customers"
+              style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}
+            />
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
+            <thead>
+              <tr>
+                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Customer</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Email</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Phone</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Open balance</th>
+                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Last activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.map((customer) => (
+                <tr
+                  key={customer.id}
+                  onClick={() => openCustomerDetail(customer)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <td style={{ ...tdStyle, width: 36 }} onClick={(e) => e.stopPropagation()}>
+                    <DataTableCheckbox ariaLabel={"Select " + customer.name} />
+                  </td>
+                  <td style={tdStyle}>
+                    <CustomerNameLink onClick={() => openCustomerDetail(customer)}>
+                      {customer.name}
+                    </CustomerNameLink>
+                  </td>
+                  <td style={tdStyle}>{customer.email}</td>
+                  <td style={tdStyle}>{customer.phone}</td>
+                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(getCustomerOpenBalance(customer.name))}</td>
+                  <td style={tdStyleLast}>{customer.lastActivity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <BankTransactionsPagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          pageStart={pageStart}
+          pageSize={CUSTOMER_PAGE_SIZE}
+          onPageChange={handlePageChange}
+          dividerColor={shell.canvasDivider}
+        />
+      </div>
+      {detailCustomer ? (
+        <CustomerDetailPanel
+          customer={detailCustomer}
+          active={detailPanelActive}
+          onClose={closeCustomerDetail}
+          onCustomerChange={updateDetailCustomer}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function BankTransactionsPage() {
+  const shell = useShell();
+  const [filter, setFilter] = useState("pending");
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryByTxId, setCategoryByTxId] = useState({});
+  const [selectedAccountId, setSelectedAccountId] = useState(BANK_ACCOUNTS_MOCK[0].id);
+  const statusFilteredRows = BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === filter);
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredRows = normalizedSearch
+    ? statusFilteredRows.filter((tx) => (
+      tx.bankDetail.toLowerCase().includes(normalizedSearch)
+      || tx.category.toLowerCase().includes(normalizedSearch)
+      || tx.date.toLowerCase().includes(normalizedSearch)
+    ))
+    : statusFilteredRows;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / BANK_TX_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * BANK_TX_PAGE_SIZE;
+  const pageRows = filteredRows.slice(pageStart, pageStart + BANK_TX_PAGE_SIZE);
+  const getTxCategoryValue = (tx) => {
+    if (Object.prototype.hasOwnProperty.call(categoryByTxId, tx.id)) {
+      return categoryByTxId[tx.id];
+    }
+    return tx.needsCategory ? "" : tx.category;
+  };
+  const handleFilterChange = (nextFilter) => {
+    setFilter(nextFilter);
+    setPage(1);
+  };
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+  const handlePageChange = (nextPage) => {
+    setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const filterCounts = {
+    pending: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "pending").length,
+    posted: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "posted").length,
+    excluded: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "excluded").length,
+  };
+  const filterTabs = [
+    { id: "pending", label: "Pending", count: filterCounts.pending },
+    { id: "posted", label: "Posted", count: filterCounts.posted },
+    { id: "excluded", label: "Excluded", count: filterCounts.excluded },
+  ];
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const tdStyleLast = { ...tdStyle, textAlign: "right" };
+  return (
+    <div style={{ flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: BANK_TX_CANVAS_BOTTOM_INSET }}>
+      <BankAccountCardsRow accounts={BANK_ACCOUNTS_MOCK} selectedId={selectedAccountId} onSelect={setSelectedAccountId} />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+          {filterTabs.map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleFilterChange(tab.id)}
+                style={{
+                  boxSizing: "border-box",
+                  border: active ? "1px solid #16587A" : "1px solid #D5DEE3",
+                  borderRadius: 8,
+                  background: active ? "#E8F4FA" : "#FFFFFF",
+                  color: active ? "#16587A" : "#425B68",
+                  fontFamily: FONT,
+                  fontSize: 13,
+                  fontWeight: 400,
+                  lineHeight: "20px",
+                  padding: "2px 16px",
+                  cursor: "pointer",
+                }}
+              >
+                {tab.label + " (" + tab.count + ")"}
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search transactions"
+              aria-label="Search transactions"
+              style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}
+            />
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
+            <thead>
+              <tr>
+                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Date</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Full bank description</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Category</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Spent</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Received</th>
+                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.map((tx) => (
+                <tr key={tx.id}>
+                  <td style={{ ...tdStyle, width: 36 }}>
+                    <DataTableCheckbox ariaLabel={"Select " + tx.bankDetail} />
+                  </td>
+                  <td style={tdStyle}>{tx.date}</td>
+                  <td style={tdStyle}>{tx.bankDetail}</td>
+                  <td style={tdStyle}>
+                    <BankTransactionCategoryCell
+                      value={getTxCategoryValue(tx)}
+                      onChange={(nextCategory) => setCategoryByTxId((prev) => ({ ...prev, [tx.id]: nextCategory }))}
+                    />
+                  </td>
+                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.spent != null ? formatBankAmount(tx.spent) : "—"}</td>
+                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.received != null ? formatBankAmount(tx.received) : "—"}</td>
+                  <td style={tdStyleLast}><BankTransactionStatusBadge status={tx.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <BankTransactionsPagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          pageStart={pageStart}
+          pageSize={BANK_TX_PAGE_SIZE}
+          onPageChange={handlePageChange}
+          dividerColor={shell.canvasDivider}
+        />
+      </div>
     </div>
   );
 }
@@ -9870,8 +11086,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.4.14",
-  b: "1.5.9",
+  a: "1.5.0",
+  b: "1.6.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -10246,6 +11462,7 @@ function App({ conceptId = "a" }) {
   const [headerSettingsFlyoutPos, setHeaderSettingsFlyoutPos] = useState({ left: 0, top: 0, bottom: 0 });
   const navRailRef = useRef(null);
   const contentMainRef = useRef(null);
+  const canvasSurfaceRef = useRef(null);
   const appChatSheetScrollRef = useRef(null);
   const appChatSheetContentRef = useRef(null);
   const homeChatTimelineScrollRef = useRef(null);
@@ -13349,6 +14566,7 @@ function App({ conceptId = "a" }) {
 
   return (
     <ShellContext.Provider value={shell}>
+    <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
     <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
       <CustomizeModal
         open={customizeModalOpen}
@@ -15099,7 +16317,7 @@ function App({ conceptId = "a" }) {
 
         {/* Content */}
         <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && omniAiPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: hybridCanvasLeftPadding, backgroundColor: shell.mainStripBg, transition: !isVariantC ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : undefined }}>
-          <div className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasBottomLeftRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
+          <div ref={canvasSurfaceRef} className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasBottomLeftRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
             {!isVariantC ? (
               <header
                 ref={headerRef}
@@ -15588,25 +16806,174 @@ function App({ conceptId = "a" }) {
                     {pageHeaderContext.title}
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    <button
-                      type="button"
-                      style={{
-                        height: 32,
-                        padding: "0 12px",
-                        borderRadius: 6,
-                        border: "none",
-                        background: PRIMARY_BTN_BG,
-                        color: "#FFFFFF",
-                        fontFamily: FONT,
-                        fontSize: 13,
-                        fontWeight: 400,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                      }}
-                    >
-                      Primary button
-                    </button>
+                    {pageHeaderContext.title === "Bank transactions" ? (
+                      <>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "1px solid " + PRIMARY_BTN_BG,
+                            background: "#FFFFFF",
+                            color: PRIMARY_BTN_BG,
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M13 8C13 10.761 10.761 13 8 13C5.239 13 3 10.761 3 8C3 5.239 5.239 3 8 3C9.22 3 10.32 3.47 11.15 4.24" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                            <path d="M11.5 2.5V4.75H9.25" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          Update
+                        </button>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "1px solid " + PRIMARY_BTN_BG,
+                            background: "#FFFFFF",
+                            color: PRIMARY_BTN_BG,
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          Requests
+                        </button>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "none",
+                            background: PRIMARY_BTN_BG,
+                            color: "#FFFFFF",
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          Link accounts
+                        </button>
+                      </>
+                    ) : pageHeaderContext.title === "Invoices" ? (
+                      <>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "1px solid " + PRIMARY_BTN_BG,
+                            background: "#FFFFFF",
+                            color: PRIMARY_BTN_BG,
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          Batch actions
+                        </button>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "none",
+                            background: PRIMARY_BTN_BG,
+                            color: "#FFFFFF",
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          New invoice
+                        </button>
+                      </>
+                    ) : pageHeaderContext.title === "Customers" ? (
+                      <>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "1px solid " + PRIMARY_BTN_BG,
+                            background: "#FFFFFF",
+                            color: PRIMARY_BTN_BG,
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          Import
+                        </button>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "none",
+                            background: PRIMARY_BTN_BG,
+                            color: "#FFFFFF",
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          New customer
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        style={{
+                          height: 32,
+                          padding: "0 12px",
+                          borderRadius: 6,
+                          border: "none",
+                          background: PRIMARY_BTN_BG,
+                          color: "#FFFFFF",
+                          fontFamily: FONT,
+                          fontSize: 13,
+                          fontWeight: 400,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                        }}
+                      >
+                        Primary button
+                      </button>
+                    )}
                   </div>
                 </div>
                 ) : null}
@@ -15699,7 +17066,17 @@ function App({ conceptId = "a" }) {
                   </span>
                 </div>
               ) : pageHeaderContext.title === "Bank transactions" ? (
-                <BankTransactionsPage />
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <BankTransactionsPage />
+                </div>
+              ) : pageHeaderContext.title === "Invoices" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <InvoicesPage />
+                </div>
+              ) : pageHeaderContext.title === "Customers" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <CustomersPage />
+                </div>
               ) : (
                 <CanvasPlaceholderWidgets />
               )}
@@ -15868,6 +17245,7 @@ function App({ conceptId = "a" }) {
       </div>,
       document.body
     ) : null}
+    </CustomerPanelLayoutContext.Provider>
     </ShellContext.Provider>
   );
 }

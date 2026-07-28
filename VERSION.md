@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.4.14** | *`4a105c4`* |
-| B | **1.5.9** | *`4a105c4`* |
+| A | **1.5.0** | *pending* |
+| B | **1.6.0** | *pending* |
 
 ## Release history
 
@@ -53,6 +53,7 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.4.7 / 1.5.2 | `c79e9a4` | Cover badge prefix v1.x.x |
 | 1.4.8 / 1.5.3 | *`fd96ec8`* | L1 reorder grab cursor matches L0 hold behavior |
 | 1.4.9 / 1.5.4 | *`9815c4e`* | Unpin keeps hidden section collapsed; overflow counter pulse |
-| 1.4.14 / 1.5.9 | *pending* | Bank transactions categorize table; nav polish (app icons, collapse toggle) |
+| 1.4.14 / 1.5.9 | *`4a105c4`* | Bank transactions categorize table; nav polish (app icons, collapse toggle) |
+| 1.5.0 / 1.6.0 | *pending* | Invoices and customers tables, customer flyout with edit mode, bank tx polish |
 
-*Next version-badge commit: A **1.5.0**, B **1.6.0** (minor) or patch as needed.*
+*Next version-badge commit: patch as needed.*
