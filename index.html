@@ -176,6 +176,13 @@
     border-radius: 4px;
     transition: opacity 150ms ease, width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease;
   }
+  .nav-menu-toggle-btn:focus {
+    outline: none;
+  }
+  .nav-menu-toggle-btn:focus-visible {
+    outline: 2px solid rgba(22, 88, 122, 0.8);
+    outline-offset: 1px;
+  }
   .a-company-switcher-slot {
     transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), max-height 220ms cubic-bezier(0.2, 0.8, 0.2, 1), padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
     will-change: opacity, transform;
@@ -2791,71 +2798,70 @@ function DNavPanelToggleIcon({ expanded, size = NAV_ICON, color = NAV_TEXT_INACT
 function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
+  const [focusVisible, setFocusVisible] = useState(false);
   const iconColor = shell.isNazgul ? shell.textSecondary : shell.navIconInactive;
   const toggleAriaLabel = open ? "Collapse navigation" : "Expand navigation";
-  if (navIconSideMargin != null) {
-    return (
-      <div
-        ref={buttonRef}
-        role="button"
-        tabIndex={0}
-        aria-label={toggleAriaLabel}
-        aria-expanded={open}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onClick(event);
-          }
-        }}
-        style={{ width: "100%" }}
-      >
-        <NavItem
-          icon={<DNavPanelToggleIcon expanded={open} size={NAV_ICON} color={iconColor} />}
-          label=""
-          suppressNativeLabelTitle={true}
-          isActive={false}
-          onClick={onClick}
-          collapsed={true}
-          leftMargin={navIconSideMargin}
-          rightMargin={navIconSideMargin}
-          cursor="pointer"
-        />
-      </div>
-    );
-  }
-  return (
+  const showInteractionBg = hovered || focusVisible;
+  const collapsedIconRailLayout = navIconSideMargin != null;
+  const buttonEl = (
     <button
       ref={buttonRef}
       type="button"
+      className="nav-menu-toggle-btn"
       aria-label={toggleAriaLabel}
       aria-expanded={open}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={(event) => setFocusVisible(event.currentTarget.matches(":focus-visible"))}
+      onBlur={() => setFocusVisible(false)}
       style={{
         flexShrink: 0,
         width: NAV_ICON + 8,
         minHeight: NAV_ROW_MIN_H,
         margin: 0,
-        ...(navIconSideMargin != null ? { marginLeft: navIconSideMargin, marginRight: navIconSideMargin } : {}),
+        ...(collapsedIconRailLayout ? { marginLeft: navIconSideMargin, marginRight: navIconSideMargin } : null),
         paddingLeft: NAV_ITEM_ICON_INSET,
         paddingRight: NAV_ITEM_ICON_INSET,
         paddingTop: NAV_ITEM_ICON_INSET,
         paddingBottom: NAV_ITEM_ICON_INSET,
         border: "none",
         borderRadius: 6,
-        backgroundColor: hovered ? shell.hoverBg : "transparent",
+        backgroundColor: showInteractionBg ? shell.hoverBg : "transparent",
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: collapsedIconRailLayout ? "flex-start" : "center",
         boxSizing: "border-box",
+        position: collapsedIconRailLayout ? "relative" : undefined,
         transition: "background-color 150ms ease",
       }}
     >
-      <DNavPanelToggleIcon expanded={open} size={NAV_ICON} color={iconColor} />
+      {collapsedIconRailLayout ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: NAV_ITEM_ICON_INSET,
+            top: NAV_ITEM_ICON_INSET,
+            width: NAV_ICON,
+            height: NAV_ICON,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <DNavPanelToggleIcon expanded={open} size={NAV_ICON} color={iconColor} />
+        </div>
+      ) : (
+        <DNavPanelToggleIcon expanded={open} size={NAV_ICON} color={iconColor} />
+      )}
     </button>
   );
+  if (collapsedIconRailLayout) {
+    return <div style={{ width: "100%" }}>{buttonEl}</div>;
+  }
+  return buttonEl;
 }
 
 function QbNavBrandMark({ collapsed = false, alignWithNavIconColumn = false }) {
@@ -8601,7 +8607,7 @@ function AppItemRow({ item, collapsed, openApp, openAppsByName = null, allowMult
   const rowRef = useRef(null);
   const isFlyoutOpen = collapsed && flyoutApp === item.name;
   const subItems = appSubItems[item.name] || [];
-  const iconActive = !!activeSubItems[item.name];
+  const iconActive = false;
   const isOpen = allowMultipleOpen ? !!(openAppsByName && openAppsByName[item.name]) : openApp === item.name;
 
   // Auto-scroll the section title to the top of the nav scroll area when opened
@@ -9301,6 +9307,144 @@ function AccountAndSettingsPage() {
   );
 }
 
+const BANK_TRANSACTIONS_MOCK = [
+  { id: "bt-1", date: "07/24/26", bankDetail: "STAPLES STORE #4421", payee: "Staples", category: "Select category", spent: 127.84, received: null, status: "uncategorized", needsCategory: true },
+  { id: "bt-2", date: "07/24/26", bankDetail: "SHELL OIL 574321", payee: "Shell", category: "Select category", spent: 68.42, received: null, status: "uncategorized", needsCategory: true },
+  { id: "bt-3", date: "07/23/26", bankDetail: "AMAZON WEB SERVICES", payee: "Amazon Web Services", category: "Software & apps", spent: 89.42, received: null, status: "categorized" },
+  { id: "bt-4", date: "07/22/26", bankDetail: "WIRE IN ACME CORP", payee: "Acme Corp", category: "Sales", spent: null, received: 4500.00, status: "categorized" },
+  { id: "bt-5", date: "07/21/26", bankDetail: "CHECK 1042", payee: "Office Depot", category: "Office supplies", spent: 342.18, received: null, status: "matched" },
+  { id: "bt-6", date: "07/18/26", bankDetail: "PAYROLL ADP", payee: "ADP", category: "Payroll", spent: 8240.00, received: null, status: "categorized" },
+  { id: "bt-7", date: "07/17/26", bankDetail: "POS DEPOSIT STRIPE", payee: "Stripe", category: "Sales", spent: null, received: 2180.00, status: "categorized" },
+  { id: "bt-8", date: "07/15/26", bankDetail: "UTIL PG&E AUTO PAY", payee: "PG&E", category: "Utilities", spent: 186.73, received: null, status: "matched" },
+];
+
+const BANK_TX_STATUS_META = {
+  uncategorized: { label: "Uncategorized", bg: "#FFF4E5", color: "#9A5B00", border: "#F5D9A8" },
+  added: { label: "Added", bg: "#E8F4FA", color: "#16587A", border: "#B8D9EA" },
+  categorized: { label: "Categorized", bg: "#EEF6EE", color: "#2D6A2E", border: "#C5E0C6" },
+  matched: { label: "Matched", bg: "#F3F5F7", color: "#425B68", border: "#D5DEE3" },
+};
+
+function BankTransactionStatusBadge({ status }) {
+  const meta = BANK_TX_STATUS_META[status] || BANK_TX_STATUS_META.added;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, border: "1px solid " + meta.border, whiteSpace: "nowrap" }}>
+      {meta.label}
+    </span>
+  );
+}
+
+function formatBankAmount(value) {
+  if (value == null) return "—";
+  const formatted = value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return value < 0 ? "-$" + Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$" + formatted;
+}
+
+function BankTransactionsPage() {
+  const shell = useShell();
+  const [filter, setFilter] = useState("all");
+  const uncategorizedCount = BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "uncategorized").length;
+  const filteredRows = filter === "uncategorized"
+    ? BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "uncategorized")
+    : filter === "categorized"
+      ? BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "categorized" || tx.status === "matched")
+      : BANK_TRANSACTIONS_MOCK;
+  const filterTabs = [
+    { id: "all", label: "All" },
+    { id: "uncategorized", label: "Uncategorized", count: uncategorizedCount },
+    { id: "categorized", label: "Categorized" },
+  ];
+  const thStyle = { padding: "10px 12px", fontSize: 12, fontWeight: 600, color: "#607280", textAlign: "left", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F8FAFB", whiteSpace: "nowrap" };
+  const tdStyle = { padding: "12px", fontSize: 13, color: TEXT_PRIMARY, borderBottom: "1px solid #F3F5F7", verticalAlign: "middle" };
+  return (
+    <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 12, minWidth: 0, overflowY: "auto", paddingBottom: CHAT_BAR_CONTENT_CLEARANCE_FROM_VIEWPORT_BOTTOM }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: TEXT_PRIMARY, lineHeight: "20px" }}>Chase Business Checking</span>
+          <span style={{ fontSize: 12, color: "#607280", lineHeight: "18px" }}>••••4521 · Last updated today at 9:14 AM</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button type="button" style={{ border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", color: TEXT_PRIMARY, fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", padding: "6px 12px", cursor: "pointer" }}>Update</button>
+          <button type="button" style={{ border: "1px solid #16587A", borderRadius: 6, background: "#16587A", color: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", padding: "6px 12px", cursor: "pointer" }}>Categorize</button>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+        {filterTabs.map((tab) => {
+          const active = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              style={{
+                border: active ? "1px solid #16587A" : "1px solid #D5DEE3",
+                borderRadius: 999,
+                background: active ? "#E8F4FA" : "#FFFFFF",
+                color: active ? "#16587A" : "#425B68",
+                fontFamily: FONT,
+                fontSize: 12,
+                fontWeight: active ? 600 : 500,
+                lineHeight: "18px",
+                padding: "5px 12px",
+                cursor: "pointer",
+              }}
+            >
+              {tab.label}{tab.count != null ? " (" + tab.count + ")" : ""}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920 }}>
+            <thead>
+              <tr>
+                <th style={{ ...thStyle, width: 36 }} aria-label="Select" />
+                <th style={thStyle}>Date</th>
+                <th style={thStyle}>Bank detail</th>
+                <th style={thStyle}>Payee</th>
+                <th style={thStyle}>Category</th>
+                <th style={{ ...thStyle, textAlign: "right" }}>Spent</th>
+                <th style={{ ...thStyle, textAlign: "right" }}>Received</th>
+                <th style={thStyle}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRows.map((tx) => (
+                <tr
+                  key={tx.id}
+                  style={{
+                    backgroundColor: tx.needsCategory ? (shell.isNazgul ? "rgba(255, 196, 86, 0.08)" : "#FFFBF5") : "transparent",
+                  }}
+                >
+                  <td style={{ ...tdStyle, width: 36 }}>
+                    <input type="checkbox" aria-label={"Select " + tx.bankDetail} style={{ width: 14, height: 14, cursor: "pointer" }} />
+                  </td>
+                  <td style={{ ...tdStyle, whiteSpace: "nowrap", color: "#425B68" }}>{tx.date}</td>
+                  <td style={{ ...tdStyle, fontWeight: 500 }}>{tx.bankDetail}</td>
+                  <td style={{ ...tdStyle, color: "#425B68" }}>{tx.payee}</td>
+                  <td style={{ ...tdStyle, color: tx.needsCategory ? "#9A5B00" : "#425B68", fontStyle: tx.needsCategory ? "italic" : "normal" }}>{tx.category}</td>
+                  <td style={{ ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums", color: tx.spent ? TEXT_PRIMARY : "#C5CDD3" }}>{tx.spent != null ? formatBankAmount(tx.spent) : "—"}</td>
+                  <td style={{ ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums", color: tx.received ? "#2D6A2E" : "#C5CDD3" }}>{tx.received != null ? formatBankAmount(tx.received) : "—"}</td>
+                  <td style={tdStyle}><BankTransactionStatusBadge status={tx.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {filter === "all" && uncategorizedCount > 0 ? (
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 14px", borderRadius: 8, border: "1px solid #F5D9A8", backgroundColor: "#FFF8EE" }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: "#9A5B00", lineHeight: "20px", flexShrink: 0 }}>Categorize</span>
+          <span style={{ fontSize: 13, color: "#425B68", lineHeight: "20px" }}>
+            {uncategorizedCount} bank transactions need a category before they can be added to your books.
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ConceptCL1ScrollFab({ direction, onClick, ariaLabel, disabled = false }) {
   const [hovered, setHovered] = useState(false);
   const chevronPath = direction === "left"
@@ -9726,8 +9870,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.4.9",
-  b: "1.5.4",
+  a: "1.4.14",
+  b: "1.5.9",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -11083,7 +11227,7 @@ function App({ conceptId = "a" }) {
       targetL0: appName,
       icon: appName === "Reports"
         ? <ReportsIcon active={!!reportsSelection} />
-        : getAppL0Icon(appName, !!activeSubItems[appName]),
+        : getAppL0Icon(appName, false),
       children: (panelItemsByL0[appName] || [])
         .filter((subItem) => !(appName === "Reports" && subItem.financialPlanningChild && !reportsFinancialPlanningExpanded))
         .map((subItem) => ({
@@ -11790,7 +11934,7 @@ function App({ conceptId = "a" }) {
         key: "more-app:" + appName,
         label: appName,
         targetL0: appName,
-        icon: item.iconFn(!!activeSubItems[appName]),
+        icon: item.iconFn(false),
         children: (panelItemsByL0[appName] || []).map((subItem) => ({
           ...subItem,
           key: "more-app-sub:" + appName + ":" + subItem.label,
@@ -11989,7 +12133,6 @@ function App({ conceptId = "a" }) {
         : bOrderedAppItems.find((it) => it.name === st.name);
       if (rowEntry?.el && item) {
         const rect = rowEntry.el.getBoundingClientRect();
-        const hasActiveL1 = !!activeSubItems[item.name];
         const isOpen = allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name;
         const ghostOffsetX = e.clientX - rect.left;
         const ghostOffsetY = e.clientY - rect.top;
@@ -11997,7 +12140,7 @@ function App({ conceptId = "a" }) {
         st.ghostOffsetY = ghostOffsetY;
         setAppDragGhost({
           name: item.name,
-          icon: item.iconFn(hasActiveL1),
+          icon: item.iconFn(false),
           isActive: false,
           isOpen,
           isThirdParty: !!item.isThirdParty,
@@ -13515,9 +13658,7 @@ function App({ conceptId = "a" }) {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = isConceptB
-                    ? conceptBSpokeL0 === item.name
-                    : (hasActiveL1 && !navigatedViaBookmarks);
+                  const iconActive = isConceptB && conceptBSpokeL0 === item.name && !hasActiveL1;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isConceptB
@@ -14149,9 +14290,7 @@ function App({ conceptId = "a" }) {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = isConceptB
-                    ? conceptBSpokeL0 === item.name
-                    : (hasActiveL1 && !navigatedViaBookmarks);
+                  const iconActive = isConceptB && conceptBSpokeL0 === item.name && !hasActiveL1;
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
                   const isOpen = isConceptB
@@ -15559,6 +15698,8 @@ function App({ conceptId = "a" }) {
                     {"Expanded view of " + appPageIntentWidget.subItem}
                   </span>
                 </div>
+              ) : pageHeaderContext.title === "Bank transactions" ? (
+                <BankTransactionsPage />
               ) : (
                 <CanvasPlaceholderWidgets />
               )}
