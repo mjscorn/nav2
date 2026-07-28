@@ -45,6 +45,10 @@
     from { opacity: 0; transform: translateX(-50%) translateY(-4px); }
     to { opacity: 1; transform: translateX(-50%) translateY(0); }
   }
+  @keyframes tooltipInAbove {
+    from { opacity: 0; transform: translate(-50%, -100%) translateY(4px); }
+    to { opacity: 1; transform: translate(-50%, -100%) translateY(0); }
+  }
   @keyframes clickTooltipIn { from { opacity: 0; } to { opacity: 1; } }
   /* Profile flyout — stroked Sign out button */
   .profile-flyout-outline-btn:hover { background-color: rgba(22, 88, 122, 0.08) !important; }
@@ -846,9 +850,9 @@
     color: #16587A;
   }
   .nav-rail--concept-b .profile-flyout-row-btn {
-    width: calc(100% - 16px) !important;
-    margin-left: 8px !important;
-    margin-right: 8px !important;
+    width: calc(100% - 20px) !important;
+    margin-left: 10px !important;
+    margin-right: 10px !important;
     border-radius: 6px;
   }
   /* Concept B: row hover/active carries state — skip active-icon circle mask (avoids white ring on hover). */
@@ -1272,10 +1276,9 @@ const L1_PANEL_SNAP_RELEASE = 14;
 const B_NAV_DEFAULT_WIDTH = NAV_EXPANDED;
 const B_NAV_MIN_WIDTH = 160;
 const B_NAV_MAX_WIDTH = 360;
-// Concept B hub/spoke rail: fit icon + "Business & Sales Tax" at 14px Avenir (w500 ≈ 131px text + 40px row chrome).
-const B_NAV_CONCEPT_B_DEFAULT_WIDTH = 192;
-const B_NAV_CONCEPT_B_MIN_WIDTH = B_NAV_CONCEPT_B_DEFAULT_WIDTH;
-const NAV_ITEM_ROW_MARGIN_CONCEPT_B = 8;
+// Concept B hub/spoke rail — match Concept A expanded nav width.
+const B_NAV_CONCEPT_B_DEFAULT_WIDTH = NAV_EXPANDED;
+const B_NAV_CONCEPT_B_MIN_WIDTH = B_NAV_MIN_WIDTH;
 const CONCEPT_B_SPOKE_PANEL_WIDTH = 220;
 const CONCEPT_B_SPOKE_CANVAS_GAP = 20;
 const CONCEPT_B_SPOKE_MOTION_MS = 400;
@@ -1330,10 +1333,15 @@ const NAV_GLYPH = 20;
 const BOOKMARK_GLYPH = 18;
 const NAV_ROW_MIN_H = NAV_ICON + 8;
 const NAV_ITEM_ROW_MARGIN = 10;
+const NAV_ITEM_ROW_MARGIN_CONCEPT_B = NAV_ITEM_ROW_MARGIN;
 const NAV_ITEM_ICON_INSET = 4;
 // Absolute left offset for icons inside a nav row (matches .nav-item-icon-slot { left: 4px }).
 const NAV_ROW_ICON_SLOT_LEFT = NAV_ITEM_ICON_INSET;
 const NAV_ROW_TRAILING_GAP = 8;
+const NAV_ROW_PIN_CHEVRON_GAP = 4;
+const NAV_PIN_HINT_PINNED = "Unpin to hide";
+const NAV_PIN_HINT_UNPINNED = "Pin to always show";
+const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
 const NAV_L0_FONT_SIZE = 14;
 const NAV_L0_FONT_WEIGHT = 400;
 const NAV_L0_FONT_WEIGHT_ACTIVE = 500;
@@ -1496,6 +1504,24 @@ const APP_L0_NAMES = [
   "Lending",
   "Marketing",
 ];
+
+function estimateHoverNavFlyoutWidth(widthSourceItems) {
+  if (!Array.isArray(widthSourceItems) || widthSourceItems.length === 0) return 180;
+  let maxL1Length = 0;
+  widthSourceItems.forEach((entry) => {
+    if (!entry || entry.isDivider || entry.isSectionTitle) return;
+    const l1Label = String(entry.label || "");
+    const indentChars = (entry.flyoutIndentPx ? entry.flyoutIndentPx : 0) / 7.2;
+    if (l1Label.length + indentChars > maxL1Length) maxL1Length = l1Label.length + indentChars;
+  });
+  const hasIcon = widthSourceItems.some((e) => e && e.icon);
+  const estimatedL1Width = 14 + (hasIcon ? NAV_ICON + 8 : 0) + Math.ceil(maxL1Length * 7.2) + 20 + 14;
+  return Math.max(180, Math.min(360, estimatedL1Width));
+}
+
+const HOVER_NAV_FLYOUT_STANDARD_WIDTH = estimateHoverNavFlyoutWidth(
+  APP_L0_NAMES.flatMap((name) => (appSubItems[name] || []).map((label) => ({ label })))
+);
 
 const withOverviewFirst = (items) => {
   const rest = (items || []).filter((item) => item !== "Overview");
@@ -2449,6 +2475,7 @@ function OmniAiSidePanelDock({
 
   return (
     <div
+      className="omni-ai-side-panel-dock"
       aria-hidden={!open}
       style={{
         flexShrink: 0,
@@ -3646,11 +3673,13 @@ function measureTooltipLabelWidth(label) {
   return width;
 }
 
-function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIconSlot = false, children }) {
+function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIconSlot = false, showDelayMs = 100, children }) {
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0, transform: "translateY(-50%)" });
   const timerRef = useRef(null);
   const elRef = useRef(null);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
 
   const getAnchorRect = React.useCallback(() => {
     if (!elRef.current) return null;
@@ -3661,9 +3690,10 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
     return elRef.current.getBoundingClientRect();
   }, [anchorToIconSlot]);
 
-  const handleEnter = () => {
-    if (!enabled) return;
+  const scheduleShow = React.useCallback(() => {
+    clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      if (!enabledRef.current) return;
       const r = getAnchorRect();
       if (r) {
         if (placement === "below") {
@@ -3674,12 +3704,27 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
           let left = r.left + r.width / 2;
           left = Math.max(margin + halfW, Math.min(left, window.innerWidth - margin - halfW));
           setPos({ top: r.bottom + gap, left, transform: "translateX(-50%)" });
+        } else if (placement === "above") {
+          const margin = 12;
+          const gap = 8;
+          const tipW = measureTooltipLabelWidth(label);
+          const halfW = tipW / 2;
+          let left = r.left + r.width / 2;
+          left = Math.max(margin + halfW, Math.min(left, window.innerWidth - margin - halfW));
+          setPos({ top: r.top - gap, left, transform: "translate(-50%, -100%)" });
+        } else if (placement === "left") {
+          setPos({ top: r.top + r.height / 2, left: r.left - offsetX, transform: "translate(-100%, -50%)" });
         } else {
           setPos({ top: r.top + r.height / 2, left: r.right + offsetX, transform: "translateY(-50%)" });
         }
       }
       setShow(true);
-    }, 100);
+    }, showDelayMs);
+  }, [getAnchorRect, label, offsetX, placement, showDelayMs]);
+
+  const handleEnter = () => {
+    if (!enabledRef.current) return;
+    scheduleShow();
   };
   const handleLeave = () => {
     clearTimeout(timerRef.current);
@@ -3694,8 +3739,14 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   useEffect(() => {
-    if (!enabled) dismissTooltip();
-  }, [enabled, dismissTooltip]);
+    if (!enabled) {
+      dismissTooltip();
+      return;
+    }
+    if (elRef.current && elRef.current.matches(":hover")) {
+      scheduleShow();
+    }
+  }, [enabled, dismissTooltip, scheduleShow]);
 
   useEffect(() => {
     const onDismiss = () => dismissTooltip();
@@ -3711,7 +3762,7 @@ function Tooltip({ label, enabled, placement = "right", offsetX = 4, anchorToIco
       fontSize: 12, fontFamily: "'Avenir Next forINTUIT', 'Avenir Next', sans-serif", fontWeight: 400,
       padding: "4px 10px", borderRadius: 5, whiteSpace: "nowrap",
       pointerEvents: "none", zIndex: 9999,
-      animation: (placement === "below" ? "tooltipInBelow" : "tooltipIn") + " 150ms ease-out",
+      animation: (placement === "below" ? "tooltipInBelow" : placement === "above" ? "tooltipInAbove" : "tooltipIn") + " 150ms ease-out",
       boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
     }}>
       {label}
@@ -4194,7 +4245,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingPinHintLabel = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -4215,7 +4266,9 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         : true
   );
   const useInlineTrailing = trailingBeforeChevron && !collapsed && !!trailingHoverControl;
-  const showTrailingPin = trailingHoverControl && (effectiveHovered || forceHoverVisual || trailingHoverPinned);
+  const showTrailingPin = trailingHoverControl && (effectiveHovered || forceHoverVisual || trailingHoverPinned || trailingHovered);
+  const inlineTrailingReservePx = useInlineTrailing ? (NAV_ICON + NAV_ROW_PIN_CHEVRON_GAP + NAV_ICON) : 0;
+  const chevronReserveSpace = !collapsed && !chevronReplacesIcon && !useInlineTrailing && chevronHoverOnly;
   const chevronControl = hasChevron && !chevronReplacesIcon ? (
     <div
       className={"nav-item-chevron-action" + (chevronHovered && chevronHasSeparateAction ? " is-hovered" : "")}
@@ -4226,27 +4279,81 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
       onMouseLeave={() => { if (chevronHasSeparateAction) setChevronHovered(false); }}
       style={{
         opacity: chevronVisible ? 1 : 0,
-        width: collapsed ? 0 : ((useInlineTrailing && chevronHoverOnly && !chevronVisible) ? 0 : NAV_ICON),
+        width: collapsed ? 0 : (chevronReserveSpace || chevronVisible || !chevronHoverOnly ? NAV_ICON : 0),
         height: NAV_ICON,
-        overflow: "hidden",
+        overflow: useInlineTrailing ? "visible" : "hidden",
         flexShrink: 0,
         cursor: chevronHasSeparateAction ? "pointer" : undefined,
         backgroundColor: chevronHovered && chevronHasSeparateAction ? (shell.isNazgul ? "rgba(255,255,255,0.12)" : shell.hoverBg) : undefined,
-        transition: "opacity 150ms ease, width 150ms ease, background-color 150ms ease",
+        transition: (chevronReserveSpace || useInlineTrailing) ? "opacity 150ms ease, background-color 150ms ease" : "opacity 150ms ease, width 150ms ease, background-color 150ms ease",
         pointerEvents: chevronVisible ? "auto" : "none",
+        ...(useInlineTrailing ? {
+          position: "absolute",
+          right: 4,
+          top: "50%",
+          transform: "translateY(-50%)",
+          zIndex: 2,
+        } : null),
       }}
     >
       <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} color={chevronColor} />
     </div>
   ) : null;
-  return (
+  const pinHintTooltipEnabled = !!trailingPinHintLabel && !!trailingHoverControl && showTrailingPin;
+  const pinSlotBaseStyle = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: NAV_ICON,
+    height: NAV_ICON,
+    opacity: showTrailingPin ? 1 : 0,
+    pointerEvents: showTrailingPin ? "auto" : "none",
+    transition: "opacity 150ms ease",
+    zIndex: 2,
+  };
+  const renderTrailingPinSlot = (positionStyle) => (
     <div
+      className="nav-row-pin-slot"
+      style={positionStyle}
+      onClick={(event) => event.stopPropagation()}
+      onMouseEnter={(event) => {
+        setTrailingHovered(true);
+        if (typeof onTrailingPinHoverStart === "function") onTrailingPinHoverStart(event);
+      }}
+      onMouseLeave={(event) => {
+        setTrailingHovered(false);
+        if (typeof onTrailingPinHoverEnd === "function") onTrailingPinHoverEnd(event);
+      }}
+    >
+      {trailingPinHintLabel ? (
+        <Tooltip
+          label={trailingPinHintLabel}
+          enabled={pinHintTooltipEnabled}
+          placement="above"
+          showDelayMs={NAV_PIN_HINT_TOOLTIP_DELAY_MS}
+        >
+          <div style={pinSlotBaseStyle}>
+            {trailingHoverControl}
+          </div>
+        </Tooltip>
+      ) : (
+        <div style={pinSlotBaseStyle}>
+          {trailingHoverControl}
+        </div>
+      )}
+    </div>
+  );
+  const navItemRow = (
+    <div
+      className="nav-item-row"
       onClick={onClick}
       onMouseEnter={(event) => {
         setHovered(true);
         if (typeof onHoverStart === "function") onHoverStart(event.currentTarget);
       }}
       onMouseLeave={(event) => {
+        const related = event.relatedTarget;
+        if (related && related instanceof Element && related.closest(".nav-row-pin-slot")) return;
         setHovered(false);
         if (typeof onHoverEnd === "function") onHoverEnd(event.currentTarget);
       }}
@@ -4283,68 +4390,32 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
         opacity: collapsed ? 0 : 1,
         maxWidth: collapsed ? 0 : "none",
+        paddingRight: inlineTrailingReservePx,
         transition: `opacity ${TRANSITION}, max-width ${TRANSITION}, flex ${TRANSITION}, margin-left ${TRANSITION}`,
       }}>
         {typeof label === "string" ? renderHighlightedText(label, highlightQuery) : label}
       </span>
-      {useInlineTrailing ? (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            flexShrink: 0,
-            gap: NAV_ROW_TRAILING_GAP,
-            marginLeft: showTrailingPin ? NAV_ROW_TRAILING_GAP : 0,
-            transition: "margin-left 150ms ease",
-          }}
-          onClick={(event) => event.stopPropagation()}
-          onMouseEnter={() => setTrailingHovered(true)}
-          onMouseLeave={() => setTrailingHovered(false)}
-        >
-          <div
-            style={{
-              width: showTrailingPin ? NAV_ICON : 0,
-              height: NAV_ICON,
-              overflow: "hidden",
-              flexShrink: 0,
-              opacity: showTrailingPin ? 1 : 0,
-              pointerEvents: showTrailingPin ? "auto" : "none",
-              transition: "opacity 150ms ease, width 150ms ease",
-            }}
-          >
-            {trailingHoverControl}
-          </div>
-          {chevronControl}
-        </div>
-      ) : (
+      {useInlineTrailing ? renderTrailingPinSlot({
+        position: "absolute",
+        right: 4 + NAV_ICON + NAV_ROW_PIN_CHEVRON_GAP,
+        top: "50%",
+        transform: "translateY(-50%)",
+      }) : null}
+      {useInlineTrailing ? chevronControl : null}
+      {!useInlineTrailing ? (
         <>
-          {trailingHoverControl ? (
-            <div
-              style={{
-                position: "absolute",
-                right: 4,
-                top: "50%",
-                transform: "translateY(-50%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                opacity: (effectiveHovered || forceHoverVisual || trailingHoverPinned) ? 1 : 0,
-                pointerEvents: (effectiveHovered || forceHoverVisual || trailingHoverPinned) ? "auto" : "none",
-                transition: "opacity 150ms ease",
-                zIndex: 2,
-              }}
-              onClick={(event) => event.stopPropagation()}
-              onMouseEnter={() => setTrailingHovered(true)}
-              onMouseLeave={() => setTrailingHovered(false)}
-            >
-              {trailingHoverControl}
-            </div>
-          ) : null}
+          {trailingHoverControl ? renderTrailingPinSlot({
+            position: "absolute",
+            right: 4,
+            top: "50%",
+            transform: "translateY(-50%)",
+          }) : null}
           {chevronControl}
         </>
-      )}
+      ) : null}
     </div>
   );
+  return navItemRow;
 }
 
 function AppsHeader({ collapsed }) {
@@ -5299,16 +5370,24 @@ function PinnedAppsEditor({
                     </button>
                   ) : null}
                   {showPinButton && typeof onToggle === "function" ? (
-                    <button
-                      type="button"
-                      className="app-list-icon-btn"
-                      onClick={(e) => { e.stopPropagation(); onToggle(app.name); }}
-                      aria-pressed={isPinned}
-                      aria-label={(isPinned ? "Unpin " : "Pin ") + app.name}
-                      style={{ color: isPinned ? "#16587A" : undefined }}
+                    <Tooltip
+                      label={isPinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED}
+                      enabled={true}
+                      placement="left"
+                      offsetX={8}
+                      showDelayMs={NAV_PIN_HINT_TOOLTIP_DELAY_MS}
                     >
-                      {pinIcon(isPinned)}
-                    </button>
+                      <button
+                        type="button"
+                        className="app-list-icon-btn"
+                        onClick={(e) => { e.stopPropagation(); onToggle(app.name); }}
+                        aria-pressed={isPinned}
+                        aria-label={(isPinned ? "Unpin " : "Pin ") + app.name}
+                        style={{ color: isPinned ? "#16587A" : undefined }}
+                      >
+                        {pinIcon(isPinned)}
+                      </button>
+                    </Tooltip>
                   ) : null}
                 </React.Fragment>
               )}
@@ -7419,16 +7498,35 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
     if (typeof onActionTaken === "function") onActionTaken();
     if (typeof onClose === "function") onClose();
   };
-  const [pinnedActions, setPinnedActions] = useState([]);
+  const [userPinnedActions, setUserPinnedActions] = useState([]);
+  const [unpinnedRecentActions, setUnpinnedRecentActions] = useState([]);
   const normalizeCreateActionLabel = (value) => (value || "").trim().toLowerCase();
-  const pinnedActionSet = new Set(pinnedActions.map((action) => normalizeCreateActionLabel(action)));
-  const frequentActions = CREATE_FLYOUT_RECENT.filter((action) => !pinnedActionSet.has(normalizeCreateActionLabel(action)));
-  const pinnedActionsList = [...pinnedActions, ...frequentActions];
-  const isCreateActionPinned = (label) => pinnedActionSet.has(normalizeCreateActionLabel(label));
+  const userPinnedSet = new Set(userPinnedActions.map((action) => normalizeCreateActionLabel(action)));
+  const unpinnedRecentSet = new Set(unpinnedRecentActions.map((action) => normalizeCreateActionLabel(action)));
+  const isDefaultRecentAction = (label) => CREATE_FLYOUT_RECENT.some((action) => normalizeCreateActionLabel(action) === normalizeCreateActionLabel(label));
+  const frequentActions = CREATE_FLYOUT_RECENT.filter((action) => {
+    const normalized = normalizeCreateActionLabel(action);
+    return !unpinnedRecentSet.has(normalized) && !userPinnedSet.has(normalized);
+  });
+  const pinnedActionsList = [...userPinnedActions, ...frequentActions];
+  const isCreateActionPinned = (label) => {
+    const normalizedLabel = normalizeCreateActionLabel(label);
+    if (userPinnedSet.has(normalizedLabel)) return true;
+    return isDefaultRecentAction(label) && !unpinnedRecentSet.has(normalizedLabel);
+  };
   const togglePinnedAction = (label) => {
     const canonicalLabel = resolveCanonicalCreateActionLabel(label);
     const normalizedLabel = normalizeCreateActionLabel(canonicalLabel);
-    setPinnedActions((prev) => {
+    if (isDefaultRecentAction(canonicalLabel)) {
+      setUnpinnedRecentActions((prev) => {
+        const existingIndex = prev.findIndex((entry) => normalizeCreateActionLabel(entry) === normalizedLabel);
+        if (existingIndex >= 0) return prev.filter((_, index) => index !== existingIndex);
+        return [...prev, canonicalLabel];
+      });
+      setUserPinnedActions((prev) => prev.filter((entry) => normalizeCreateActionLabel(entry) !== normalizedLabel));
+      return;
+    }
+    setUserPinnedActions((prev) => {
       const existingIndex = prev.findIndex((entry) => normalizeCreateActionLabel(entry) === normalizedLabel);
       if (existingIndex >= 0) return prev.filter((_, index) => index !== existingIndex);
       return [...prev, canonicalLabel];
@@ -7497,7 +7595,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
                 label={label}
                 onActivate={() => runCreateAction(label)}
                 onTogglePin={() => togglePinnedAction(label)}
-                isPinned={true}
+                isPinned={isCreateActionPinned(label)}
                 paddingX={createExpandedColInset}
                 extraRightPad={24}
                 preserveLabelWidth={true}
@@ -7539,7 +7637,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
                   );
                 }
                 const label = actionConfig.label;
-                if (pinnedActionSet.has(normalizeCreateActionLabel(label))) return null;
+                if (userPinnedSet.has(normalizeCreateActionLabel(label))) return null;
                 const badge = actionConfig.badge || null;
                 const topGap = actionConfig.spacerBefore ? 16 : 0;
                 return (
@@ -7569,7 +7667,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
                 label={label}
                 onActivate={() => runCreateAction(label)}
                 onTogglePin={() => togglePinnedAction(label)}
-                isPinned={true}
+                isPinned={isCreateActionPinned(label)}
               />
             ))}
           </div>
@@ -8545,21 +8643,10 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
     : label;
   const isMoreAppsFlyout = label === "More apps";
   const widthSourceItems = Array.isArray(widthItems) ? widthItems : items;
-  const allAppsFlyoutWidth = (() => {
-    // Hug content: size the flyout to its longest label so nothing truncates, within a
-    // sensible min/max. Account for padding, optional icon, indent, and the trailing
-    // bookmark/chevron slot. For Reports, widthItems includes collapsed FP children so
-    // expand/collapse does not change flyout width.
-    let maxL1Length = 0;
-    widthSourceItems.forEach((entry) => {
-      const l1Label = String(entry && entry.label ? entry.label : "");
-      const indentChars = (entry && entry.flyoutIndentPx ? entry.flyoutIndentPx : 0) / 7.2;
-      if (l1Label.length + indentChars > maxL1Length) maxL1Length = l1Label.length + indentChars;
-    });
-    const hasIcon = widthSourceItems.some((e) => e && e.icon);
-    const estimatedL1Width = 14 + (hasIcon ? NAV_ICON + 8 : 0) + Math.ceil(maxL1Length * 7.2) + 20 + 14;
-    return Math.max(180, Math.min(360, estimatedL1Width));
-  })();
+  const allAppsFlyoutWidth = Math.max(
+    estimateHoverNavFlyoutWidth(widthSourceItems),
+    HOVER_NAV_FLYOUT_STANDARD_WIDTH
+  );
   const allAppsSecondaryItems = (isMoreAppsFlyout && allAppsHoverEntry && Array.isArray(allAppsHoverEntry.children)) ? allAppsHoverEntry.children : [];
   const hasAllAppsSecondary = isMoreAppsFlyout && allAppsSecondaryItems.length > 0;
   const allAppsSecondaryWidth = (() => {
@@ -9672,6 +9759,7 @@ function App({ conceptId = "a" }) {
   const l1DragStateRef = React.useRef(null);
   const l1DragConsumedClickRef = React.useRef(false);
   const [appDragName, setAppDragName] = useState(null);
+  const [appDragHoldName, setAppDragHoldName] = useState(null);
   const [appDragGhost, setAppDragGhost] = useState(null);
   const moreAppsExpandedBeforeDragRef = React.useRef(false);
   const moreAppsZoneRef = React.useRef(null);
@@ -9738,6 +9826,7 @@ function App({ conceptId = "a" }) {
   const bNavResizeSnapLockRef = useRef(false);
   const [hoveredPanelItemKey, setHoveredPanelItemKey] = useState(null);
   const [hoverFlyoutNavName, setHoverFlyoutNavName] = useState(null);
+  const [hoverFlyoutPinNavName, setHoverFlyoutPinNavName] = useState(null);
   // B: persistent platform-section expansion state (supports multiple open sections).
   const [openPlatformSections, setOpenPlatformSections] = useState({});
   const [reportsNavPinned, setReportsNavPinned] = useState(true);
@@ -9855,6 +9944,7 @@ function App({ conceptId = "a" }) {
   const hoverFlyoutOpenTimerRef = useRef(null);
   const hoverFlyoutCloseTimerRef = useRef(null);
   const hoverFlyoutMenuHoveredRef = useRef(false);
+  const hoverFlyoutRowPinHoveredRef = useRef(false);
   const hoverFlyoutTargetRef = useRef(null);
   const hoverFlyoutAnchorElRef = useRef(null);
   const homeChatStageTimersRef = useRef([]);
@@ -10913,7 +11003,8 @@ function App({ conceptId = "a" }) {
     const railRect = navRailRef.current ? navRailRef.current.getBoundingClientRect() : null;
     const menuWidth = 180;
     const top = Math.max(8, Math.round(anchorRect.top));
-    const leftRaw = railRect ? (railRect.right - 6) : (anchorRect.right + 4);
+    const flyoutInset = (isConceptB && !collapsed) ? 0 : 6;
+    const leftRaw = railRect ? (railRect.right - flyoutInset) : (anchorRect.right + 4);
     const left = Math.max(8, Math.min(leftRaw, window.innerWidth - menuWidth - 8));
     setHoverFlyoutPos({ left: Math.round(left), top: Math.round(top) });
     hoverFlyoutMenuHoveredRef.current = false;
@@ -10965,7 +11056,8 @@ function App({ conceptId = "a" }) {
     const railRect = navRailRef.current ? navRailRef.current.getBoundingClientRect() : null;
     const menuWidth = 180;
     const top = Math.max(8, Math.round(anchorRect.top));
-    const leftRaw = railRect ? (railRect.right - 6) : (anchorRect.right + 4);
+    const flyoutInset = (isConceptB && !collapsed) ? 0 : 6;
+    const leftRaw = railRect ? (railRect.right - flyoutInset) : (anchorRect.right + 4);
     const left = Math.max(8, Math.min(leftRaw, window.innerWidth - menuWidth - 8));
     setHoverFlyoutPos({ left: Math.round(left), top: Math.round(top) });
   };
@@ -10977,7 +11069,7 @@ function App({ conceptId = "a" }) {
     hoverFlyoutOpenTimerRef.current = null;
     clearTimeout(hoverFlyoutCloseTimerRef.current);
     hoverFlyoutCloseTimerRef.current = setTimeout(() => {
-      if (hoverFlyoutMenuHoveredRef.current) {
+      if (hoverFlyoutMenuHoveredRef.current || hoverFlyoutRowPinHoveredRef.current) {
         hoverFlyoutCloseTimerRef.current = null;
         return;
       }
@@ -10991,6 +11083,23 @@ function App({ conceptId = "a" }) {
   const cancelHoverFlyoutClose = () => {
     clearTimeout(hoverFlyoutCloseTimerRef.current);
     hoverFlyoutCloseTimerRef.current = null;
+  };
+
+  const handleNavRowTrailingPinHoverStart = (navName) => {
+    hoverFlyoutRowPinHoveredRef.current = true;
+    setHoverFlyoutPinNavName(navName);
+    cancelHoverFlyoutClose();
+  };
+
+  const handleNavRowTrailingPinHoverEnd = (navName, event) => {
+    hoverFlyoutRowPinHoveredRef.current = false;
+    setHoverFlyoutPinNavName((prev) => (prev === navName ? null : prev));
+    const related = event && event.relatedTarget;
+    if (related && related instanceof Element) {
+      if (related.closest(".hover-nav-flyout-menu")) return;
+      if (related.closest(".nav-item-row")) return;
+    }
+    scheduleHoverFlyoutClose();
   };
 
   const handleHoverFlyoutMenuPointerEnter = () => {
@@ -11016,7 +11125,7 @@ function App({ conceptId = "a" }) {
       return;
     }
     // Concept A: no hover-flyout when this L0 section is already expanded inline.
-    if (item && !isVariantC && !isConceptB && (
+    if (item && !collapsed && !isVariantC && !isConceptB && (
       (allowMultipleOpenInB && (openPlatformSections[item.name] || openAppsByName[item.name]))
       || (!allowMultipleOpenInB && (openPlatformSections[item.name] || openApp === item.name))
     )) {
@@ -11588,6 +11697,30 @@ function App({ conceptId = "a" }) {
     setBAppOrder(current);
     setBPrimaryCount(Math.max(0, Math.min(newPrimary, current.length)));
   };
+  const getReportsOverflowDragIndex = () => (
+    bOverflowFirstPartyAppItems.reduce((max, it) => Math.max(max, bOverflowAppItems.indexOf(it)), -1) + 1
+  );
+  const getNavDragBucketLength = (bucket) => (
+    bucket === "main"
+      ? bPrimaryAppItems.length + (reportsNavPinned ? 1 : 0)
+      : bOverflowFirstPartyAppItems.length + (!reportsNavPinned ? 1 : 0)
+  );
+  const moveNavL0Item = (name, bucket, dropIndex) => {
+    if (name === "Reports") {
+      if (bucket === "main") {
+        setReportsNavPinned(true);
+      } else {
+        setReportsNavPinned(false);
+        if (!moreAppsShowAll) setMoreAppsExpanded(true);
+      }
+      return;
+    }
+    let adjustedIndex = dropIndex;
+    if (bucket === "main" && reportsNavPinned) {
+      adjustedIndex = Math.max(0, dropIndex - 1);
+    }
+    moveApp(name, bucket, adjustedIndex);
+  };
   // --- Customize-modal Pinned section <-> real nav sync (B) ---
   // "Pinned" == apps in the shown (primary) bucket. Real, non-third-party apps only.
   const bPinnableApps = bOrderedAppItems
@@ -11617,6 +11750,7 @@ function App({ conceptId = "a" }) {
   };
   const APP_DRAG_THRESHOLD_PX = 6;
   const APP_DRAG_GHOST_SCALE = 0.8;
+  const NAV_L0_DRAG_HOLD_MS = 150;
   const isPointInRect = (x, y, rect) => (
     x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
   );
@@ -11629,6 +11763,7 @@ function App({ conceptId = "a" }) {
     else appRowRegistryRef.current.delete(name);
   }, []);
   const appDragStateRef = React.useRef(null); // { name, pointerId } while dragging
+  const appDragHoldTimerRef = React.useRef(null);
   // Given a clientY, find which bucket/index the drop indicator should sit at.
   const computeDropTargetFromY = (clientY) => {
     const rows = [...appRowRegistryRef.current.values()];
@@ -11659,9 +11794,13 @@ function App({ conceptId = "a" }) {
     return null;
   };
   const endAppPointerDrag = () => {
+    clearTimeout(appDragHoldTimerRef.current);
+    appDragHoldTimerRef.current = null;
     appDragStateRef.current = null;
+    setAppDragHoldName(null);
     document.body.classList.remove("app-dragging");
     document.body.style.userSelect = "";
+    document.body.style.cursor = "";
     window.removeEventListener("pointermove", handleAppPointerMove);
     window.removeEventListener("pointerup", handleAppPointerUp);
   };
@@ -11672,11 +11811,17 @@ function App({ conceptId = "a" }) {
       const dx = e.clientX - st.startX;
       const dy = e.clientY - st.startY;
       if (Math.hypot(dx, dy) < APP_DRAG_THRESHOLD_PX) return;
+      clearTimeout(appDragHoldTimerRef.current);
+      appDragHoldTimerRef.current = null;
+      st.holdReady = true;
+      setAppDragHoldName(st.name);
       st.dragging = true;
       moreAppsExpandedBeforeDragRef.current = moreAppsExpandedRef.current;
       setAppDragName(st.name);
       const rowEntry = appRowRegistryRef.current.get(st.name);
-      const item = bOrderedAppItems.find((it) => it.name === st.name);
+      const item = st.name === "Reports"
+        ? { name: "Reports", iconFn: reportsNavItem.iconFn, isThirdParty: false }
+        : bOrderedAppItems.find((it) => it.name === st.name);
       if (rowEntry?.el && item) {
         const rect = rowEntry.el.getBoundingClientRect();
         const hasActiveL1 = !!activeSubItems[item.name];
@@ -11726,7 +11871,7 @@ function App({ conceptId = "a" }) {
     const st = appDragStateRef.current;
     if (st && st.dragging) {
       const t = computeDropTargetFromY(e.clientY);
-      if (t) moveApp(st.name, t.bucket, t.index);
+      if (t) moveNavL0Item(st.name, t.bucket, t.index);
       if (t && t.bucket === "overflow" && !moreAppsShowAll) {
         setMoreAppsExpanded(true);
       } else if (!moreAppsShowAll) {
@@ -11743,9 +11888,19 @@ function App({ conceptId = "a" }) {
     if (collapsed) return;
     if (l1DragStateRef.current?.dragging || l1DragItem) return;
     if (e.target.closest("[data-l1-reorder-row]")) return;
+    if (e.target.closest(".nav-row-pin-slot") || e.target.closest(".nav-item-chevron-action") || e.target.closest("button")) return;
     // Only left button.
     if (e.button !== undefined && e.button !== 0) return;
-    appDragStateRef.current = { name, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false, autoExpandedMoreApps: false };
+    clearTimeout(appDragHoldTimerRef.current);
+    appDragStateRef.current = { name, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false, holdReady: false, autoExpandedMoreApps: false };
+    appDragHoldTimerRef.current = setTimeout(() => {
+      appDragHoldTimerRef.current = null;
+      const st = appDragStateRef.current;
+      if (!st || st.name !== name || st.dragging) return;
+      st.holdReady = true;
+      setAppDragHoldName(name);
+      document.body.style.cursor = "grabbing";
+    }, NAV_L0_DRAG_HOLD_MS);
     window.addEventListener("pointermove", handleAppPointerMove);
     window.addEventListener("pointerup", handleAppPointerUp);
   };
@@ -11986,6 +12141,7 @@ function App({ conceptId = "a" }) {
     }
   }, [navPinnedTopHeight, navPinnedBottomHeight]);
   const dismissCollapsedNavPeek = React.useCallback((immediate = false) => {
+    if (omniAiPanelOpen) return;
     if (collapsedNavPeekDismissTimerRef.current) {
       clearTimeout(collapsedNavPeekDismissTimerRef.current);
       collapsedNavPeekDismissTimerRef.current = null;
@@ -11999,9 +12155,9 @@ function App({ conceptId = "a" }) {
       collapsedNavPeekDismissTimerRef.current = null;
       close();
     }, 180);
-  }, []);
-  const showCollapsedNavPeek = React.useCallback(() => {
-    if (isVariantC || !collapsed) return;
+  }, [omniAiPanelOpen]);
+  const collapseNavToIconPeek = React.useCallback(() => {
+    if (isVariantC) return;
     if (collapsedNavPeekDismissTimerRef.current) {
       clearTimeout(collapsedNavPeekDismissTimerRef.current);
       collapsedNavPeekDismissTimerRef.current = null;
@@ -12012,8 +12168,17 @@ function App({ conceptId = "a" }) {
     setHoverFlyoutAnchorRect(null);
     setCreateFlyoutOpen(false);
     setCollapsedPeekEdgeHovered(false);
+    setCollapsed(true);
     setCollapsedNavPeekActive(true);
-  }, [isVariantC, collapsed]);
+  }, [isVariantC]);
+  const showCollapsedNavPeek = React.useCallback(() => {
+    if (isVariantC || !collapsed) return;
+    collapseNavToIconPeek();
+  }, [isVariantC, collapsed, collapseNavToIconPeek]);
+  React.useEffect(() => {
+    if (isVariantC || !omniAiPanelOpen) return;
+    collapseNavToIconPeek();
+  }, [isVariantC, omniAiPanelOpen, collapseNavToIconPeek]);
   const collapsedIconNavB = !isVariantC && collapsed;
   const collapsedL0HasFlyout = (l0Name) => {
     if (l0Name === "More apps" && !isVariantC) {
@@ -12044,6 +12209,7 @@ function App({ conceptId = "a" }) {
     if (navRailRef.current && navRailRef.current.contains(target)) return true;
     if (target.closest(".hover-nav-flyout-menu")) return true;
     if (target.closest(".create-flyout-menu")) return true;
+    if (target.closest(".omni-ai-side-panel-dock")) return true;
     return false;
   }, []);
   const handleCollapsedNavPeekPointerLeave = React.useCallback((event) => {
@@ -12054,6 +12220,7 @@ function App({ conceptId = "a" }) {
   React.useEffect(() => {
     if (!collapsedNavPeekActive || isVariantC) return undefined;
     const dismissIfPointerOutsideNav = (clientX, clientY) => {
+      if (omniAiPanelOpen) return;
       if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
       const nav = navRailRef.current;
       if (!nav) {
@@ -12083,7 +12250,7 @@ function App({ conceptId = "a" }) {
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onWindowBlur);
     };
-  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
+  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen, omniAiPanelOpen]);
   React.useEffect(() => {
     if (!collapsed) {
       setCollapsedNavPeekActive(false);
@@ -12131,7 +12298,7 @@ function App({ conceptId = "a" }) {
   };
 
   const handleBNavRailPointerEnter = () => {
-    if (isVariantC || navRevealMode !== "hover") return;
+    if (isVariantC || navRevealMode !== "hover" || omniAiPanelOpen) return;
     if (hoverNavCollapseTimerRef.current) {
       clearTimeout(hoverNavCollapseTimerRef.current);
       hoverNavCollapseTimerRef.current = null;
@@ -12144,6 +12311,7 @@ function App({ conceptId = "a" }) {
   const handleBNavRailPointerLeave = (event) => {
     handleL0RailMouseLeave();
     if (collapsedNavPeekActive) {
+      if (omniAiPanelOpen) return;
       const next = event.relatedTarget;
       if (next && isCollapsedPeekPointerTarget(next)) return;
       if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
@@ -12514,6 +12682,7 @@ function App({ conceptId = "a" }) {
     const itemFullLabel = item.navLabel || item.name;
     const itemLabel = isConceptB ? getConceptBL0DisplayLabel(itemFullLabel) : itemFullLabel;
     const conceptBHasSpokePanel = isConceptB && conceptBL0HasSpokePanel(item.name);
+    const hasHoverFlyout = (collapsed || isConceptB) && collapsedL0HasFlyout(item.name);
     const isActive =
       (isConceptB && conceptBSpokeL0 === item.name)
       || activeFixed === item.name
@@ -12548,6 +12717,14 @@ function App({ conceptId = "a" }) {
         onToggle={pinOptions.onToggle}
       />
     ) : null;
+    const bookmarksCollapsedHoverFlyout = collapsed && item.name === "Bookmarks" && collapsedL0HasFlyout(item.name);
+    const scheduleBookmarksCollapsedHoverFlyout = (anchorEl) => {
+      if (collapsedNavPeekVisible) {
+        openCollapsedPeekL1Flyout(item.name, anchorEl);
+        return;
+      }
+      scheduleHoverFlyoutOpen(item, anchorEl, isActive);
+    };
     return (
       <div key={item.name} data-search-section={item.name} style={bExpandedSectionTrailingGap ? { marginBottom: bExpandedSectionTrailingGap } : undefined}>
         <Tooltip label={itemFullLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !rowVisualActive && item.name !== "More apps" && !bookmarksFocusLocksRowInteraction && !(collapsed && collapsedL0HasFlyout(item.name))} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
@@ -12565,26 +12742,40 @@ function App({ conceptId = "a" }) {
             suppressActiveBg={isConceptB
               ? (item.name === "Bookmarks" && bookmarksFocusMode && !!shortcutsSelection)
               : suppressL0ActiveBg}
-            disableHoverBg={bookmarksFocusLocksRowInteraction}
-            cursor={bookmarksFocusLocksRowInteraction ? "default" : "pointer"}
+            disableHoverBg={bookmarksFocusLocksRowInteraction || !!pinOptions?.disableRowHoverBg}
+            cursor={pinOptions?.dragCursor || (bookmarksFocusLocksRowInteraction ? "default" : "pointer")}
             hasChevron={(isClickFlyoutItem && !bookmarksFocusLocksRowInteraction && !isConceptB) || (conceptBHasSpokePanel && !bookmarksFocusLocksRowInteraction)}
             isExpanded={inlineExpanded}
             chevronMode="right-down"
             chevronReplacesIcon={!isVariantC && !bookmarksFocusLocksRowInteraction && !isConceptB}
             chevronHoverOnly={isVariantC || collapsed || isConceptB}
             chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
-            forceHoverVisual={(collapsed || isConceptB) && collapsedL0HasFlyout(item.name) && hoverFlyoutNavName === item.name}
+            forceHoverVisual={(hasHoverFlyout || bookmarksCollapsedHoverFlyout) && (hoverFlyoutNavName === item.name || hoverFlyoutPinNavName === item.name)}
             onHoverStart={(anchorEl) => {
-              if (!(collapsed || isConceptB) || !collapsedL0HasFlyout(item.name)) return;
+              if (bookmarksCollapsedHoverFlyout) {
+                scheduleBookmarksCollapsedHoverFlyout(anchorEl);
+                return;
+              }
+              if (!hasHoverFlyout) return;
               scheduleHoverFlyoutOpen(item, anchorEl, isActive);
             }}
             onHoverEnd={() => {
-              if (!(collapsed || isConceptB) || !collapsedL0HasFlyout(item.name)) return;
+              if (!hasHoverFlyout && !bookmarksCollapsedHoverFlyout) return;
               scheduleHoverFlyoutClose();
             }}
+            onTrailingPinHoverStart={isConceptB && !collapsed && showL0RowPin && hasHoverFlyout ? () => handleNavRowTrailingPinHoverStart(item.name) : null}
+            onTrailingPinHoverEnd={isConceptB && !collapsed && showL0RowPin && hasHoverFlyout ? (event) => handleNavRowTrailingPinHoverEnd(item.name, event) : null}
             onChevronClick={!isConceptB && !isVariantC && !collapsed && isClickFlyoutItem && rowNavigatesOnClickInB ? () => togglePlatformSectionExpand(item.name) : null}
             onClick={(event) => {
               if (collapsedIconNavB) {
+                if (isHoverOnlyFlyoutItem) {
+                  if (collapsedNavPeekVisible) {
+                    openCollapsedPeekL1Flyout(item.name, event.currentTarget);
+                  } else {
+                    toggleClickFlyout(item.name, event.currentTarget);
+                  }
+                  return;
+                }
                 handleCollapsedNavPeekL0Click({ ...item, isApp: false }, event.currentTarget);
                 return;
               }
@@ -12612,6 +12803,7 @@ function App({ conceptId = "a" }) {
             rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
             trailingHoverPinned={bookmarksFocusLocksRowInteraction}
             trailingBeforeChevron={isConceptB && !collapsed && !!pinControl}
+            trailingPinHintLabel={showL0RowPin ? (pinOptions.pinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
             trailingHoverControl={pinControl || (item.name === "Bookmarks" && !collapsed ? (
               <BookmarksFocusTrailingControls
                 active={bookmarksFocusMode}
@@ -12677,6 +12869,40 @@ function App({ conceptId = "a" }) {
             );
           })()
         ) : null}
+      </div>
+    );
+  };
+
+  const renderDraggableReportsNavRow = (pinOptions) => {
+    const isDraggingRow = appDragName === "Reports";
+    const isHoldingRow = appDragHoldName === "Reports";
+    const dragCursor = (appDragName || isHoldingRow) ? "grabbing" : "pointer";
+    const row = renderHybridPrimaryNavL0Row(reportsNavItem, {
+      ...pinOptions,
+      dragCursor,
+      disableRowHoverBg: isDraggingRow || isHoldingRow,
+    });
+    if (isVariantC || collapsed) return row;
+    const bucket = pinOptions.pinned ? "main" : "overflow";
+    const indexInBucket = pinOptions.pinned ? 0 : getReportsOverflowDragIndex();
+    const bucketLength = getNavDragBucketLength(bucket);
+    const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
+    const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
+    return (
+      <div
+        ref={(el) => registerAppRow("Reports", el, bucket, indexInBucket)}
+        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", cursor: dragCursor, touchAction: "none" }}
+        onPointerDown={(e) => startAppPointerDrag(e, "Reports")}
+      >
+        {showDropBefore ? (
+          <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, top: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
+        ) : null}
+        {showDropAfter ? (
+          <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, bottom: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
+        ) : null}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {row}
+        </div>
       </div>
     );
   };
@@ -13075,7 +13301,9 @@ function App({ conceptId = "a" }) {
                       : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
                   const hasHoverFlyout = (collapsed || isConceptB) && !isThirdParty && collapsedL0HasFlyout(item.name);
                   const isDraggingRow = appDragName === item.name;
-                  const bucketLength = bucket === "main" ? bPrimaryAppItems.length : bOverflowAppItems.length;
+                  const isHoldingRow = appDragHoldName === item.name;
+                  const appRowDragCursor = (appDragName || isHoldingRow) ? "grabbing" : "pointer";
+                  const bucketLength = getNavDragBucketLength(bucket);
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
@@ -13086,7 +13314,7 @@ function App({ conceptId = "a" }) {
                         data-search-section={item.name}
                         ref={(el) => registerAppRow(item.name, el, bucket, indexInBucket)}
                         className={isThirdParty && !collapsed ? "third-party-app-row" : undefined}
-                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
+                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appRowDragCursor, touchAction: "none" }}
                         onPointerDown={(e) => startAppPointerDrag(e, item.name)}
                       >
                         {showDropBefore ? (
@@ -13105,8 +13333,8 @@ function App({ conceptId = "a" }) {
                           suppressActiveBg={!isConceptB}
                           leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
                           rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
-                          cursor={appDragName ? "grabbing" : "pointer"}
-                          disableHoverBg={isDraggingRow || !!appDragName}
+                          cursor={appRowDragCursor}
+                          disableHoverBg={isDraggingRow || isHoldingRow || !!appDragName}
                           lockVisualState={isDraggingRow}
                           hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
@@ -13114,7 +13342,7 @@ function App({ conceptId = "a" }) {
                           chevronReplacesIcon={!isVariantC && !isConceptB}
                           chevronHoverOnly={isVariantC || collapsed || isConceptB}
                           chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
-                          forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
+                          forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || hoverFlyoutPinNavName === item.name || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
@@ -13123,6 +13351,8 @@ function App({ conceptId = "a" }) {
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutClose();
                           }}
+                          onTrailingPinHoverStart={isConceptB && !collapsed && showNavPin && hasHoverFlyout ? () => handleNavRowTrailingPinHoverStart(item.name) : null}
+                          onTrailingPinHoverEnd={isConceptB && !collapsed && showNavPin && hasHoverFlyout ? (event) => handleNavRowTrailingPinHoverEnd(item.name, event) : null}
                           onChevronClick={(!isVariantC && !collapsed && !isThirdParty && rowNavigatesOnClickInB) ? () => toggleAppSectionExpand(item.name) : null}
                           onClick={(event) => {
                             if (appDragConsumedClickRef.current) {
@@ -13153,6 +13383,7 @@ function App({ conceptId = "a" }) {
                           }}
                           collapsed={collapsed}
                           trailingBeforeChevron={isConceptB && !collapsed && showNavPin}
+                          trailingPinHintLabel={showNavPin ? (isPinnedToMain ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
                           trailingHoverControl={showNavPin ? (
                             <NavRowPinTrailingControl
                               pinned={isPinnedToMain}
@@ -13204,7 +13435,7 @@ function App({ conceptId = "a" }) {
                   const renderAppsOverflowContent = () => (
                     <React.Fragment>
                       {bOverflowFirstPartyAppItems.map((it) => renderAppRow(it, "overflow", bOverflowAppItems.indexOf(it)))}
-                      {!reportsNavPinned ? renderHybridPrimaryNavL0Row(reportsNavItem, { pinned: false, onToggle: toggleReportsNavPin }) : null}
+                      {!reportsNavPinned ? renderDraggableReportsNavRow({ pinned: false, onToggle: toggleReportsNavPin }) : null}
                       <div style={{ marginTop: NAV_ZONE_BLOCK_OFFSET, flexShrink: 0 }}>
                         {renderHybridPrimaryNavL0Row(appStoreNavItem)}
                       </div>
@@ -13224,8 +13455,8 @@ function App({ conceptId = "a" }) {
                         chevronHoverOnly={collapsed}
                         isExpanded={moreAppsExpanded}
                         forceHoverVisual={(hasMoreAppsHoverFlyout && hoverFlyoutNavName === "More apps") || showMoreAppsSearchPreview}
-                        disableHoverBg={!!appDragName}
-                        cursor={appDragName ? "grabbing" : "pointer"}
+                        disableHoverBg={!!appDragName || !!appDragHoldName}
+                        cursor={(appDragName || appDragHoldName) ? "grabbing" : "pointer"}
                         onHoverStart={(anchorEl) => {
                           if (!hasMoreAppsHoverFlyout) return;
                           scheduleHoverFlyoutOpen(moreAppsFlyoutNavItem, anchorEl, false);
@@ -13235,10 +13466,10 @@ function App({ conceptId = "a" }) {
                           scheduleHoverFlyoutClose();
                         }}
                         onClick={() => {
-                          if (appDragName) return;
+                          if (appDragName || appDragHoldName) return;
                           if (collapsed) return;
                           if (collapsedNavPeekActive) {
-                            if (!appDragName) setMoreAppsExpanded((prev) => !prev);
+                            if (!appDragName && !appDragHoldName) setMoreAppsExpanded((prev) => !prev);
                             return;
                           }
                           setMoreAppsExpanded((prev) => !prev);
@@ -13255,8 +13486,8 @@ function App({ conceptId = "a" }) {
                         <div
                           style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}
                         >
-                          {reportsNavPinned ? renderHybridPrimaryNavL0Row(reportsNavItem, { pinned: true, onToggle: toggleReportsNavPin }) : null}
-                          {bPrimaryAppItems.map((it, i) => renderAppRow(it, "main", i))}
+                          {reportsNavPinned ? renderDraggableReportsNavRow({ pinned: true, onToggle: toggleReportsNavPin }) : null}
+                          {bPrimaryAppItems.map((it, i) => renderAppRow(it, "main", reportsNavPinned ? i + 1 : i))}
                           {showMoreAppsToggle ? (
                             <div ref={moreAppsZoneRef} style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
                               <div style={{ flexShrink: 0 }}>
@@ -13743,7 +13974,9 @@ function App({ conceptId = "a" }) {
                       : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
                   const hasHoverFlyout = (collapsed || isConceptB) && !isThirdParty && collapsedL0HasFlyout(item.name);
                   const isDraggingRow = appDragName === item.name;
-                  const bucketLength = bucket === "main" ? bPrimaryAppItems.length : bOverflowAppItems.length;
+                  const isHoldingRow = appDragHoldName === item.name;
+                  const appRowDragCursor = (appDragName || isHoldingRow) ? "grabbing" : "pointer";
+                  const bucketLength = getNavDragBucketLength(bucket);
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
@@ -13754,7 +13987,7 @@ function App({ conceptId = "a" }) {
                         data-search-section={item.name}
                         ref={(el) => registerAppRow(item.name, el, bucket, indexInBucket)}
                         className={isThirdParty && !collapsed ? "third-party-app-row" : undefined}
-                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
+                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appRowDragCursor, touchAction: "none" }}
                         onPointerDown={(e) => startAppPointerDrag(e, item.name)}
                       >
                         {showDropBefore ? (
@@ -13773,8 +14006,8 @@ function App({ conceptId = "a" }) {
                           suppressActiveBg={!isConceptB}
                           leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
                           rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
-                          cursor={appDragName ? "grabbing" : "pointer"}
-                          disableHoverBg={isDraggingRow || !!appDragName}
+                          cursor={appRowDragCursor}
+                          disableHoverBg={isDraggingRow || isHoldingRow || !!appDragName}
                           lockVisualState={isDraggingRow}
                           hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
@@ -13782,7 +14015,7 @@ function App({ conceptId = "a" }) {
                           chevronReplacesIcon={!isVariantC && !isConceptB}
                           chevronHoverOnly={isVariantC || collapsed || isConceptB}
                           chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
-                          forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
+                          forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || hoverFlyoutPinNavName === item.name || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
@@ -13791,6 +14024,8 @@ function App({ conceptId = "a" }) {
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutClose();
                           }}
+                          onTrailingPinHoverStart={isConceptB && !collapsed && showNavPin && hasHoverFlyout ? () => handleNavRowTrailingPinHoverStart(item.name) : null}
+                          onTrailingPinHoverEnd={isConceptB && !collapsed && showNavPin && hasHoverFlyout ? (event) => handleNavRowTrailingPinHoverEnd(item.name, event) : null}
                           onChevronClick={(!isVariantC && !collapsed && !isThirdParty && rowNavigatesOnClickInB) ? () => toggleAppSectionExpand(item.name) : null}
                           onClick={(event) => {
                             if (appDragConsumedClickRef.current) {
@@ -13821,6 +14056,7 @@ function App({ conceptId = "a" }) {
                           }}
                           collapsed={collapsed}
                           trailingBeforeChevron={isConceptB && !collapsed && showNavPin}
+                          trailingPinHintLabel={showNavPin ? (isPinnedToMain ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
                           trailingHoverControl={showNavPin ? (
                             <NavRowPinTrailingControl
                               pinned={isPinnedToMain}
@@ -13872,7 +14108,7 @@ function App({ conceptId = "a" }) {
                   const renderAppsOverflowContent = () => (
                     <React.Fragment>
                       {bOverflowFirstPartyAppItems.map((it) => renderAppRow(it, "overflow", bOverflowAppItems.indexOf(it)))}
-                      {!reportsNavPinned ? renderHybridPrimaryNavL0Row(reportsNavItem, { pinned: false, onToggle: toggleReportsNavPin }) : null}
+                      {!reportsNavPinned ? renderDraggableReportsNavRow({ pinned: false, onToggle: toggleReportsNavPin }) : null}
                       <div style={{ marginTop: NAV_ZONE_BLOCK_OFFSET, flexShrink: 0 }}>
                         {renderHybridPrimaryNavL0Row(appStoreNavItem)}
                       </div>
@@ -13892,8 +14128,8 @@ function App({ conceptId = "a" }) {
                         chevronHoverOnly={collapsed}
                         isExpanded={moreAppsExpanded}
                         forceHoverVisual={(hasMoreAppsHoverFlyout && hoverFlyoutNavName === "More apps") || showMoreAppsSearchPreview}
-                        disableHoverBg={!!appDragName}
-                        cursor={appDragName ? "grabbing" : "pointer"}
+                        disableHoverBg={!!appDragName || !!appDragHoldName}
+                        cursor={(appDragName || appDragHoldName) ? "grabbing" : "pointer"}
                         onHoverStart={(anchorEl) => {
                           if (!hasMoreAppsHoverFlyout) return;
                           scheduleHoverFlyoutOpen(moreAppsFlyoutNavItem, anchorEl, false);
@@ -13903,10 +14139,10 @@ function App({ conceptId = "a" }) {
                           scheduleHoverFlyoutClose();
                         }}
                         onClick={() => {
-                          if (appDragName) return;
+                          if (appDragName || appDragHoldName) return;
                           if (collapsed) return;
                           if (collapsedNavPeekActive) {
-                            if (!appDragName) setMoreAppsExpanded((prev) => !prev);
+                            if (!appDragName && !appDragHoldName) setMoreAppsExpanded((prev) => !prev);
                             return;
                           }
                           setMoreAppsExpanded((prev) => !prev);
@@ -13923,8 +14159,8 @@ function App({ conceptId = "a" }) {
                         <div
                           style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}
                         >
-                          {reportsNavPinned ? renderHybridPrimaryNavL0Row(reportsNavItem, { pinned: true, onToggle: toggleReportsNavPin }) : null}
-                          {bPrimaryAppItems.map((it, i) => renderAppRow(it, "main", i))}
+                          {reportsNavPinned ? renderDraggableReportsNavRow({ pinned: true, onToggle: toggleReportsNavPin }) : null}
+                          {bPrimaryAppItems.map((it, i) => renderAppRow(it, "main", reportsNavPinned ? i + 1 : i))}
                           {showMoreAppsToggle ? (
                             <div ref={moreAppsZoneRef} style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
                               <div style={{ flexShrink: 0 }}>
@@ -14363,6 +14599,8 @@ function App({ conceptId = "a" }) {
           onClose={() => {
             clearHoverFlyoutTimers();
             hoverFlyoutMenuHoveredRef.current = false;
+            hoverFlyoutRowPinHoveredRef.current = false;
+            setHoverFlyoutPinNavName(null);
             collapsedPeekL1FlyoutRef.current = false;
             setHoverFlyoutNavName(null);
             setHoverFlyoutAnchorRect(null);
@@ -15334,7 +15572,7 @@ function App({ conceptId = "a" }) {
       >
         <NavItem
           icon={appDragGhost.icon}
-          label={appDragGhost.name}
+          label={isConceptB ? getConceptBL0DisplayLabel(appDragGhost.name) : appDragGhost.name}
           isActive={false}
           suppressActiveBg={true}
           leftMargin={10}
