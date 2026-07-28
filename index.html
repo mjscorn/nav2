@@ -741,17 +741,17 @@
     overflow: auto;
   }
   .concept-cover-inner {
-    width: min(920px, 100%);
+    width: min(1040px, 100%);
     display: flex;
     flex-direction: column;
     gap: 28px;
   }
   .concept-cover-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 960px) {
     .concept-cover-grid { grid-template-columns: 1fr; }
   }
   .concept-cover-card {
@@ -790,6 +790,10 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
+  .concept-cover-card-badge--live {
+    background: #16587A;
+    color: #ffffff;
+  }
   .concept-cover-card-badge--muted {
     background: #eef1f3;
     color: #607280;
@@ -813,6 +817,132 @@
     font-size: 13px;
     font-weight: 600;
     color: #16587A;
+  }
+  .nav-rail--concept-b .profile-flyout-row-btn {
+    width: calc(100% - 16px) !important;
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+    border-radius: 6px;
+  }
+  /* Concept B: row hover/active carries state — skip active-icon circle mask (avoids white ring on hover). */
+  .nav-rail--concept-b .nav-item-icon-slot > div:not(.third-party-app-icon) {
+    background: transparent !important;
+    border-radius: 0 !important;
+  }
+  .nav-rail--concept-b .nav-item-icon-slot img {
+    mix-blend-mode: normal !important;
+  }
+  .concept-b-spoke-page-btn {
+    width: 100%;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+    color: #2B3135;
+    transition: background-color 150ms ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+  .concept-b-spoke-page-btn__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .concept-b-spoke-page-btn__bookmark {
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #6B6C72;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 140ms ease;
+  }
+  .concept-b-spoke-page-btn.is-active .concept-b-spoke-page-btn__bookmark {
+    color: #16587A;
+  }
+  .concept-b-spoke-section-title {
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 4px;
+    box-sizing: border-box;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: #6B6C72;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .concept-b-spoke-panel-scroll {
+    padding: 0 8px 16px;
+    box-sizing: border-box;
+  }
+  .concept-b-spoke-page-btn:hover {
+    background: color-mix(in srgb, #16587A 8%, #FFFFFF);
+  }
+  .concept-b-spoke-page-btn.is-active {
+    background: color-mix(in srgb, #16587A 12%, #FFFFFF);
+    font-weight: 500;
+  }
+  .concept-b-spoke-panel-track {
+    flex-shrink: 0;
+    align-self: stretch;
+    overflow: hidden;
+    min-width: 0;
+    transition: width var(--concept-b-spoke-motion-ms) var(--concept-b-spoke-motion-ease);
+  }
+  .concept-b-spoke-panel-gap {
+    flex-shrink: 0;
+    min-width: 0;
+    transition: width var(--concept-b-spoke-motion-ms) var(--concept-b-spoke-motion-ease);
+  }
+  .concept-c-l1-tabs-scroll {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-width: 0;
+    position: relative;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+  .concept-c-l1-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .concept-c-l0-breadcrumb-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 0;
+    pointer-events: none;
   }
 
 </style>
@@ -1032,6 +1162,8 @@ const iconMoreApps = prototypeIconUrl("icon-more-apps.svg");
 const iconMoreAppsDark = prototypeIconUrl("icon-more-apps-dark.svg");
 const iconSlidersH = prototypeIconUrl("icon-sliders-h.svg");
 const iconSlidersHDark = prototypeIconUrl("icon-sliders-h-dark.svg");
+const iconSkuLogoQb = prototypeIconUrl("sku-logo-qb.svg");
+const iconSkuLogoQbDark = prototypeIconUrl("sku-logo-qb-dark-switcher.svg");
 const iconSlidersV = prototypeIconUrl("icon-sliders-v.svg");
 const iconSlidersVDark = prototypeIconUrl("icon-sliders-v-dark.svg");
 const iconLogo = prototypeIconUrl("icon-logo.svg");
@@ -1061,6 +1193,7 @@ const iiUnion = ""
 // ─── Tokens ───
 
 const NAV_TEXT_INACTIVE = "#2B3135";
+const NAV_CHEVRON_HINT = "#9BA4AC";
 const NAV_TEXT_ACTIVE = "#2B3135";
 const NAV_ICON_FILTER_INACTIVE = "brightness(0) saturate(100%) invert(16%) sepia(11%) saturate(445%) hue-rotate(162deg) brightness(92%) contrast(90%)";
 const NAV_ICON_FILTER_ACTIVE = NAV_ICON_FILTER_INACTIVE;
@@ -1111,6 +1244,31 @@ const L1_PANEL_SNAP_RELEASE = 14;
 const B_NAV_DEFAULT_WIDTH = NAV_EXPANDED;
 const B_NAV_MIN_WIDTH = 160;
 const B_NAV_MAX_WIDTH = 360;
+// Concept B hub/spoke rail: fit icon + "Business & Sales Tax" at 14px Avenir (w500 ≈ 131px text + 40px row chrome).
+const B_NAV_CONCEPT_B_DEFAULT_WIDTH = 192;
+const B_NAV_CONCEPT_B_MIN_WIDTH = B_NAV_CONCEPT_B_DEFAULT_WIDTH;
+const NAV_ITEM_ROW_MARGIN_CONCEPT_B = 8;
+const CONCEPT_B_SPOKE_PANEL_WIDTH = 220;
+const CONCEPT_B_SPOKE_CANVAS_GAP = 20;
+const CONCEPT_B_SPOKE_MOTION_MS = 400;
+const CONCEPT_B_SPOKE_MOTION_EASE = "cubic-bezier(0.8, 0, 0.16, 1)";
+const CONCEPT_C_L1_ACTIVE_INDICATOR_HEIGHT = 2;
+const CONCEPT_C_L1_ACTIVE_INDICATOR_TRANSITION = "left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+const CONCEPT_C_L1_SCROLL_FAB_SIZE = 24;
+const CONCEPT_C_L1_SCROLL_FAB_GAP = 8;
+const CONCEPT_C_L1_TAB_EDGE_GUTTER = 8;
+const CONCEPT_C_L1_SCROLL_FAB_CLUSTER_WIDTH = CONCEPT_C_L1_SCROLL_FAB_SIZE * 2 + CONCEPT_C_L1_SCROLL_FAB_GAP;
+const CONCEPT_C_L1_SCROLL_EDGE_EPSILON = 2;
+const CONCEPT_C_L1_SCROLL_CONTROLS_WIDTH = CONCEPT_C_L1_TAB_EDGE_GUTTER + CONCEPT_C_L1_SCROLL_FAB_CLUSTER_WIDTH;
+const CONCEPT_B_PLATFORM_L0_NAMES = ["Bookmarks", "Home", "Reports", "App Store"];
+const CONCEPT_B_L0_SHORT_LABELS = {
+  "Expenses and Bills": "Expenses",
+  "Business & Sales Tax": "Business Tax",
+};
+function getConceptBL0DisplayLabel(name) {
+  return CONCEPT_B_L0_SHORT_LABELS[name] || name;
+}
+const CONCEPT_B_NAV_ALIGN_TOP = CANVAS_GLOBAL_HEADER_HEIGHT + TOP_ROW_VERTICAL_ANCHOR;
 const B_NAV_SNAP_INSET = 6;
 const B_NAV_SNAP_RELEASE = 14;
 // macOS 26 toolbar window corner — canvas bottom-right uses concentric inset (radius − gutter).
@@ -1191,13 +1349,18 @@ const APP_CHAT_SHEET_MOTION_MS = 400;
 const APP_CHAT_SHEET_MOTION_EASING = "cubic-bezier(0.8, 0, 0.16, 1)";
 const APP_CHAT_SHEET_MOTION = APP_CHAT_SHEET_MOTION_MS + "ms " + APP_CHAT_SHEET_MOTION_EASING;
 const HEADER_UTILS_COMPACT_HYSTERESIS = 16;
-function measureHeaderUtilsCompact(headerEl, leftEl, utilsEl, fullUtilsWidthRef, isCompact) {
+function measureHeaderLeftClusterWidth(leftEl, companySwitcherBtnEl) {
+  if (companySwitcherBtnEl) return companySwitcherBtnEl.offsetWidth;
+  return leftEl ? leftEl.offsetWidth : 0;
+}
+function measureHeaderUtilsCompact(headerEl, leftEl, utilsEl, fullUtilsWidthRef, isCompact, options = {}) {
   if (!headerEl || !leftEl || !utilsEl) return isCompact;
+  const compactThreshold = options.useMinSearchWidth ? HEADER_SEARCH_MIN_WIDTH : HEADER_SEARCH_MAX_WIDTH;
   const headerStyle = window.getComputedStyle(headerEl);
   const padL = parseFloat(headerStyle.paddingLeft) || 0;
   const padR = parseFloat(headerStyle.paddingRight) || 0;
   const innerWidth = headerEl.clientWidth - padL - padR;
-  const leftWidth = leftEl.offsetWidth;
+  const leftWidth = measureHeaderLeftClusterWidth(leftEl, options.companySwitcherBtnEl || null);
   const utilsWidth = utilsEl.offsetWidth;
   const gaps = HEADER_SEARCH_EDGE_GAP * 2;
   const sideNeed = Math.max(leftWidth, utilsWidth);
@@ -1205,22 +1368,22 @@ function measureHeaderUtilsCompact(headerEl, leftEl, utilsEl, fullUtilsWidthRef,
 
   if (!isCompact) {
     if (utilsWidth > 0) fullUtilsWidthRef.current = utilsWidth;
-    return availableForSearch < HEADER_SEARCH_MAX_WIDTH;
+    return availableForSearch < compactThreshold;
   }
 
   const fullUtilsWidth = fullUtilsWidthRef.current || utilsWidth;
   const sideNeedFull = Math.max(leftWidth, fullUtilsWidth);
   const availableIfFull = innerWidth - (sideNeedFull * 2) - gaps;
-  return availableIfFull < HEADER_SEARCH_MAX_WIDTH + HEADER_UTILS_COMPACT_HYSTERESIS;
+  return availableIfFull < compactThreshold + HEADER_UTILS_COMPACT_HYSTERESIS;
 }
 
-function measureHeaderSearchWidth(headerEl, leftEl, utilsEl) {
+function measureHeaderSearchWidth(headerEl, leftEl, utilsEl, companySwitcherBtnEl = null) {
   if (!headerEl || !leftEl || !utilsEl) return HEADER_SEARCH_MAX_WIDTH;
   const headerStyle = window.getComputedStyle(headerEl);
   const padL = parseFloat(headerStyle.paddingLeft) || 0;
   const padR = parseFloat(headerStyle.paddingRight) || 0;
   const innerWidth = headerEl.clientWidth - padL - padR;
-  const sideNeed = Math.max(leftEl.offsetWidth, utilsEl.offsetWidth);
+  const sideNeed = Math.max(measureHeaderLeftClusterWidth(leftEl, companySwitcherBtnEl), utilsEl.offsetWidth);
   const gaps = HEADER_SEARCH_EDGE_GAP * 2;
   const availableForSearch = innerWidth - (sideNeed * 2) - gaps;
   return Math.min(HEADER_SEARCH_MAX_WIDTH, Math.max(HEADER_SEARCH_MIN_WIDTH, availableForSearch));
@@ -1355,6 +1518,11 @@ const reportsNavConfig = [
   { name: "Performance center" },
   { name: "Financial planning", children: ["Cash flow planner", "Cash flow overview", "Budgets", "Forecasts"] },
 ];
+
+function getFinancialPlanningDefaultPage() {
+  const fp = reportsNavConfig.find((entry) => entry.name === "Financial planning");
+  return (fp && fp.children && fp.children[0]) ? fp.children[0] : "Cash flow planner";
+}
 
 const shortcutsNavItems = [];
 const shortcutPageMap = {
@@ -1752,7 +1920,7 @@ function AppStoreIcon({ active }) {
 function ThirdPartyAppIcon({ seed = "#8a9499", label = "" }) {
   const letter = (label || "").trim().charAt(0).toUpperCase() || "•";
   return (
-    <div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, borderRadius: 5, background: seed, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
+    <div className="third-party-app-icon" style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, borderRadius: 5, background: seed, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
       <span style={{ fontFamily: FONT_DEMI, fontWeight: 600, fontSize: 11, lineHeight: 1, color: "#FFFFFF" }}>{letter}</span>
     </div>
   );
@@ -1846,9 +2014,9 @@ function FigmaIcon16({ src, srcDark }) {
   const imgSrc = shell.isNazgul ? (srcDark || src) : src;
   return (<div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, overflow: "hidden", transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? 0.78 : 1 }}><img alt="" src={imgSrc} style={navRailImgStyle()} /></div>);
 }
-function ChevronDownIcon({ expanded = false, mode = "right-down" }) {
+function ChevronDownIcon({ expanded = false, mode = "right-down", color = null }) {
   const shell = useShell();
-  const chevronColor = navIconColor(false, shell);
+  const chevronColor = color != null ? color : navIconColor(false, shell);
   const rotation = mode === "up-down"
     ? (expanded ? "rotate(90deg)" : "rotate(-90deg)")
     : (expanded ? "rotate(90deg)" : "rotate(0deg)");
@@ -2425,7 +2593,7 @@ function DNavPanelToggleIcon({ expanded, size = NAV_ICON, color = NAV_TEXT_INACT
   );
 }
 
-function HeaderMenuToggleButton({ open, onClick, buttonRef }) {
+function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const iconColor = shell.isNazgul ? shell.textSecondary : shell.navIconInactive;
@@ -2444,6 +2612,7 @@ function HeaderMenuToggleButton({ open, onClick, buttonRef }) {
         width: NAV_ICON + 8,
         minHeight: NAV_ROW_MIN_H,
         margin: 0,
+        ...(navIconSideMargin != null ? { marginLeft: navIconSideMargin, marginRight: navIconSideMargin } : {}),
         paddingLeft: NAV_ITEM_ICON_INSET,
         paddingRight: NAV_ITEM_ICON_INSET,
         paddingTop: NAV_ITEM_ICON_INSET,
@@ -2461,6 +2630,40 @@ function HeaderMenuToggleButton({ open, onClick, buttonRef }) {
     >
       <DNavPanelToggleIcon expanded={open} size={NAV_ICON} color={iconColor} />
     </button>
+  );
+}
+
+function QbNavBrandMark({ collapsed = false, alignWithNavIconColumn = false }) {
+  const shell = useShell();
+  const logoSrc = shell.isNazgul ? iconSkuLogoQbDark : iconSkuLogoQb;
+  const logoHeight = collapsed ? 20 : 24;
+  const iconColumnWidth = NAV_ICON + 8;
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: alignWithNavIconColumn ? "center" : "flex-start",
+        width: alignWithNavIconColumn ? iconColumnWidth : undefined,
+        minWidth: iconColumnWidth,
+        height: iconColumnWidth,
+        boxSizing: "border-box",
+      }}
+    >
+      <img
+        src={logoSrc}
+        alt=""
+        style={{
+          height: logoHeight,
+          width: "auto",
+          display: "block",
+          maxWidth: alignWithNavIconColumn || collapsed ? NAV_ICON : "none",
+          objectFit: "contain",
+        }}
+      />
+    </div>
   );
 }
 
@@ -3035,6 +3238,7 @@ function SubItem({
   bookmarkAlwaysFilled = false,
   disableHover = false,
   marginTop = 0,
+  rowMarginH = NAV_L0_CHILD_ROW_MARGIN,
 }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
@@ -3051,7 +3255,7 @@ function SubItem({
       onClick={onClick}
       onMouseEnter={() => { if (!disableHover) setHovered(true); }}
       onMouseLeave={() => setHovered(false)}
-      style={{ display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: 4, paddingBottom: 4, cursor: "pointer", borderRadius: 6, marginTop, marginLeft: NAV_L0_CHILD_ROW_MARGIN, marginRight: NAV_L0_CHILD_ROW_MARGIN, backgroundColor: isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent")), transition: "background-color 150ms ease", gap: showBookmarkButton ? 8 : 0 }}>
+      style={{ display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: 4, paddingBottom: 4, cursor: "pointer", borderRadius: 6, marginTop, marginLeft: rowMarginH, marginRight: rowMarginH, backgroundColor: isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent")), transition: "background-color 150ms ease", gap: showBookmarkButton ? 8 : 0 }}>
       <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: isActive ? shell.navTextActive : shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {renderHighlightedText(label, highlightQuery)}
       </span>
@@ -3097,7 +3301,7 @@ function SubItem({
   );
 }
 
-function FinancialPlanningParentRow({ label, expanded, onClick }) {
+function FinancialPlanningParentRow({ label, expanded, onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const showChevron = hovered;
@@ -3119,8 +3323,8 @@ function FinancialPlanningParentRow({ label, expanded, onClick }) {
         paddingBottom: 4,
         cursor: "pointer",
         borderRadius: 6,
-        marginLeft: NAV_L0_CHILD_ROW_MARGIN,
-        marginRight: NAV_L0_CHILD_ROW_MARGIN,
+        marginLeft: rowMarginH,
+        marginRight: rowMarginH,
         backgroundColor: hovered ? shell.hoverBg : "transparent",
         transition: "background-color 150ms ease",
         minHeight: NAV_ROW_MIN_H,
@@ -3153,9 +3357,19 @@ function FinancialPlanningParentRow({ label, expanded, onClick }) {
 
 // "Add new bookmark" row at the bottom of the expanded Bookmarks panel — styled to
 // match a SubItem (same font size/weight/indent) with a hover state.
-function AddNewBookmarkRow({ onClick }) {
+function AddNewBookmarkRow({ onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN, spokePanel = false }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
+  if (spokePanel) {
+    return (
+      <button type="button" className="concept-b-spoke-page-btn" onClick={onClick}>
+        <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#2B3135" }} aria-hidden>
+          <AddShortcutPlusIcon size={12} />
+        </span>
+        <span className="concept-b-spoke-page-btn__label">Add new</span>
+      </button>
+    );
+  }
   return (
     <div
       onClick={onClick}
@@ -3171,8 +3385,8 @@ function AddNewBookmarkRow({ onClick }) {
         paddingBottom: 4,
         cursor: "pointer",
         borderRadius: 6,
-        marginLeft: NAV_L0_CHILD_ROW_MARGIN,
-        marginRight: NAV_L0_CHILD_ROW_MARGIN,
+        marginLeft: rowMarginH,
+        marginRight: rowMarginH,
         boxSizing: "border-box",
         backgroundColor: hovered ? shell.hoverBg : "transparent",
         transition: "background-color 150ms ease",
@@ -3876,7 +4090,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -3913,7 +4127,7 @@ function NavItem({ icon, label, isActive, onClick, onChevronClick = null, hasChe
         backgroundColor: chevronHovered && chevronHasSeparateAction ? (shell.isNazgul ? "rgba(255,255,255,0.12)" : shell.hoverBg) : undefined,
       }}
     >
-      <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} />
+      <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} color={chevronColor} />
     </div>
   ) : null;
   return (
@@ -3949,7 +4163,9 @@ function NavItem({ icon, label, isActive, onClick, onChevronClick = null, hasChe
       </div>
       {/* Spacer for the icon width */}
       <div style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0 }} />
-      <span style={{
+      <span
+        title={suppressNativeLabelTitle ? undefined : (labelTitle || (typeof label === "string" ? label : undefined))}
+        style={{
         flex: collapsed ? 0 : 1, minWidth: 0,
         marginLeft: collapsed ? 0 : 8,
         fontFamily: FONT,
@@ -6484,11 +6700,12 @@ function ProfileSettingsNavBlock({ collapsed, navRailRef, userDisplayName, activ
   );
 }
 
-function CustomizeButton({ collapsed, onClick, leftMargin = 10, rightMargin = 10 }) {
+function CustomizeButton({ collapsed, onClick, leftMargin = 10, rightMargin = 10, suppressNativeLabelTitle = false }) {
   return (
     <NavItem
       icon={<SlidersVIcon nudgeX={2} />}
       label="Customize"
+      suppressNativeLabelTitle={suppressNativeLabelTitle}
       isActive={false}
       onClick={onClick}
       collapsed={collapsed}
@@ -6541,7 +6758,7 @@ function NavPinnedBottomFocusRow({ visible, delayMs, children }) {
   );
 }
 
-function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, onCustomize, onAddBookmark, onBookmarkCurrentPage }) {
+function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, suppressNativeLabelTitle = false, onCustomize, onAddBookmark, onBookmarkCurrentPage }) {
   const customizeTransition = `opacity ${BOOKMARKS_FOCUS_TRANSITION_MS}ms ease`;
   const hideCustomize = bookmarksFocusMode || deferNormalBottomUi;
   const slotHeight = hideCustomize ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H;
@@ -6560,7 +6777,7 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
         }}
       >
         <Tooltip label="Customize" enabled={collapsed && !suppressCollapsedTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
-          <CustomizeButton collapsed={collapsed} onClick={onCustomize} />
+          <CustomizeButton collapsed={collapsed} onClick={onCustomize} suppressNativeLabelTitle={suppressNativeLabelTitle} />
         </Tooltip>
       </div>
       <div
@@ -6572,6 +6789,7 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
             <NavItem
               icon={<PagesNavIcon />}
               label="Add current page"
+              suppressNativeLabelTitle={suppressNativeLabelTitle}
               onClick={onBookmarkCurrentPage}
               collapsed={collapsed}
             />
@@ -6582,6 +6800,7 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
             <NavItem
               icon={<NavFocusAddNewIcon />}
               label="Add new bookmark"
+              suppressNativeLabelTitle={suppressNativeLabelTitle}
               onClick={onAddBookmark}
               collapsed={collapsed}
             />
@@ -6897,7 +7116,6 @@ function CreateExpandIcon({ size = 20 }) {
 
 const CREATE_FLYOUT_ACTION_ICON = 16;
 const CREATE_FLYOUT_MIN_WIDTH = 180;
-const CREATE_FLYOUT_EXPANDED_TOP_ACTIONS_MIN_WIDTH = 120;
 const CREATE_FLYOUT_GUTTER = 14;
 const CREATE_FLYOUT_BODY_TOP_PAD = 8;
 const CREATE_FLYOUT_PANEL_STYLE = { width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH, maxWidth: "min(420px, calc(100vw - 24px))" };
@@ -6912,6 +7130,7 @@ function CreateFlyoutActionRow({
   paddingX = CREATE_FLYOUT_GUTTER,
   extraRightPad = 0,
   topGap = 0,
+  preserveLabelWidth = false,
 }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
@@ -6932,7 +7151,7 @@ function CreateFlyoutActionRow({
         alignItems: "center",
         justifyContent: "flex-start",
         gap: 8,
-        width: "100%",
+        width: preserveLabelWidth ? "max-content" : "100%",
         boxSizing: "border-box",
         border: "none",
         backgroundColor: hovered ? shell.popoverRowHover : "transparent",
@@ -6955,15 +7174,15 @@ function CreateFlyoutActionRow({
       <span
         style={{
           minWidth: 0,
-          flex: 1,
+          flex: preserveLabelWidth ? "0 0 auto" : 1,
           display: "flex",
           alignItems: "center",
           gap: 8,
-          maxWidth: (hovered && hasPinToggle) ? `calc(100% - ${textReservePx}px)` : "100%",
+          maxWidth: preserveLabelWidth ? "none" : ((hovered && hasPinToggle) ? `calc(100% - ${textReservePx}px)` : "100%"),
           transition: "max-width 100ms ease",
         }}
       >
-        <span style={{ minWidth: 0, flex: 1, textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <span style={{ minWidth: 0, flex: preserveLabelWidth ? "0 0 auto" : 1, textAlign: "left", whiteSpace: "nowrap", ...(preserveLabelWidth ? {} : { overflow: "hidden", textOverflow: "ellipsis" }) }}>
           {highlightQuery ? renderHighlightedText(label, highlightQuery, { bold: true }) : label}
         </span>
         {badge ? (
@@ -7104,7 +7323,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
     >
       {expanded ? (
         <div style={{ padding: `${CREATE_FLYOUT_BODY_TOP_PAD}px 0 24px`, flex: 1, minHeight: 0, display: "flex", gap: 24, alignItems: "flex-start" }}>
-          <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content", minWidth: CREATE_FLYOUT_EXPANDED_TOP_ACTIONS_MIN_WIDTH }}>
+          <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH }}>
             <div style={createSectionTitleStyle}>Top actions</div>
             {topActions.map((label) => (
               <CreateFlyoutActionRow
@@ -7115,6 +7334,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
                 isPinned={pinnedActionSet.has(normalizeCreateActionLabel(label))}
                 paddingX={createExpandedColInset}
                 extraRightPad={24}
+                preserveLabelWidth={true}
               />
             ))}
           </div>
@@ -7341,7 +7561,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
   );
 }
 
-function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null, onPeekExpandNav = null }) {
+function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null, onPeekExpandNav = null, navItemSideMargin = null }) {
   const anchorRef = useRef(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [createLauncherModalOpen, setCreateLauncherModalOpen] = useState(false);
@@ -7466,7 +7686,7 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
     >
       <Tooltip label="Create new" enabled={collapsed && !flyoutOpen} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
         <div ref={anchorRef} style={{ width: "100%", position: "relative" }}>
-          <CreateNavButton collapsed={collapsed} flyoutOpen={flyoutOpen} menuExpanded={menuExpanded} onClick={handleRowClick} />
+          <CreateNavButton collapsed={collapsed} flyoutOpen={flyoutOpen} menuExpanded={menuExpanded} onClick={handleRowClick} leftMargin={navItemSideMargin ?? 10} rightMargin={navItemSideMargin ?? 10} suppressNativeLabelTitle={navItemSideMargin != null} />
         </div>
       </Tooltip>
       <CreateFlyoutMenu
@@ -7489,7 +7709,7 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
   );
 }
 
-function CreateNavButton({ collapsed, flyoutOpen, menuExpanded = false, onClick }) {
+function CreateNavButton({ collapsed, flyoutOpen, menuExpanded = false, onClick, leftMargin = 10, rightMargin = 10, suppressNativeLabelTitle = false }) {
   return (
     <NavItem
       icon={
@@ -7502,6 +7722,7 @@ function CreateNavButton({ collapsed, flyoutOpen, menuExpanded = false, onClick 
         />
       }
       label="Create new"
+      suppressNativeLabelTitle={suppressNativeLabelTitle}
       isActive={false}
       hasChevron
       chevronHoverOnly
@@ -7509,6 +7730,8 @@ function CreateNavButton({ collapsed, flyoutOpen, menuExpanded = false, onClick 
       forceHoverVisual={!!flyoutOpen}
       onClick={onClick}
       collapsed={collapsed}
+      leftMargin={leftMargin}
+      rightMargin={rightMargin}
     />
   );
 }
@@ -8683,6 +8906,429 @@ function AccountAndSettingsPage() {
   );
 }
 
+function ConceptCL1ScrollFab({ direction, onClick, ariaLabel, disabled = false }) {
+  const [hovered, setHovered] = useState(false);
+  const chevronPath = direction === "left"
+    ? "M7.5 2.5L3.5 6.5L7.5 10.5"
+    : "M4.5 2.5L8.5 6.5L4.5 10.5";
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      disabled={disabled}
+      onClick={onClick}
+      onMouseEnter={() => { if (!disabled) setHovered(true); }}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        width: CONCEPT_C_L1_SCROLL_FAB_SIZE,
+        height: CONCEPT_C_L1_SCROLL_FAB_SIZE,
+        padding: 0,
+        margin: 0,
+        border: "1px solid #d5dee3",
+        borderRadius: 999,
+        backgroundColor: !disabled && hovered ? "#f8fafb" : "#ffffff",
+        boxShadow: disabled ? "none" : "0 1px 3px rgba(43, 49, 53, 0.1)",
+        cursor: disabled ? "default" : "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        color: disabled ? "#c5cdd3" : "#607280",
+        opacity: disabled ? 0.55 : 1,
+        transition: "background-color 150ms ease, opacity 150ms ease",
+      }}
+    >
+      <svg width="12" height="12" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+        <path d={chevronPath} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+function ConceptCL1TabButton({ tab, index, buttonRef, shell, onClick }) {
+  const [hovered, setHovered] = useState(false);
+  const showHoverChevron = tab.showHoverChevron && hovered;
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onClick}
+      aria-current={tab.isActive ? "page" : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        border: "none",
+        background: hovered ? shell.hoverBg : "transparent",
+        padding: "4px 6px",
+        margin: 0,
+        marginLeft: index > 0 ? 12 : 0,
+        borderRadius: 6,
+        fontFamily: FONT,
+        fontSize: 12,
+        fontWeight: tab.isActive ? 500 : 400,
+        lineHeight: "20px",
+        color: tab.isActive ? shell.textPrimary : shell.canvasBreadcrumb,
+        cursor: "pointer",
+        whiteSpace: "nowrap",
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        transition: "background-color 150ms ease",
+      }}
+    >
+      {tab.label}
+      {tab.showHoverChevron ? (
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 13 13"
+          fill="none"
+          aria-hidden="true"
+          style={{
+            marginLeft: showHoverChevron ? 4 : 0,
+            width: showHoverChevron ? 10 : 0,
+            opacity: showHoverChevron ? 1 : 0,
+            flexShrink: 0,
+            overflow: "hidden",
+            color: tab.isActive ? shell.textPrimary : NAV_CHEVRON_HINT,
+            transition: "opacity 150ms ease, width 150ms ease, margin-left 150ms ease",
+          }}
+        >
+          <path d="M4.5 2.5L8.5 6.5L4.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+    </button>
+  );
+}
+
+function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, tabs, shell, canvasContentLeftMargin }) {
+  const containerRef = useRef(null);
+  const scrollRef = useRef(null);
+  const pinRef = useRef(null);
+  const tabButtonRefs = useRef([]);
+  const [pinReserveWidth, setPinReserveWidth] = useState(0);
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
+  const activeIndex = tabs.findIndex((tab) => tab.isActive);
+
+  const updateIndicator = React.useCallback(() => {
+    const scroll = scrollRef.current;
+    const btn = activeIndex >= 0 ? tabButtonRefs.current[activeIndex] : null;
+    if (!scroll || !btn) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    setIndicator({
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+      visible: true,
+    });
+  }, [activeIndex]);
+
+  const updateScrollAffordances = React.useCallback(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) {
+      setHasOverflow(false);
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
+    const { scrollLeft, clientWidth, scrollWidth } = scroll;
+    setHasOverflow(scrollWidth > clientWidth + CONCEPT_C_L1_SCROLL_EDGE_EPSILON);
+    setCanScrollLeft(scrollLeft > CONCEPT_C_L1_SCROLL_EDGE_EPSILON);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - CONCEPT_C_L1_SCROLL_EDGE_EPSILON);
+  }, []);
+
+  const syncTabBarLayout = React.useCallback(() => {
+    const pin = pinRef.current;
+    if (pin) {
+      setPinReserveWidth(Math.max(0, pin.offsetWidth - canvasContentLeftMargin));
+    }
+    updateScrollAffordances();
+  }, [canvasContentLeftMargin, updateScrollAffordances]);
+
+  const scrollTabIntoView = React.useCallback((tabIndex, smooth = true) => {
+    const scroll = scrollRef.current;
+    const pin = pinRef.current;
+    const index = tabIndex >= 0 ? tabIndex : activeIndex;
+    const btn = index >= 0 ? tabButtonRefs.current[index] : null;
+    if (!scroll || !btn) return;
+
+    const pinWidth = pin ? pin.offsetWidth : 0;
+    const { clientWidth, scrollWidth, scrollLeft } = scroll;
+    const overflow = scrollWidth > clientWidth + CONCEPT_C_L1_SCROLL_EDGE_EPSILON;
+    const controlsWidth = overflow ? CONCEPT_C_L1_SCROLL_CONTROLS_WIDTH : 0;
+    const maxScroll = Math.max(0, scrollWidth - clientWidth);
+    const tabLeft = btn.offsetLeft;
+    const tabRight = tabLeft + btn.offsetWidth;
+    const viewLeft = scrollLeft + pinWidth;
+    const viewRight = scrollLeft + clientWidth - controlsWidth;
+
+    let targetScroll = scrollLeft;
+    if (tabLeft < viewLeft - CONCEPT_C_L1_SCROLL_EDGE_EPSILON) {
+      targetScroll = tabLeft - pinWidth;
+    } else if (tabRight > viewRight + CONCEPT_C_L1_SCROLL_EDGE_EPSILON) {
+      targetScroll = tabRight - (clientWidth - controlsWidth);
+    } else {
+      return;
+    }
+
+    targetScroll = Math.max(0, Math.min(targetScroll, maxScroll));
+    if (Math.abs(targetScroll - scrollLeft) < 0.5) return;
+
+    scroll.scrollTo({
+      left: targetScroll,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }, [activeIndex]);
+
+  const scrollTabsBy = React.useCallback((direction) => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    const { scrollLeft, clientWidth, scrollWidth } = scroll;
+    const hiddenRight = scrollWidth - scrollLeft - clientWidth;
+    const hiddenLeft = scrollLeft;
+    const page = clientWidth;
+    const delta = direction > 0
+      ? Math.min(hiddenRight, page)
+      : Math.min(hiddenLeft, page);
+    if (delta <= 0) return;
+    scroll.scrollTo({
+      left: scrollLeft + (direction > 0 ? delta : -delta),
+      behavior: "smooth",
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    syncTabBarLayout();
+    const scroll = scrollRef.current;
+    if (!scroll) return undefined;
+    scroll.addEventListener("scroll", syncTabBarLayout, { passive: true });
+    window.addEventListener("resize", syncTabBarLayout);
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(syncTabBarLayout);
+      ro.observe(scroll);
+      if (containerRef.current) ro.observe(containerRef.current);
+      if (pinRef.current) ro.observe(pinRef.current);
+    }
+    return () => {
+      scroll.removeEventListener("scroll", syncTabBarLayout);
+      window.removeEventListener("resize", syncTabBarLayout);
+      if (ro) ro.disconnect();
+    };
+  }, [syncTabBarLayout, l0Label, midLabel, tabs]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator, pinReserveWidth, l0Label, midLabel, tabs]);
+
+  useLayoutEffect(() => {
+    if (activeIndex < 0) return undefined;
+    let raf2 = null;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => scrollTabIntoView(activeIndex, true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [activeIndex, tabs, scrollTabIntoView]);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{
+        position: "relative",
+        flex: 1,
+        minWidth: 0,
+        height: NAV_ROW_MIN_H,
+        marginLeft: -canvasContentLeftMargin,
+        marginRight: -canvasContentLeftMargin,
+      }}
+    >
+      <div
+        ref={scrollRef}
+        className="concept-c-l1-tabs-scroll"
+        style={{
+          height: "100%",
+          paddingLeft: canvasContentLeftMargin,
+          paddingRight: canvasContentLeftMargin + (hasOverflow ? CONCEPT_C_L1_SCROLL_CONTROLS_WIDTH : 0),
+        }}
+      >
+        <div aria-hidden="true" style={{ flexShrink: 0, width: pinReserveWidth }} />
+        {tabs.map((tab, index) => (
+          <ConceptCL1TabButton
+            key={tab.key}
+            tab={tab}
+            index={index}
+            shell={shell}
+            buttonRef={(node) => { tabButtonRefs.current[index] = node; }}
+            onClick={() => {
+              tab.onClick();
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => scrollTabIntoView(index, true));
+              });
+            }}
+          />
+        ))}
+        {indicator.visible ? (
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: indicator.left,
+              bottom: 0,
+              width: indicator.width,
+              height: CONCEPT_C_L1_ACTIVE_INDICATOR_HEIGHT,
+              borderRadius: 999,
+              backgroundColor: BRAND_PRIMARY,
+              pointerEvents: "none",
+              transition: CONCEPT_C_L1_ACTIVE_INDICATOR_TRANSITION,
+            }}
+          />
+        ) : null}
+      </div>
+      {hasOverflow ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            right: canvasContentLeftMargin,
+            display: "flex",
+            alignItems: "stretch",
+            zIndex: 4,
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              width: CONCEPT_C_L1_TAB_EDGE_GUTTER,
+              flexShrink: 0,
+              backgroundColor: shell.canvasBg,
+            }}
+          />
+          <div
+            style={{
+              width: CONCEPT_C_L1_SCROLL_FAB_CLUSTER_WIDTH,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: CONCEPT_C_L1_SCROLL_FAB_GAP,
+              pointerEvents: "auto",
+              backgroundColor: shell.canvasBg,
+              flexShrink: 0,
+            }}
+          >
+            <ConceptCL1ScrollFab
+              direction="left"
+              ariaLabel="Scroll tabs left"
+              disabled={!canScrollLeft}
+              onClick={() => scrollTabsBy(-1)}
+            />
+            <ConceptCL1ScrollFab
+              direction="right"
+              ariaLabel="Scroll tabs right"
+              disabled={!canScrollRight}
+              onClick={() => scrollTabsBy(1)}
+            />
+          </div>
+        </div>
+      ) : null}
+      <div
+        ref={pinRef}
+        className="concept-c-l0-breadcrumb-pin"
+        style={{
+          paddingLeft: canvasContentLeftMargin,
+          paddingRight: CONCEPT_C_L1_TAB_EDGE_GUTTER,
+          backgroundColor: shell.canvasBg,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onL0Click}
+          style={{
+            pointerEvents: "auto",
+            border: "none",
+            background: "transparent",
+            padding: 0,
+            margin: 0,
+            fontFamily: FONT,
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: shell.textPrimary,
+            whiteSpace: "nowrap",
+            cursor: "pointer",
+            textDecoration: "none",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
+        >
+          {l0Label}
+        </button>
+        <span
+          aria-hidden="true"
+          style={{
+            fontFamily: FONT,
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: shell.canvasBreadcrumbSlash,
+            flexShrink: 0,
+          }}
+        >
+          /
+        </span>
+        {midLabel ? (
+          <React.Fragment>
+            <button
+              type="button"
+              onClick={onMidClick}
+              style={{
+                pointerEvents: "auto",
+                border: "none",
+                background: "transparent",
+                padding: 0,
+                margin: 0,
+                fontFamily: FONT,
+                fontSize: 12,
+                fontWeight: 400,
+                lineHeight: "20px",
+                color: shell.textPrimary,
+                whiteSpace: "nowrap",
+                cursor: "pointer",
+                textDecoration: "none",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
+            >
+              {midLabel}
+            </button>
+            <span
+              aria-hidden="true"
+              style={{
+                fontFamily: FONT,
+                fontSize: 12,
+                fontWeight: 400,
+                lineHeight: "20px",
+                color: shell.canvasBreadcrumbSlash,
+                flexShrink: 0,
+              }}
+            >
+              /
+            </span>
+          </React.Fragment>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 // Concept picker + forks
 // ═══════════════════════════════════
 function ConceptCoverScreen({ onSelect }) {
@@ -8691,7 +9337,7 @@ function ConceptCoverScreen({ onSelect }) {
       <div className="concept-cover-inner">
         <div className="concept-cover-grid">
           <button type="button" className="concept-cover-card" onClick={() => onSelect("a")}>
-            <span className="concept-cover-card-badge">Interactive</span>
+            <span className="concept-cover-card-badge concept-cover-card-badge--live">Live</span>
             <span className="concept-cover-card-title">Concept A</span>
             <span className="concept-cover-card-copy">
               A working QuickBooks prototype
@@ -8699,8 +9345,16 @@ function ConceptCoverScreen({ onSelect }) {
             <span className="concept-cover-card-cta">View prototype</span>
           </button>
           <button type="button" className="concept-cover-card" onClick={() => onSelect("b")}>
-            <span className="concept-cover-card-badge concept-cover-card-badge--muted">Work in progress</span>
+            <span className="concept-cover-card-badge concept-cover-card-badge--live">Live</span>
             <span className="concept-cover-card-title">Concept B</span>
+            <span className="concept-cover-card-copy">
+              A working QuickBooks prototype
+            </span>
+            <span className="concept-cover-card-cta">View prototype</span>
+          </button>
+          <button type="button" className="concept-cover-card" onClick={() => onSelect("c")}>
+            <span className="concept-cover-card-badge concept-cover-card-badge--live">Live</span>
+            <span className="concept-cover-card-title">Concept C</span>
             <span className="concept-cover-card-copy">
               A working QuickBooks prototype
             </span>
@@ -8712,69 +9366,91 @@ function ConceptCoverScreen({ onSelect }) {
   );
 }
 
-function ConceptBPlaceholder() {
-  const tabs = ["Home", "Money", "Customers", "Reports", "Apps"];
-  const [activeTab, setActiveTab] = useState("Home");
+function ConceptBSpokePanel({ l0Name, shell, children }) {
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f4f7f9" }}>
-      <header style={{ height: 56, padding: "0 20px", borderBottom: "1px solid #d5dee3", background: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexShrink: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 6, background: BRAND_PRIMARY, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_DEMI, fontSize: 13, fontWeight: 600 }}>B</div>
-          <span style={{ fontFamily: FONT_DEMI, fontSize: 15, fontWeight: 600, color: TEXT_PRIMARY }}>Concept B</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0, overflow: "auto" }}>
-          {tabs.map((tab) => {
-            const isActive = tab === activeTab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                style={{
-                  height: 32,
-                  padding: "0 12px",
-                  border: "none",
-                  borderRadius: 999,
-                  background: isActive ? "color-mix(in srgb, #16587A 12%, #ffffff)" : "transparent",
-                  color: isActive ? BRAND_PRIMARY : "#607280",
-                  fontFamily: FONT,
-                  fontSize: 13,
-                  fontWeight: isActive ? 600 : 400,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {tab}
-              </button>
-            );
-          })}
-        </div>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#d9effb", border: "1px solid #c5d8e2", flexShrink: 0 }} aria-hidden="true" />
-      </header>
-      <main style={{ flex: 1, minHeight: 0, padding: 24, overflow: "auto" }}>
-        <div style={{ maxWidth: 920, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ padding: "28px 24px", borderRadius: 12, border: "1px dashed #c5d4dc", background: "#ffffff" }}>
-            <div style={{ fontFamily: FONT_DEMI, fontSize: 24, fontWeight: 600, color: TEXT_PRIMARY, marginBottom: 8 }}>{activeTab}</div>
-            <p style={{ fontFamily: FONT, fontSize: 14, lineHeight: 1.5, color: "#607280", maxWidth: "60ch" }}>
-              Concept B placeholder shell. This fork will explore a different navigation paradigm from Concept A — top-level tabs, lighter chrome, and a content-first layout.
-            </p>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-            {[0, 1, 2].map((blockIndex) => (
-              <div
-                key={blockIndex}
-                style={{
-                  height: 140,
-                  borderRadius: 12,
-                  border: "1px solid #e2e9ed",
-                  background: "linear-gradient(180deg, #ffffff 0%, #f7fafb 100%)",
-                }}
-                aria-hidden="true"
-              />
-            ))}
-          </div>
-        </div>
-      </main>
+    <aside
+      className="concept-b-spoke-panel"
+      aria-label={l0Name + " navigation"}
+      style={{
+        width: "100%",
+        height: "100%",
+        backgroundColor: shell.canvasBg,
+        display: "flex",
+        flexDirection: "column",
+        minHeight: 0,
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        className="nav-scroll concept-b-spoke-panel-scroll"
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingTop: TOP_ROW_VERTICAL_ANCHOR }}
+      >
+        {children}
+      </div>
+    </aside>
+  );
+}
+
+function ConceptBSpokeSectionTitle({ label }) {
+  return <div className="concept-b-spoke-section-title">{label}</div>;
+}
+
+function ConceptBSpokePageRow({
+  label,
+  isActive,
+  onClick,
+  onBookmark = null,
+  bookmarkAlwaysFilled = false,
+  isBookmarked = false,
+}) {
+  const [hovered, setHovered] = useState(false);
+  const hasBookmark = typeof onBookmark === "function";
+  const bookmarkFilled = isBookmarked || bookmarkAlwaysFilled;
+  const showBookmarkButton = hasBookmark && (hovered || (isBookmarked && !bookmarkAlwaysFilled) || bookmarkAlwaysFilled);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      className={"concept-b-spoke-page-btn" + (isActive ? " is-active" : "")}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <span className="concept-b-spoke-page-btn__label">{label}</span>
+      {hasBookmark ? (
+        <button
+          type="button"
+          className="concept-b-spoke-page-btn__bookmark"
+          aria-label={(bookmarkAlwaysFilled || isBookmarked) ? "Remove bookmark" : "Add to bookmarks"}
+          style={{
+            width: showBookmarkButton ? 18 : 0,
+            opacity: showBookmarkButton ? 1 : 0,
+            pointerEvents: showBookmarkButton ? "auto" : "none",
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onBookmark();
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M18 2C19.1046 2 20 2.89543 20 4V21C20 21.7726 19.1729 22.2346 18.5264 21.8818L18.4004 21.7998L12 17L5.59961 21.7998C4.94038 22.294 4 21.824 4 21V4C4 2.89543 4.89543 2 6 2H18Z"
+              fill={bookmarkFilled ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth={bookmarkFilled ? 0 : 1.7}
+            />
+          </svg>
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -8784,16 +9460,32 @@ function PrototypeRoot() {
   if (!selectedConcept) {
     return <ConceptCoverScreen onSelect={setSelectedConcept} />;
   }
-  if (selectedConcept === "a") {
-    return <App />;
-  }
-  return <ConceptBPlaceholder />;
+  return <App key={selectedConcept} conceptId={selectedConcept} />;
 }
 
 // Main App
 // ═══════════════════════════════════
-function App() {
+function App({ conceptId = "a" }) {
+  const isConceptC = conceptId === "c";
+  const isConceptB = conceptId === "b" || isConceptC;
   const isVariantC = IS_VARIANT_C;
+  const bNavDefaultWidth = isConceptB ? B_NAV_CONCEPT_B_DEFAULT_WIDTH : B_NAV_DEFAULT_WIDTH;
+  const bNavMinWidth = isConceptB ? B_NAV_CONCEPT_B_MIN_WIDTH : B_NAV_MIN_WIDTH;
+
+  useEffect(() => {
+    const titleByConcept = {
+      a: "Hybrid nav concept — Concept A",
+      b: "Hybrid nav concept — Concept B",
+      c: "Hybrid nav concept — Concept C",
+    };
+    document.title = titleByConcept[conceptId] || titleByConcept.a;
+  }, [conceptId]);
+
+  const [conceptBSpokeL0, setConceptBSpokeL0] = useState(null);
+  const [conceptBSpokePanelExpanded, setConceptBSpokePanelExpanded] = useState(true);
+  const [conceptBSpokePanelMounted, setConceptBSpokePanelMounted] = useState(false);
+  const [conceptBSpokePanelSlideOpen, setConceptBSpokePanelSlideOpen] = useState(false);
+
   const [activeFixed, setActiveFixed] = useState("Home");
   const [openApp, setOpenApp] = useState(null);
   const [openAppsByName, setOpenAppsByName] = useState({});
@@ -8892,11 +9584,11 @@ function App() {
   const [reportsFinancialPlanningExpanded, setReportsFinancialPlanningExpanded] = useState(true);
   const [l1ResizeHover, setL1ResizeHover] = useState(false);
   const [l1Resizing, setL1Resizing] = useState(false);
-  const [bNavWidth, setBNavWidth] = useState(B_NAV_DEFAULT_WIDTH);
+  const [bNavWidth, setBNavWidth] = useState(bNavDefaultWidth);
   const [bNavResizeHover, setBNavResizeHover] = useState(false);
   const [bNavResizing, setBNavResizing] = useState(false);
   const bNavResizeStartXRef = useRef(0);
-  const bNavResizeStartWidthRef = useRef(B_NAV_DEFAULT_WIDTH);
+  const bNavResizeStartWidthRef = useRef(bNavDefaultWidth);
   const bNavResizeSnapLockRef = useRef(false);
   const [hoveredPanelItemKey, setHoveredPanelItemKey] = useState(null);
   const [hoverFlyoutNavName, setHoverFlyoutNavName] = useState(null);
@@ -9042,13 +9734,22 @@ function App() {
         setSearchNarrow(measureSearchBarLabelCompact(searchBarRef.current, searchLabelFullWidthRef, HEADER_SEARCH_CONTENT_GAP));
       }
       if (headerRef.current && headerLeftClusterRef.current && utilsRef.current) {
-        setHeaderSearchWidth(measureHeaderSearchWidth(headerRef.current, headerLeftClusterRef.current, utilsRef.current));
+        const headerMeasureOptions = isConceptB
+          ? { useMinSearchWidth: true, companySwitcherBtnEl: companySwitcherBtnRef.current }
+          : {};
+        setHeaderSearchWidth(measureHeaderSearchWidth(
+          headerRef.current,
+          headerLeftClusterRef.current,
+          utilsRef.current,
+          isConceptB ? companySwitcherBtnRef.current : null
+        ));
         setCompactUtils((prev) => measureHeaderUtilsCompact(
           headerRef.current,
           headerLeftClusterRef.current,
           utilsRef.current,
           headerUtilsFullWidthRef,
-          prev
+          prev,
+          headerMeasureOptions
         ));
       }
     };
@@ -9067,7 +9768,7 @@ function App() {
       window.removeEventListener("resize", measure);
       if (ro) ro.disconnect();
     };
-  }, [isVariantC, activeCompany, compactUtils, collapsed, omniAiPanelOpen, profileSettingsFlyout]);
+  }, [isVariantC, isConceptB, activeCompany, compactUtils, collapsed, omniAiPanelOpen, profileSettingsFlyout]);
 
   useLayoutEffect(() => {
     const node = navScrollViewportRef.current;
@@ -9256,7 +9957,7 @@ function App() {
   const hybridNavHidden = !isVariantC && collapsed && !collapsedNavPeekActive;
   const navWidth = isVariantC
     ? (collapsed ? NAV_COLLAPSED : NAV_EXPANDED)
-    : (hybridNavHidden ? 0 : (collapsed ? NAV_COLLAPSED : bNavWidth));
+    : (hybridNavHidden ? 0 : (collapsed ? NAV_COLLAPSED : (isConceptB ? bNavDefaultWidth : bNavWidth)));
   const allowMultipleOpenInB = !isVariantC && sectionBehavior === "multiple";
   const rowNavigatesOnClickInB = !isVariantC && rowBehavior === "navigateAndOpen";
   const canvasLeftInset = 6;
@@ -9271,7 +9972,10 @@ function App() {
     : hybridCanvasCornerRadius;
   const hybridCanvasBottomRightRadius = hybridCanvasOsConcentricRadius;
   const hybridCanvasBottomLeftRadius = hybridCanvasCornerRadius;
-  const contentAreaLeftMargin = (isVariantC && settingsPanelOpen) ? 240 : 20;
+  const canvasContentLeftMargin = (isVariantC && settingsPanelOpen) ? 240 : 20;
+  const contentAreaLeftMargin = isConceptB ? 0 : canvasContentLeftMargin;
+  const conceptBSpokePanelEngaged = conceptBSpokePanelMounted && conceptBSpokePanelSlideOpen;
+  const conceptBMainCanvasLeftMargin = isConceptB && !conceptBSpokePanelEngaged ? canvasContentLeftMargin : 0;
   const shell = buildShell(shellThemeId);
   const navigatedViaBookmarks = activeFixed === "Bookmarks" && !!shortcutsSelection;
   const navFlyoutSurface = shell.navBg;
@@ -9338,6 +10042,7 @@ function App() {
   const handleSubItemClick = (app, sub) => {
     setSettingsPanelOpen(false);
     setActiveSubItems({ [app]: sub });
+    if (isConceptB) setConceptBSpokeL0(app);
     if (isVariantC) setOpenApp(app);
     else if (allowMultipleOpenInB) setOpenAppsByName((prev) => ({ ...prev, [app]: true }));
     else {
@@ -9364,6 +10069,10 @@ function App() {
   };
   const handleReportClick = (l1, l2) => {
     setSettingsPanelOpen(false);
+    if (isConceptB) {
+      setConceptBSpokeL0("Reports");
+      setConceptBSpokePanelExpanded(true);
+    }
     setReportsSelection({ l1, l2 });
     setActiveFixed("Reports");
     setActiveSubItems({});
@@ -9384,6 +10093,10 @@ function App() {
   };
   const handleFixedClick = (name) => {
     setSettingsPanelOpen(false);
+    if (isConceptB) {
+      setConceptBSpokeL0(CONCEPT_B_PLATFORM_L0_NAMES.includes(name) ? name : null);
+      setConceptBSpokePanelExpanded(true);
+    }
     setCollapsed(false);
     setActiveFixed(name);
     setActiveSubItems({});
@@ -9622,6 +10335,10 @@ function App() {
   };
   const handleShortcutClick = (bookmarkEntryOrLabel, { keepNavCollapsed = false } = {}) => {
     setSettingsPanelOpen(false);
+    if (isConceptB) {
+      setConceptBSpokeL0("Bookmarks");
+      setConceptBSpokePanelExpanded(true);
+    }
     const maybeExpandNav = () => {
       if (!keepNavCollapsed) setCollapsed(false);
     };
@@ -9720,6 +10437,10 @@ function App() {
   };
   const handleAppStoreClick = (name) => {
     setSettingsPanelOpen(false);
+    if (isConceptB) {
+      setConceptBSpokeL0("App Store");
+      setConceptBSpokePanelExpanded(true);
+    }
     setAppStoreSelection(name);
     setInboxSelection(null);
     setActiveFixed("App Store");
@@ -9874,7 +10595,14 @@ function App() {
       ? [
           {
             label: entry.name,
-            onPick: () => handleReportClick(entry.name),
+            onPick: () => {
+              if (isConceptC && entry.name === "Financial planning") {
+                setReportsFinancialPlanningExpanded(true);
+                handleReportClick(entry.name, getFinancialPlanningDefaultPage());
+                return;
+              }
+              handleReportClick(entry.name);
+            },
             hoverDownChevron: true,
             financialPlanningParent: entry.name === "Financial planning",
           },
@@ -10193,6 +10921,11 @@ function App() {
 
   const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false, pickOptions = {}) => {
     if (l0Name === "Reports" && item.financialPlanningParent) {
+      if (isConceptC) {
+        setReportsFinancialPlanningExpanded(true);
+        handleReportClick("Financial planning", getFinancialPlanningDefaultPage());
+        return;
+      }
       setReportsFinancialPlanningExpanded((prev) => !prev);
       return;
     }
@@ -10219,7 +10952,7 @@ function App() {
       item.onPick();
     }
     // B only: clicking an L1 from a platform hover-flyout expands that platform section.
-    if (fromHoverFlyout && !isVariantC && !pickOptions.keepNavCollapsed && PLATFORM_EXPAND_L0S.has(l0Name) && !collapsedPeekL1FlyoutRef.current) {
+    if (fromHoverFlyout && !isVariantC && !isConceptB && !pickOptions.keepNavCollapsed && PLATFORM_EXPAND_L0S.has(l0Name) && !collapsedPeekL1FlyoutRef.current) {
       if (allowMultipleOpenInB) {
         setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: true }));
       } else {
@@ -10256,8 +10989,18 @@ function App() {
       if (next) {
         setBookmarksFocusExitAnimating(false);
         setOpenPlatformSections((sections) => ({ ...sections, Bookmarks: true }));
+        if (isConceptB) {
+          setConceptBSpokeL0((current) => (current === "Bookmarks" ? null : current));
+          setConceptBSpokePanelExpanded(true);
+          setActiveFixed("Bookmarks");
+        }
       } else {
         setBookmarksFocusExitAnimating(true);
+        if (isConceptB && (panelItemsByL0["Bookmarks"] || []).length > 0) {
+          setConceptBSpokeL0("Bookmarks");
+          setConceptBSpokePanelExpanded(true);
+          setActiveFixed("Bookmarks");
+        }
         bookmarksFocusExitTimerRef.current = setTimeout(() => {
           bookmarksFocusExitTimerRef.current = null;
           setBookmarksFocusExitAnimating(false);
@@ -10270,6 +11013,57 @@ function App() {
   useEffect(() => () => {
     if (bookmarksFocusExitTimerRef.current) clearTimeout(bookmarksFocusExitTimerRef.current);
   }, []);
+
+  const handleConceptBSpokeL0Click = (l0Name) => {
+    if (l0Name === "Bookmarks" && bookmarksFocusMode) return;
+    if (conceptBSpokeL0 === l0Name) {
+      setConceptBSpokeL0(null);
+      setConceptBSpokePanelExpanded(true);
+      return;
+    }
+    setConceptBSpokeL0(l0Name);
+    setConceptBSpokePanelExpanded(true);
+    setHoverFlyoutNavName(null);
+    setHoverFlyoutAnchorRect(null);
+    setOpenPlatformSections({});
+    setOpenApp(null);
+    setOpenAppsByName({});
+
+    if (APP_L0_NAMES.includes(l0Name)) {
+      handleSubItemClick(l0Name, getAppDefaultPage(l0Name));
+      return;
+    }
+    if (l0Name === "Home") {
+      setConceptBSpokeL0(null);
+      setSettingsPanelOpen(false);
+      setCollapsed(false);
+      setActiveFixed("Home");
+      setActiveSubItems({});
+      setFlyoutApp(null);
+      setReportsSelection(null);
+      setOpenReports(false);
+      setFlyoutReports(false);
+      setShortcutsSelection(null);
+      setOpenShortcuts(false);
+      setFlyoutShortcuts(false);
+      setFeedSelection(null);
+      setOpenFeed(false);
+      setFlyoutFeed(false);
+      setAppStoreSelection(null);
+      setInboxSelection(null);
+      setProfileSettingsFlyout(false);
+      setCreateFlyoutOpen(false);
+      setActivePanelL0(null);
+      setL1PanelIconMode(false);
+      return;
+    }
+    const items = panelItemsByL0[l0Name] || [];
+    const first = items.find((it) => !it.isSectionTitle && !it.financialPlanningParent && typeof it.onPick === "function");
+    if (first) {
+      setPanelSelectionByL0((prev) => ({ ...prev, [l0Name]: l0Name === "Bookmarks" ? (first.key || first.label) : first.label }));
+      first.onPick();
+    }
+  };
 
   const toggleAppSectionExpand = (appName) => {
     const isExpanded = allowMultipleOpenInB ? !!openAppsByName[appName] : openApp === appName;
@@ -10289,6 +11083,10 @@ function App() {
 
   // B: clicking a platform L0 row navigates to its default page and expands that section.
   const handlePlatformL0Click = (l0Name) => {
+    if (isConceptB) {
+      handleConceptBSpokeL0Click(l0Name);
+      return;
+    }
     const items = panelItemsByL0[l0Name] || [];
     const first = items.find((it) => !it.isSectionTitle && !it.financialPlanningParent && typeof it.onPick === "function");
     if (first) {
@@ -10383,6 +11181,19 @@ function App() {
     ...entry,
     isActive: isHoverFlyoutEntryActive("Bookmarks", entry),
   }));
+  const conceptBL0HasSpokePanel = (l0Name) => {
+    if (l0Name === "Bookmarks" && bookmarksFocusMode) return false;
+    if (APP_L0_NAMES.includes(l0Name)) {
+      return getAppSubItems(l0Name).length > 0;
+    }
+    if (!CONCEPT_B_PLATFORM_L0_NAMES.includes(l0Name) || l0Name === "Home") return false;
+    if (l0Name === "Bookmarks") return bookmarksFlatItems.length > 0;
+    let rows = panelItemsByL0[l0Name] || [];
+    if (l0Name === "Reports") {
+      rows = rows.filter((e) => !(e.financialPlanningChild && !reportsFinancialPlanningExpanded));
+    }
+    return rows.length > 0;
+  };
   const menuActive = !collapsed || panelOpen;
 
   const beginL1Resize = (event) => {
@@ -10438,7 +11249,7 @@ function App() {
     event.stopPropagation();
     bNavResizeStartXRef.current = event.clientX;
     bNavResizeStartWidthRef.current = bNavWidth;
-    bNavResizeSnapLockRef.current = Math.abs(bNavWidth - B_NAV_DEFAULT_WIDTH) <= B_NAV_SNAP_INSET;
+    bNavResizeSnapLockRef.current = Math.abs(bNavWidth - bNavDefaultWidth) <= B_NAV_SNAP_INSET;
     setBNavResizing(true);
     setBNavResizeHover(true);
   };
@@ -10450,15 +11261,15 @@ function App() {
     const onMove = (event) => {
       const deltaX = event.clientX - bNavResizeStartXRef.current;
       const rawWidth = bNavResizeStartWidthRef.current + deltaX;
-      const clampedWidth = Math.max(B_NAV_MIN_WIDTH, Math.min(B_NAV_MAX_WIDTH, rawWidth));
-      if (!bNavResizeSnapLockRef.current && Math.abs(clampedWidth - B_NAV_DEFAULT_WIDTH) <= B_NAV_SNAP_INSET) {
+      const clampedWidth = Math.max(bNavMinWidth, Math.min(B_NAV_MAX_WIDTH, rawWidth));
+      if (!bNavResizeSnapLockRef.current && Math.abs(clampedWidth - bNavDefaultWidth) <= B_NAV_SNAP_INSET) {
         bNavResizeSnapLockRef.current = true;
-        setBNavWidth(B_NAV_DEFAULT_WIDTH);
+        setBNavWidth(bNavDefaultWidth);
         return;
       }
       if (bNavResizeSnapLockRef.current) {
-        if (Math.abs(clampedWidth - B_NAV_DEFAULT_WIDTH) <= B_NAV_SNAP_RELEASE) {
-          setBNavWidth(B_NAV_DEFAULT_WIDTH);
+        if (Math.abs(clampedWidth - bNavDefaultWidth) <= B_NAV_SNAP_RELEASE) {
+          setBNavWidth(bNavDefaultWidth);
           return;
         }
         bNavResizeSnapLockRef.current = false;
@@ -10477,7 +11288,7 @@ function App() {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
     };
-  }, [bNavResizing]);
+  }, [bNavResizing, bNavDefaultWidth, bNavMinWidth]);
 
   useEffect(() => {
     if (!collapsed) setHoverFlyoutNavName(null);
@@ -10566,7 +11377,8 @@ function App() {
     : Math.max(0, Math.min(bPrimaryCount, bOrderedAppItems.length));
   const bPrimaryAppItems = bOrderedAppItems.slice(0, bResolvedPrimaryCount);
   const bOverflowAppItems = bOrderedAppItems.slice(bResolvedPrimaryCount);
-  const bShowMoreApps = !isVariantC && bOverflowAppItems.length > 0;
+  const bOverflowFirstPartyAppItems = bOverflowAppItems.filter((it) => !it.isThirdParty);
+  const bShowMoreApps = !isVariantC && (isConceptB ? bOverflowFirstPartyAppItems.length > 0 : bOverflowAppItems.length > 0);
   // Reorder helper: move an app to a target bucket + index, recompute split.
   const moveApp = (name, bucket, dropIndex) => {
     const current = bOrderedAppItems.map((it) => it.name);
@@ -11091,8 +11903,14 @@ function App() {
   const pageHeaderContext = (() => {
     if (reportsSelection) {
       const crumbs = ["Reports"];
-      if (reportsSelection.l2) crumbs.push(reportsSelection.l2);
-      else if (reportsSelection.l1) crumbs.push(reportsSelection.l1);
+      if (reportsSelection.l1 === "Financial planning") {
+        crumbs.push("Financial planning");
+        if (reportsSelection.l2) crumbs.push(reportsSelection.l2);
+      } else if (reportsSelection.l2) {
+        crumbs.push(reportsSelection.l2);
+      } else if (reportsSelection.l1) {
+        crumbs.push(reportsSelection.l1);
+      }
       return { breadcrumbs: crumbs, title: reportsSelection.l2 || reportsSelection.l1 || "Reports" };
     }
     if (shortcutsSelection) {
@@ -11424,18 +12242,21 @@ function App() {
   const renderHybridPrimaryNavL0Row = (item) => {
     const isClickFlyoutItem = clickFlyoutL0Names.has(item.name);
     const isHoverOnlyFlyoutItem = item.name === "Bookmarks";
-    const itemLabel = item.navLabel || item.name;
+    const itemFullLabel = item.navLabel || item.name;
+    const itemLabel = isConceptB ? getConceptBL0DisplayLabel(itemFullLabel) : itemFullLabel;
+    const conceptBHasSpokePanel = isConceptB && conceptBL0HasSpokePanel(item.name);
     const isActive =
-      activeFixed === item.name
+      (isConceptB && conceptBSpokeL0 === item.name)
+      || activeFixed === item.name
       || (item.name === "Bookmarks" && !!shortcutsSelection)
       || (!navigatedViaBookmarks && item.name === "Reports" && !!reportsSelection)
       || (!navigatedViaBookmarks && item.name === "Inbox" && !!inboxSelection)
       || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
       || (!navigatedViaBookmarks && item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
     const inlineExpanded = !isVariantC && !collapsed && isClickFlyoutItem && (
-      bookmarksFocusMode && item.name === "Bookmarks"
+      (bookmarksFocusMode && item.name === "Bookmarks")
         ? true
-        : !!openPlatformSections[item.name]
+        : (!isConceptB && !!openPlatformSections[item.name])
     );
     const inlineItems = inlineExpanded ? (panelItemsByL0[item.name] || []) : [];
     const bExpandedSectionTrailingGap = !isVariantC && inlineExpanded && item.name !== "App Store" && item.name !== "Inbox" ? 8 : 0;
@@ -11447,23 +12268,33 @@ function App() {
       || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
     const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
     const bookmarksFocusLocksRowInteraction = item.name === "Bookmarks" && bookmarksFocusMode && !collapsed;
+    const conceptBRowActive = isConceptB && conceptBSpokeL0 === item.name && !(item.name === "Bookmarks" && bookmarksFocusMode);
+    const rowVisualActive = conceptBRowActive || isActive;
     return (
       <div key={item.name} data-search-section={item.name} style={bExpandedSectionTrailingGap ? { marginBottom: bExpandedSectionTrailingGap } : undefined}>
-        <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !bookmarksFocusLocksRowInteraction} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+        <Tooltip label={itemFullLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !rowVisualActive && item.name !== "More apps" && !bookmarksFocusLocksRowInteraction} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
           <NavItem
             icon={item.name === "Bookmarks"
-              ? <ShortcutsIcon active={isActive || bookmarksNavIconBurst} pulse={bookmarksNavIconBurst} />
-              : item.iconFn(isActive)}
+              ? <ShortcutsIcon active={rowVisualActive || bookmarksNavIconBurst} pulse={bookmarksNavIconBurst} />
+              : item.iconFn(rowVisualActive)}
             label={itemLabel}
-            isActive={isActive}
-            suppressActiveBg={suppressL0ActiveBg}
+            suppressNativeLabelTitle={isConceptB}
+            isActive={isConceptB
+              ? (item.name === "Bookmarks" && bookmarksFocusMode
+                ? !!shortcutsSelection
+                : conceptBSpokeL0 === item.name)
+              : isActive}
+            suppressActiveBg={isConceptB
+              ? (item.name === "Bookmarks" && bookmarksFocusMode && !!shortcutsSelection)
+              : suppressL0ActiveBg}
             disableHoverBg={bookmarksFocusLocksRowInteraction}
             cursor={bookmarksFocusLocksRowInteraction ? "default" : "pointer"}
-            hasChevron={isClickFlyoutItem && !bookmarksFocusLocksRowInteraction}
+            hasChevron={(isClickFlyoutItem && !bookmarksFocusLocksRowInteraction && !isConceptB) || (conceptBHasSpokePanel && !bookmarksFocusLocksRowInteraction)}
             isExpanded={inlineExpanded}
             chevronMode="right-down"
-            chevronReplacesIcon={!isVariantC && !bookmarksFocusLocksRowInteraction}
-            chevronHoverOnly={isVariantC || collapsed}
+            chevronReplacesIcon={!isVariantC && !bookmarksFocusLocksRowInteraction && !isConceptB}
+            chevronHoverOnly={isVariantC || collapsed || isConceptB}
+            chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
             forceHoverVisual={isClickFlyoutItem && collapsed && hoverFlyoutNavName === item.name}
             onHoverStart={(anchorEl) => {
               if (collapsedNavPeekActive) return;
@@ -11474,10 +12305,15 @@ function App() {
               if (!isClickFlyoutItem) return;
               scheduleHoverFlyoutClose();
             }}
-            onChevronClick={!isVariantC && !collapsed && isClickFlyoutItem && rowNavigatesOnClickInB ? () => togglePlatformSectionExpand(item.name) : null}
+            onChevronClick={!isConceptB && !isVariantC && !collapsed && isClickFlyoutItem && rowNavigatesOnClickInB ? () => togglePlatformSectionExpand(item.name) : null}
             onClick={(event) => {
               if (collapsedIconNavB) {
                 handleCollapsedNavPeekL0Click({ ...item, isApp: false }, event.currentTarget);
+                return;
+              }
+              if (isConceptB && !collapsed && !collapsedIconNavB) {
+                if (bookmarksFocusLocksRowInteraction) return;
+                handleConceptBSpokeL0Click(item.name);
                 return;
               }
               if (isClickFlyoutItem) {
@@ -11495,6 +12331,8 @@ function App() {
               handleFixedClick(item.name);
             }}
             collapsed={collapsed}
+            leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
+            rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
             trailingHoverPinned={bookmarksFocusLocksRowInteraction}
             trailingHoverControl={item.name === "Bookmarks" && !collapsed ? (
               <BookmarksFocusTrailingControls
@@ -11564,6 +12402,93 @@ function App() {
     );
   };
 
+  const conceptBSpokeIsAppL0 = !!(conceptBSpokeL0 && APP_L0_NAMES.includes(conceptBSpokeL0));
+  const conceptBSpokeIsPlatformL0 = !!(conceptBSpokeL0 && CONCEPT_B_PLATFORM_L0_NAMES.includes(conceptBSpokeL0));
+  const conceptBSpokePanelPages = conceptBSpokeIsAppL0 ? getAppSubItems(conceptBSpokeL0) : [];
+  const conceptBSpokePlatformItems = conceptBSpokeIsPlatformL0 && conceptBSpokeL0 !== "Home" && !(conceptBSpokeL0 === "Bookmarks" && bookmarksFocusMode)
+    ? (() => {
+        let rows = conceptBSpokeL0 === "Bookmarks" ? bookmarksFlatItems : (panelItemsByL0[conceptBSpokeL0] || []);
+        if (conceptBSpokeL0 === "Reports") {
+          rows = rows.filter((e) => !(e.financialPlanningChild && !reportsFinancialPlanningExpanded));
+        }
+        return rows;
+      })()
+    : [];
+  const conceptBSpokeHasPanelContent = conceptBSpokeIsAppL0
+    ? conceptBSpokePanelPages.length > 0
+    : conceptBSpokePlatformItems.length > 0;
+  const usesConceptBSpokePanel = isConceptB && !isConceptC;
+  const conceptBSpokePanelShouldBeMounted = usesConceptBSpokePanel && conceptBSpokeL0 && conceptBSpokeHasPanelContent;
+  const conceptCReportsInFinancialPlanning = isConceptC && conceptBSpokeL0 === "Reports" && reportsSelection?.l1 === "Financial planning";
+  const conceptCL1Tabs = isConceptC && conceptBSpokeL0 && conceptBSpokeHasPanelContent
+    ? (conceptBSpokeIsAppL0
+      ? conceptBSpokePanelPages.map((page) => ({
+          key: "app:" + page,
+          label: page,
+          isActive: (activeSubItems[conceptBSpokeL0] || null) === page,
+          onClick: () => handleSubItemClick(conceptBSpokeL0, page),
+        }))
+      : (conceptCReportsInFinancialPlanning
+        ? (reportsNavConfig.find((entry) => entry.name === "Financial planning")?.children || []).map((child) => ({
+            key: "fp:" + child,
+            label: child,
+            isActive: reportsSelection.l2 === child,
+            onClick: () => handleReportClick("Financial planning", child),
+          }))
+        : conceptBSpokePlatformItems
+            .filter((entry) => !entry.isSectionTitle && !entry.financialPlanningChild)
+            .map((entry) => ({
+              key: entry.key || ("platform:" + entry.label),
+              label: entry.label,
+              isActive: isHoverFlyoutEntryActive(conceptBSpokeL0, entry),
+              showHoverChevron: conceptBSpokeL0 === "Reports" && entry.financialPlanningParent,
+              onClick: () => {
+                if (conceptBSpokeL0 === "Reports" && entry.financialPlanningParent) {
+                  setReportsFinancialPlanningExpanded(true);
+                  handleReportClick("Financial planning", getFinancialPlanningDefaultPage());
+                  return;
+                }
+                handlePanelItemPick(conceptBSpokeL0, entry, true);
+              },
+            }))))
+    : [];
+  const conceptCShowL1Tabs = isConceptC && conceptCL1Tabs.length > 0;
+  const conceptCL0BreadcrumbLabel = conceptCShowL1Tabs && pageBreadcrumbs.length > 0 ? pageBreadcrumbs[0] : "";
+  const conceptCMidBreadcrumbLabel = conceptCReportsInFinancialPlanning ? "Financial planning" : "";
+
+  // Mount/unmount follows L0 selection; breadcrumb toggle only slides width.
+  useEffect(() => {
+    if (!usesConceptBSpokePanel) return;
+    let closeTimer = null;
+    if (conceptBSpokePanelShouldBeMounted) {
+      setConceptBSpokePanelMounted(true);
+      return;
+    }
+    setConceptBSpokePanelSlideOpen(false);
+    closeTimer = setTimeout(() => setConceptBSpokePanelMounted(false), CONCEPT_B_SPOKE_MOTION_MS);
+    return () => {
+      if (closeTimer) clearTimeout(closeTimer);
+    };
+  }, [usesConceptBSpokePanel, conceptBSpokePanelShouldBeMounted]);
+
+  useEffect(() => {
+    if (!usesConceptBSpokePanel || !conceptBSpokePanelMounted || !conceptBSpokePanelShouldBeMounted) return;
+    let openRaf2 = null;
+    if (conceptBSpokePanelExpanded) {
+      setConceptBSpokePanelSlideOpen(false);
+      const openRaf1 = requestAnimationFrame(() => {
+        openRaf2 = requestAnimationFrame(() => setConceptBSpokePanelSlideOpen(true));
+      });
+      return () => {
+        cancelAnimationFrame(openRaf1);
+        if (openRaf2) cancelAnimationFrame(openRaf2);
+      };
+    }
+    setConceptBSpokePanelSlideOpen(false);
+  }, [usesConceptBSpokePanel, conceptBSpokePanelMounted, conceptBSpokePanelShouldBeMounted, conceptBSpokePanelExpanded]);
+
+  const conceptBNavTopIconOnlyLayout = isConceptB && collapsed;
+
   return (
     <ShellContext.Provider value={shell}>
     <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
@@ -11632,6 +12557,7 @@ function App() {
       {!isVariantC ? (
         <div
           ref={navRailRef}
+          className={isConceptB ? "nav-rail--concept-b" : undefined}
           onPointerEnter={!isVariantC ? handleBNavRailPointerEnter : undefined}
           onPointerLeave={!isVariantC ? handleBNavRailPointerLeave : handleL0RailMouseLeave}
           onMouseDownCapture={handleL0RailMouseDownCapture}
@@ -11641,6 +12567,7 @@ function App() {
             minWidth: 0,
             height: "100%",
             marginTop: 0,
+            paddingTop: isConceptB ? hybridCanvasInset : 0,
             flexShrink: 0,
             backgroundColor: navFlyoutSurface,
             border: "none",
@@ -11657,7 +12584,33 @@ function App() {
           }}
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
-            <div style={{ flex: 1, minHeight: 0, marginTop: NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
+            {isConceptB ? (
+              <div
+                style={{
+                  flexShrink: 0,
+                  boxSizing: "border-box",
+                  height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                  paddingTop: 8,
+                  paddingBottom: 8,
+                  paddingLeft: conceptBNavTopIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                  paddingRight: conceptBNavTopIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: conceptBNavTopIconOnlyLayout ? "flex-start" : "space-between",
+                  gap: 4,
+                  backgroundColor: navFlyoutSurface,
+                }}
+              >
+                {conceptBNavTopIconOnlyLayout ? null : <QbNavBrandMark collapsed={collapsed} alignWithNavIconColumn />}
+                <HeaderMenuToggleButton
+                  open={menuActive}
+                  buttonRef={headerMenuButtonRef}
+                  onClick={toggleNavMenu}
+                  navIconSideMargin={conceptBNavTopIconOnlyLayout ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
+                />
+              </div>
+            ) : null}
+            <div style={{ flex: 1, minHeight: 0, marginTop: isConceptB ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
               <div
                 ref={navPinnedTopRef}
@@ -11683,6 +12636,7 @@ function App() {
                     menuExpanded={createMenuExpanded}
                     setMenuExpanded={setCreateMenuExpanded}
                     ownsFlyout={isVariantC}
+                    navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                     closeOtherFlyouts={closeAppSections}
                     suspendHoverOpen={!isVariantC && createHoverSuspended}
                     onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
@@ -11793,14 +12747,14 @@ function App() {
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
-                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : 0,
+                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : (isConceptB ? TOP_ROW_VERTICAL_ANCHOR : 0),
                   paddingBottom: navPinnedBottomHeight + 8,
                 }}
               >
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ paddingTop: TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING }}>
+                    <div style={{ paddingTop: isConceptB ? 0 : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING }}>
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -11809,6 +12763,7 @@ function App() {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
+                        navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && (createHoverSuspended || collapsedNavPeekActive)}
                         onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
@@ -11855,12 +12810,16 @@ function App() {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = hasActiveL1 && !navigatedViaBookmarks;
+                  const iconActive = isConceptB
+                    ? conceptBSpokeL0 === item.name
+                    : (hasActiveL1 && !navigatedViaBookmarks);
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
-                  const isOpen = isVariantC
-                    ? (openApp === item.name)
-                    : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name);
+                  const isOpen = isConceptB
+                    ? false
+                    : (isVariantC
+                      ? (openApp === item.name)
+                      : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
                   const hasHoverFlyout = collapsed && !isThirdParty && !isVariantC && !!(panelItemsByL0[item.name] && panelItemsByL0[item.name].length);
                   const isDraggingRow = appDragName === item.name;
                   const bucketLength = bucket === "main" ? bPrimaryAppItems.length : bOverflowAppItems.length;
@@ -11872,7 +12831,7 @@ function App() {
                         data-search-section={item.name}
                         ref={(el) => registerAppRow(item.name, el, bucket, indexInBucket)}
                         className={isThirdParty && !collapsed ? "third-party-app-row" : undefined}
-                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
+                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
                         onPointerDown={(e) => startAppPointerDrag(e, item.name)}
                       >
                         {showDropBefore ? (
@@ -11885,18 +12844,21 @@ function App() {
                       <Tooltip label={item.name} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !iconActive && (!hasHoverFlyout || collapsedNavPeekActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                         <NavItem
                           icon={item.iconFn(iconActive)}
-                          label={item.name}
-                          isActive={false}
-                          suppressActiveBg={true}
-                          leftMargin={10}
+                          label={isConceptB ? getConceptBL0DisplayLabel(item.name) : item.name}
+                          suppressNativeLabelTitle={isConceptB}
+                          isActive={isConceptB ? conceptBSpokeL0 === item.name : false}
+                          suppressActiveBg={!isConceptB}
+                          leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
+                          rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
                           cursor={appDragName ? "grabbing" : "pointer"}
                           disableHoverBg={isDraggingRow || !!appDragName}
                           lockVisualState={isDraggingRow}
-                          hasChevron={!isThirdParty}
+                          hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
                           chevronMode="right-down"
-                          chevronReplacesIcon={!isVariantC}
-                          chevronHoverOnly={isVariantC || collapsed}
+                          chevronReplacesIcon={!isVariantC && !isConceptB}
+                          chevronHoverOnly={isVariantC || collapsed || isConceptB}
+                          chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (collapsedNavPeekActive) return;
@@ -11920,7 +12882,9 @@ function App() {
                             setHoverFlyoutNavName(null);
                             setHoverFlyoutAnchorRect(null);
                             if (!isThirdParty) {
-                              if (!isVariantC && !collapsed) {
+                              if (isConceptB && !collapsed && !collapsedIconNavB) {
+                                handleConceptBSpokeL0Click(item.name);
+                              } else if (!isVariantC && !collapsed) {
                                 if (rowNavigatesOnClickInB) handleSubItemClick(item.name, getAppDefaultPage(item.name));
                                 else toggleAppSectionExpand(item.name);
                               } else if (isOpen) {
@@ -11936,6 +12900,7 @@ function App() {
                           collapsed={collapsed}
                         />
                       </Tooltip>
+                      {!isConceptB ? (
                       <SubItems
                         items={appSubItemsForRow}
                         isOpen={isOpen}
@@ -11947,6 +12912,7 @@ function App() {
                         searchKeyPrefix={item.name}
                         searchFocusedKey=""
                       />
+                      ) : null}
                         </div>
                         {(isThirdParty && !collapsed) ? (
                           <div style={{ position: "absolute", right: 18, top: 0, bottom: 0, display: "flex", alignItems: "center", zIndex: 2 }}>
@@ -11969,6 +12935,7 @@ function App() {
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={moreAppsExpanded ? "Hide apps" : "Show more apps"}
+                        suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
                         chevronHoverOnly={collapsed}
@@ -12002,6 +12969,9 @@ function App() {
                                 {renderMoreAppsToggle()}
                               </div>
                           {moreAppsExpanded ? (() => {
+                            if (isConceptB) {
+                              return bOverflowFirstPartyAppItems.map((it) => renderAppRow(it, "overflow", bOverflowAppItems.indexOf(it)));
+                            }
                             const firstPartyOverflow = bOverflowAppItems.filter((it) => !it.isThirdParty);
                             const thirdPartyOverflow = bOverflowAppItems.filter((it) => it.isThirdParty);
                             return (
@@ -12131,6 +13101,7 @@ function App() {
                   deferNormalBottomUi={bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
+                  suppressNativeLabelTitle={isConceptB}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
@@ -12139,7 +13110,7 @@ function App() {
             </div>
           </nav>
 
-        {!isVariantC && !collapsed ? (
+        {!isVariantC && !isConceptB && !collapsed ? (
           <React.Fragment>
             <PanelResizeHandleHint
               enabled={!isVariantC && !collapsed}
@@ -12175,13 +13146,13 @@ function App() {
           </React.Fragment>
         ) : null}
 
-        {!isVariantC && bNavResizing ? (
+        {!isVariantC && !isConceptB && bNavResizing ? (
           <div
             aria-hidden="true"
             style={{
               position: "absolute",
               top: 0,
-              left: B_NAV_DEFAULT_WIDTH - 1,
+              left: bNavWidth - 1,
               width: 1,
               height: "100%",
               backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
@@ -12268,6 +13239,7 @@ function App() {
         {isVariantC ? (
         <div
           ref={navRailRef}
+          className={isConceptB ? "nav-rail--concept-b" : undefined}
           onPointerEnter={!isVariantC ? handleBNavRailPointerEnter : undefined}
           onPointerLeave={!isVariantC ? handleBNavRailPointerLeave : handleL0RailMouseLeave}
           onMouseDownCapture={handleL0RailMouseDownCapture}
@@ -12277,6 +13249,7 @@ function App() {
             minWidth: 0,
             height: "100%",
             marginTop: 0,
+            paddingTop: isConceptB ? hybridCanvasInset : 0,
             flexShrink: 0,
             backgroundColor: navFlyoutSurface,
             border: "none",
@@ -12293,7 +13266,33 @@ function App() {
           }}
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
-            <div style={{ flex: 1, minHeight: 0, marginTop: NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
+            {isConceptB ? (
+              <div
+                style={{
+                  flexShrink: 0,
+                  boxSizing: "border-box",
+                  height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                  paddingTop: 8,
+                  paddingBottom: 8,
+                  paddingLeft: conceptBNavTopIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                  paddingRight: conceptBNavTopIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: conceptBNavTopIconOnlyLayout ? "flex-start" : "space-between",
+                  gap: 4,
+                  backgroundColor: navFlyoutSurface,
+                }}
+              >
+                {conceptBNavTopIconOnlyLayout ? null : <QbNavBrandMark collapsed={collapsed} alignWithNavIconColumn />}
+                <HeaderMenuToggleButton
+                  open={menuActive}
+                  buttonRef={headerMenuButtonRef}
+                  onClick={toggleNavMenu}
+                  navIconSideMargin={conceptBNavTopIconOnlyLayout ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
+                />
+              </div>
+            ) : null}
+            <div style={{ flex: 1, minHeight: 0, marginTop: isConceptB ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
               <div
                 ref={navPinnedTopRef}
@@ -12319,6 +13318,7 @@ function App() {
                     menuExpanded={createMenuExpanded}
                     setMenuExpanded={setCreateMenuExpanded}
                     ownsFlyout={isVariantC}
+                    navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                     closeOtherFlyouts={closeAppSections}
                     suspendHoverOpen={!isVariantC && createHoverSuspended}
                     onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
@@ -12429,14 +13429,14 @@ function App() {
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
-                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : 0,
+                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : (isConceptB ? TOP_ROW_VERTICAL_ANCHOR : 0),
                   paddingBottom: navPinnedBottomHeight + 8,
                 }}
               >
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ paddingTop: TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING }}>
+                    <div style={{ paddingTop: isConceptB ? 0 : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING }}>
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -12445,6 +13445,7 @@ function App() {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
+                        navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && (createHoverSuspended || collapsedNavPeekActive)}
                         onSuspendHoverClear={!isVariantC ? () => setCreateHoverSuspended(false) : undefined}
@@ -12491,12 +13492,16 @@ function App() {
                   const renderAppRow = (item, bucket, indexInBucket) => {
                   const isThirdParty = !!item.isThirdParty;
                   const hasActiveL1 = !!activeSubItems[item.name];
-                  const iconActive = hasActiveL1 && !navigatedViaBookmarks;
+                  const iconActive = isConceptB
+                    ? conceptBSpokeL0 === item.name
+                    : (hasActiveL1 && !navigatedViaBookmarks);
                   const isNavSearchPreviewTarget = navSearchPreviewActive && navSearchPreviewAppName === item.name;
                   const appSubItemsForRow = isThirdParty ? [] : getAppSubItems(item.name);
-                  const isOpen = isVariantC
-                    ? (openApp === item.name)
-                    : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name);
+                  const isOpen = isConceptB
+                    ? false
+                    : (isVariantC
+                      ? (openApp === item.name)
+                      : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
                   const hasHoverFlyout = collapsed && !isThirdParty && !isVariantC && !!(panelItemsByL0[item.name] && panelItemsByL0[item.name].length);
                   const isDraggingRow = appDragName === item.name;
                   const bucketLength = bucket === "main" ? bPrimaryAppItems.length : bOverflowAppItems.length;
@@ -12508,7 +13513,7 @@ function App() {
                         data-search-section={item.name}
                         ref={(el) => registerAppRow(item.name, el, bucket, indexInBucket)}
                         className={isThirdParty && !collapsed ? "third-party-app-row" : undefined}
-                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
+                        style={{ flexShrink: 0, display: "flex", alignItems: "stretch", position: "relative", ...(!isConceptB && !isVariantC && !collapsed && isOpen ? { marginBottom: 8 } : null), cursor: appDragName ? "grabbing" : "pointer", touchAction: "none" }}
                         onPointerDown={(e) => startAppPointerDrag(e, item.name)}
                       >
                         {showDropBefore ? (
@@ -12521,18 +13526,21 @@ function App() {
                       <Tooltip label={item.name} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !iconActive && (!hasHoverFlyout || collapsedNavPeekActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                         <NavItem
                           icon={item.iconFn(iconActive)}
-                          label={item.name}
-                          isActive={false}
-                          suppressActiveBg={true}
-                          leftMargin={10}
+                          label={isConceptB ? getConceptBL0DisplayLabel(item.name) : item.name}
+                          suppressNativeLabelTitle={isConceptB}
+                          isActive={isConceptB ? conceptBSpokeL0 === item.name : false}
+                          suppressActiveBg={!isConceptB}
+                          leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
+                          rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
                           cursor={appDragName ? "grabbing" : "pointer"}
                           disableHoverBg={isDraggingRow || !!appDragName}
                           lockVisualState={isDraggingRow}
-                          hasChevron={!isThirdParty}
+                          hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
                           chevronMode="right-down"
-                          chevronReplacesIcon={!isVariantC}
-                          chevronHoverOnly={isVariantC || collapsed}
+                          chevronReplacesIcon={!isVariantC && !isConceptB}
+                          chevronHoverOnly={isVariantC || collapsed || isConceptB}
+                          chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
                             if (collapsedNavPeekActive) return;
@@ -12556,7 +13564,9 @@ function App() {
                             setHoverFlyoutNavName(null);
                             setHoverFlyoutAnchorRect(null);
                             if (!isThirdParty) {
-                              if (!isVariantC && !collapsed) {
+                              if (isConceptB && !collapsed && !collapsedIconNavB) {
+                                handleConceptBSpokeL0Click(item.name);
+                              } else if (!isVariantC && !collapsed) {
                                 if (rowNavigatesOnClickInB) handleSubItemClick(item.name, getAppDefaultPage(item.name));
                                 else toggleAppSectionExpand(item.name);
                               } else if (isOpen) {
@@ -12572,6 +13582,7 @@ function App() {
                           collapsed={collapsed}
                         />
                       </Tooltip>
+                      {!isConceptB ? (
                       <SubItems
                         items={appSubItemsForRow}
                         isOpen={isOpen}
@@ -12583,6 +13594,7 @@ function App() {
                         searchKeyPrefix={item.name}
                         searchFocusedKey=""
                       />
+                      ) : null}
                         </div>
                         {(isThirdParty && !collapsed) ? (
                           <div style={{ position: "absolute", right: 18, top: 0, bottom: 0, display: "flex", alignItems: "center", zIndex: 2 }}>
@@ -12605,6 +13617,7 @@ function App() {
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={moreAppsExpanded ? "Hide apps" : "Show more apps"}
+                        suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
                         chevronHoverOnly={collapsed}
@@ -12638,6 +13651,9 @@ function App() {
                                 {renderMoreAppsToggle()}
                               </div>
                           {moreAppsExpanded ? (() => {
+                            if (isConceptB) {
+                              return bOverflowFirstPartyAppItems.map((it) => renderAppRow(it, "overflow", bOverflowAppItems.indexOf(it)));
+                            }
                             const firstPartyOverflow = bOverflowAppItems.filter((it) => !it.isThirdParty);
                             const thirdPartyOverflow = bOverflowAppItems.filter((it) => it.isThirdParty);
                             return (
@@ -12767,6 +13783,7 @@ function App() {
                   deferNormalBottomUi={bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
+                  suppressNativeLabelTitle={isConceptB}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
@@ -12775,7 +13792,7 @@ function App() {
             </div>
           </nav>
 
-        {!isVariantC && !collapsed ? (
+        {!isVariantC && !isConceptB && !collapsed ? (
           <React.Fragment>
             <PanelResizeHandleHint
               enabled={!isVariantC && !collapsed}
@@ -12811,13 +13828,13 @@ function App() {
           </React.Fragment>
         ) : null}
 
-        {!isVariantC && bNavResizing ? (
+        {!isVariantC && !isConceptB && bNavResizing ? (
           <div
             aria-hidden="true"
             style={{
               position: "absolute",
               top: 0,
-              left: B_NAV_DEFAULT_WIDTH - 1,
+              left: bNavWidth - 1,
               width: 1,
               height: "100%",
               backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
@@ -13360,19 +14377,22 @@ function App() {
                 >
                   {SEARCH_BAR_LABEL_FULL}
                 </span>
-                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start" }}>
-                  <HeaderMenuToggleButton
-                    open={menuActive}
-                    buttonRef={headerMenuButtonRef}
-                    onClick={toggleNavMenu}
-                  />
-                  <div style={{ minWidth: 0, flex: "1 1 auto", overflow: "hidden" }}>
+                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: isConceptB ? 0 : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: isConceptB ? "auto" : undefined, maxWidth: isConceptB ? "100%" : undefined }}>
+                  {!isConceptB ? (
+                    <HeaderMenuToggleButton
+                      open={menuActive}
+                      buttonRef={headerMenuButtonRef}
+                      onClick={toggleNavMenu}
+                    />
+                  ) : null}
+                  <div style={{ minWidth: 0, flex: isConceptB ? "0 1 auto" : "1 1 auto", overflow: "hidden" }}>
                     <CompanySwitcher
                       companies={sampleCompanies}
                       activeCompany={activeCompany}
                       onSwitch={setActiveCompany}
                       collapsed={false}
-                      iconOnly={compactUtils}
+                      iconOnly={isConceptB ? false : compactUtils}
+                      compact={isConceptB}
                       alignLogoWithNav={false}
                       buttonRef={companySwitcherBtnRef}
                       onOpenChange={setCompanySwitcherOpen}
@@ -13572,11 +14592,159 @@ function App() {
                 </div>
               </div>
             ) : null}
-            <div style={{ flex: 1, minHeight: 0, marginTop: isVariantC ? (TOP_ROW_VERTICAL_ANCHOR + CANVAS_GLOBAL_HEADER_HEIGHT) : TOP_ROW_VERTICAL_ANCHOR, marginRight: 20, marginBottom: 20, marginLeft: contentAreaLeftMargin, transition: "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)", display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden" }}>
-              <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : 76, flexShrink: 0, display: "flex", flexDirection: "column" }}>
-                <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : 20, display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
-                  <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: "hidden", position: "relative" }}>
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                marginTop: isVariantC ? (TOP_ROW_VERTICAL_ANCHOR + CANVAS_GLOBAL_HEADER_HEIGHT) : (isConceptB ? 0 : TOP_ROW_VERTICAL_ANCHOR),
+                marginRight: 20,
+                marginBottom: 20,
+                marginLeft: contentAreaLeftMargin,
+                transition: isConceptB ? undefined : "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+                display: "flex",
+                flexDirection: usesConceptBSpokePanel ? "row" : "column",
+                position: "relative",
+                boxSizing: "border-box",
+                overflow: "hidden",
+                ...(usesConceptBSpokePanel ? {
+                  "--concept-b-spoke-motion-ms": CONCEPT_B_SPOKE_MOTION_MS + "ms",
+                  "--concept-b-spoke-motion-ease": CONCEPT_B_SPOKE_MOTION_EASE,
+                } : null),
+              }}
+            >
+              {usesConceptBSpokePanel && conceptBSpokePanelMounted ? (
+                <div
+                  className="concept-b-spoke-panel-track"
+                  style={{
+                    width: conceptBSpokePanelSlideOpen ? CONCEPT_B_SPOKE_PANEL_WIDTH : 0,
+                    borderRight: conceptBSpokePanelSlideOpen ? ("1px solid " + shell.canvasDivider) : "none",
+                    backgroundColor: shell.canvasBg,
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: CONCEPT_B_SPOKE_PANEL_WIDTH,
+                      height: "100%",
+                      flexShrink: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      minHeight: 0,
+                    }}
+                  >
+                    <ConceptBSpokePanel l0Name={conceptBSpokeL0} shell={shell}>
+                    {conceptBSpokeIsAppL0 ? (
+                      conceptBSpokePanelPages.map((page) => {
+                        const isActive = (activeSubItems[conceptBSpokeL0] || null) === page;
+                        return (
+                          <ConceptBSpokePageRow
+                            key={page}
+                            label={page}
+                            isActive={isActive}
+                            onClick={() => handleSubItemClick(conceptBSpokeL0, page)}
+                          />
+                        );
+                      })
+                    ) : (
+                      conceptBSpokePlatformItems.map((entry) => (
+                        entry.financialPlanningParent && !isVariantC ? (
+                          <ConceptBSpokePageRow
+                            key={"fp-parent:" + entry.label}
+                            label={entry.label}
+                            isActive={false}
+                            onClick={() => handlePanelItemPick(conceptBSpokeL0, entry, true)}
+                          />
+                        ) : entry.isSectionTitle || (entry.financialPlanningParent && isVariantC) ? (
+                          <ConceptBSpokeSectionTitle
+                            key={entry.key || (entry.financialPlanningParent ? ("fp-section:" + entry.label) : ("section:" + entry.label))}
+                            label={entry.label}
+                          />
+                        ) : (
+                          <ConceptBSpokePageRow
+                            key={(entry.key || entry.label)}
+                            label={entry.label}
+                            isActive={isHoverFlyoutEntryActive(conceptBSpokeL0, entry)}
+                            onClick={() => handlePanelItemPick(conceptBSpokeL0, entry, true)}
+                            {...(conceptBSpokeL0 === "Bookmarks" ? {
+                              bookmarkAlwaysFilled: true,
+                              onBookmark: () => removeL1Bookmark(entry.sectionLabel || entry.targetL0, entry.targetPage || entry.label),
+                            } : (entry.targetL0 && entry.targetPage ? {
+                              isBookmarked: bookmarkItems.some((b) => b.sectionLabel === entry.targetL0 && b.targetPage === entry.targetPage),
+                              onBookmark: () => toggleL1Bookmark(entry.targetL0, entry.targetPage),
+                            } : {}))}
+                          />
+                        )
+                      ))
+                    )}
+                    {conceptBSpokeL0 === "Bookmarks" && !bookmarksFocusNavCollapsed ? (
+                      <AddNewBookmarkRow spokePanel onClick={() => openCustomizeModal("bookmarks")} />
+                    ) : null}
+                    </ConceptBSpokePanel>
+                  </div>
+                </div>
+              ) : null}
+              {usesConceptBSpokePanel && conceptBSpokePanelMounted ? (
+                <div
+                  aria-hidden="true"
+                  className="concept-b-spoke-panel-gap"
+                  style={{ width: conceptBSpokePanelSlideOpen ? CONCEPT_B_SPOKE_CANVAS_GAP : 0 }}
+                />
+              ) : null}
+              <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden", marginTop: isConceptB ? TOP_ROW_VERTICAL_ANCHOR : 0, marginLeft: conceptBMainCanvasLeftMargin, transition: isConceptB ? ("margin-left " + CONCEPT_B_SPOKE_MOTION_MS + "ms " + CONCEPT_B_SPOKE_MOTION_EASE) : undefined }}>
+              <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : (isConceptB ? 88 : 76), flexShrink: 0, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : (isConceptB ? NAV_ROW_MIN_H : 20), display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
+                  <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: conceptCShowL1Tabs ? "visible" : "hidden", position: "relative" }}>
+                    {conceptCShowL1Tabs ? (
+                      <ConceptCL1BreadcrumbTabs
+                        l0Label={conceptCL0BreadcrumbLabel}
+                        onL0Click={() => {
+                          if (conceptCReportsInFinancialPlanning) {
+                            const defaultPage = reportsNavConfig.find((entry) => !entry.children)?.name || "Standard reports";
+                            setReportsFinancialPlanningExpanded(false);
+                            handleReportClick(defaultPage);
+                            return;
+                          }
+                          navigateToL0Default(conceptBSpokeL0);
+                        }}
+                        midLabel={conceptCMidBreadcrumbLabel || null}
+                        onMidClick={() => handleReportClick("Financial planning", getFinancialPlanningDefaultPage())}
+                        tabs={conceptCL1Tabs}
+                        shell={shell}
+                        canvasContentLeftMargin={canvasContentLeftMargin}
+                      />
+                    ) : (
                     <div style={{ display: "flex", alignItems: "center", gap: 6, overflow: "hidden", color: shell.canvasBreadcrumb, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "20px", minWidth: 0, flex: 1 }}>
+                      {usesConceptBSpokePanel && conceptBSpokeL0 && conceptBSpokeHasPanelContent ? (
+                        <button
+                          type="button"
+                          aria-label={conceptBSpokePanelExpanded ? "Collapse pages panel" : "Expand pages panel"}
+                          aria-expanded={conceptBSpokePanelExpanded}
+                          onClick={() => setConceptBSpokePanelExpanded((prev) => !prev)}
+                          style={{
+                            width: 20,
+                            height: 20,
+                            padding: 0,
+                            margin: 0,
+                            border: "none",
+                            borderRadius: 4,
+                            background: "transparent",
+                            color: shell.textPrimary,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: "pointer",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <DNavPanelToggleIcon
+                            expanded={conceptBSpokePanelExpanded}
+                            size={16}
+                            color={shell.isNazgul ? shell.textSecondary : shell.navIconInactive}
+                          />
+                        </button>
+                      ) : null}
                       {pageBreadcrumbs.map((crumb, idx) => (
                         <React.Fragment key={crumb + ":" + idx}>
                           {idx > 0 ? (
@@ -13613,8 +14781,9 @@ function App() {
                         </React.Fragment>
                       ))}
                     </div>
+                    )}
                   </div>
-                  {!isVariantC ? (
+                  {!isVariantC && !isConceptC ? (
                   <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8 }}>
                     <button
                       type="button"
@@ -13861,6 +15030,7 @@ function App() {
                 onPromptChange={setHomeChatPrompt}
                 onSubmitPrompt={handleVariantCPromptSubmit}
               />
+            </div>
             </div>
             </div>
           </div>
