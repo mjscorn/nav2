@@ -1216,7 +1216,7 @@ const iiVec3 = "";
 const iiVec4 = "";
 const iiVec5 = "";
 const iiDot = "";
-const iiUnion = ""
+const iiUnion = "";
 // ─── Tokens ───
 
 const NAV_TEXT_INACTIVE = "#2B3135";
@@ -1431,21 +1431,6 @@ function navGlyphSvgStyle(extra) {
     shapeRendering: "geometricPrecision",
   }, extra || {});
 }
-const L1_BOOKMARK_GLYPH_PATH = "M18 2C19.1046 2 20 2.89543 20 4V21C20 21.7726 19.1729 22.2346 18.5264 21.8818L18.4004 21.7998L12 17L5.59961 21.7998C4.94038 22.294 4 21.824 4 21V4C4 2.89543 4.89543 2 6 2H18Z";
-function L1BookmarkGlyph({ filled, size = NAV_GLYPH }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={navGlyphSvgStyle({ width: size, height: size })}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d={L1_BOOKMARK_GLYPH_PATH}
-        fill={filled ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth={filled ? 0 : 1.7}
-      />
-    </svg>
-  );
-}
 function navRailIconFilter(active, shell) {
   if (shell.isNazgul) return "brightness(0) invert(1)";
   return active ? NAV_ICON_FILTER_ACTIVE : NAV_ICON_FILTER_INACTIVE;
@@ -1645,6 +1630,21 @@ function resolveCompanyId(companyName) {
 const NAZGUL_BG = "#21262A";
 const NAZGUL_CANVAS_BG = "#181B1F";
 const PROFILE_FLYOUT_LINK_COLOR = TEXT_PRIMARY;
+const L1_BOOKMARK_GLYPH_PATH = "M18 2C19.1046 2 20 2.89543 20 4V21C20 21.7726 19.1729 22.2346 18.5264 21.8818L18.4004 21.7998L12 17L5.59961 21.7998C4.94038 22.294 4 21.824 4 21V4C4 2.89543 4.89543 2 6 2H18Z";
+function L1BookmarkGlyph({ filled, size = NAV_GLYPH }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={navGlyphSvgStyle({ width: size, height: size })}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d={L1_BOOKMARK_GLYPH_PATH}
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={filled ? 0 : 1.7}
+      />
+    </svg>
+  );
+}
 
 function HomeGreetingPillIcon({ pillText }) {
   const lower = String(pillText || "").toLowerCase();
