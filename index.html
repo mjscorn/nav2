@@ -6,6 +6,9 @@
 <base href="./" />
 <title>Hybrid nav concept</title>
 <link rel="icon" type="image/svg+xml" href="favicon-skull.svg?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300&display=swap" rel="stylesheet" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
@@ -103,6 +106,23 @@
   }
   .reports-fp-parent-row:hover {
     background-color: transparent !important;
+  }
+  .profile-flyout-fp-chevron {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+  .profile-flyout-row-btn:hover .profile-flyout-fp-chevron {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   @keyframes shortcutStarPulse {
     0% { transform: scale(1); }
@@ -500,14 +520,6 @@
     background: transparent;
     z-index: 2;
   }
-  .omni-panel-dock-resize:hover,
-  .omni-panel-dock-resize:focus-visible {
-    background-color: rgba(107, 108, 114, 0.08);
-  }
-  .omni-panel-dock-resize:hover .omni-panel-resize-dot,
-  .omni-panel-dock-resize:focus-visible .omni-panel-resize-dot {
-    background-color: #0077c5;
-  }
   .omni-panel-root {
     background: #fff;
     border: 1px solid #d5dee3;
@@ -824,6 +836,11 @@
   .concept-cover-card-badge--live {
     background: #16587A;
     color: #ffffff;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
   }
   .concept-cover-card-badge--muted {
     background: #eef1f3;
@@ -1267,6 +1284,8 @@ const COLLAPSED_NAV_PEEK_GRABBER_GAP = 4;
 const COLLAPSED_NAV_PEEK_EDGE_WIDTH = COLLAPSED_NAV_PEEK_GRABBER_INSET + COLLAPSED_NAV_PEEK_GRABBER_THICKNESS + COLLAPSED_NAV_PEEK_GRABBER_GAP;
 const COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT = 60;
 const COLLAPSED_NAV_PEEK_SLIDE_MS = 220;
+const NAV_EDGE_GRABBER_CENTER_FROM_EDGE = COLLAPSED_NAV_PEEK_GRABBER_INSET + (COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2);
+const NAV_DEFAULT_WIDTH_GUIDE_OPACITY = 0.54;
 const L1_PANEL_DEFAULT_WIDTH = NAV_EXPANDED - NAV_COLLAPSED;
 const L1_PANEL_MIN_WIDTH = 80;
 const L1_PANEL_MAX_WIDTH = 320;
@@ -2402,6 +2421,101 @@ function renderOmniAiMessage(item) {
   return null;
 }
 
+function getNavEdgeGrabberColor(shell, { hovered = false, active = false } = {}) {
+  if (shell.isNazgul) {
+    if (active) return "rgba(255,255,255,0.58)";
+    if (hovered) return "rgba(255,255,255,0.42)";
+    return "rgba(255,255,255,0.28)";
+  }
+  if (active) return "rgba(43,49,53,0.48)";
+  if (hovered) return "rgba(43,49,53,0.32)";
+  return "rgba(43,49,53,0.22)";
+}
+
+function NavEdgeGrabber({ hovered = false, active = false, style = null }) {
+  const shell = useShell();
+  return (
+    <div
+      aria-hidden="true"
+      className="nav-edge-grabber"
+      style={{
+        width: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
+        minWidth: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
+        flexShrink: 0,
+        height: `min(${COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT}px, 20vh)`,
+        borderRadius: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2,
+        backgroundColor: getNavEdgeGrabberColor(shell, { hovered, active }),
+        pointerEvents: "none",
+        transition: `background-color ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+        ...(style || {}),
+      }}
+    />
+  );
+}
+
+function ConceptANavWidthResizeHandle({
+  navWidth,
+  defaultNavWidth,
+  isResizing,
+  isHovered,
+  onMouseEnter,
+  onMouseLeave,
+  onMouseDown,
+}) {
+  return (
+    <React.Fragment>
+      <PanelResizeHandleHint
+        enabled={true}
+        isResizing={isResizing}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onMouseDown={onMouseDown}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: navWidth - COLLAPSED_NAV_PEEK_EDGE_WIDTH,
+          width: COLLAPSED_NAV_PEEK_EDGE_WIDTH,
+          height: "100%",
+          cursor: "col-resize",
+          zIndex: 90,
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: COLLAPSED_NAV_PEEK_GRABBER_INSET,
+            top: "50%",
+            transform: "translateY(-50%)",
+            opacity: isHovered || isResizing ? 1 : 0,
+            transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+            pointerEvents: "none",
+          }}
+        >
+          <NavEdgeGrabber hovered={isHovered} active={isResizing} />
+        </div>
+      </PanelResizeHandleHint>
+      {isResizing ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: defaultNavWidth - NAV_EDGE_GRABBER_CENTER_FROM_EDGE,
+            width: 1,
+            height: "100%",
+            transform: "translateX(-50%)",
+            backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
+            pointerEvents: "none",
+            opacity: NAV_DEFAULT_WIDTH_GUIDE_OPACITY,
+            zIndex: 89,
+          }}
+        />
+      ) : null}
+    </React.Fragment>
+  );
+}
+
 function OmniAiSidePanelDock({
   open,
   onClose,
@@ -2416,6 +2530,7 @@ function OmniAiSidePanelDock({
   const [loaded, setLoaded] = useState(false);
   const [starterVisible, setStarterVisible] = useState(false);
   const [resizing, setResizing] = useState(false);
+  const [resizeHandleHovered, setResizeHandleHovered] = useState(false);
   const [expandModalOpen, setExpandModalOpen] = useState(false);
   const resizeSessionRef = useRef(null);
   const askInputRef = useRef(null);
@@ -2494,8 +2609,10 @@ function OmniAiSidePanelDock({
           role="separator"
           aria-orientation="vertical"
           aria-label="Resize Intuit Intelligence panel"
-          className="omni-panel-dock-resize"
+          className={"omni-panel-dock-resize" + (resizing ? " omni-panel-dock-resize--active" : "")}
           onMouseDown={beginResize}
+          onMouseEnter={() => setResizeHandleHovered(true)}
+          onMouseLeave={() => { if (!resizing) setResizeHandleHovered(false); }}
           style={{
             position: "absolute",
             left: -OMNI_RESIZE_HANDLE_WIDTH,
@@ -2508,11 +2625,16 @@ function OmniAiSidePanelDock({
             cursor: "col-resize",
           }}
         >
-          <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {[0, 1, 2].map((dotIndex) => (
-              <span key={dotIndex} className="omni-panel-resize-dot" style={{ width: 4, height: 4, borderRadius: "50%", background: "#d5dee3", display: "block", transition: "background-color 0.15s ease" }} />
-            ))}
-          </span>
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: resizeHandleHovered || resizing ? 1 : 0,
+              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+              pointerEvents: "none",
+            }}
+          >
+            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
+          </div>
         </div>
       ) : null}
       <div
@@ -8630,7 +8752,7 @@ function FlyoutItem({ label, isActive, onClick, paddingLeft = 12 }) {
   );
 }
 
-function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, shortcutBurstKey, sourceCollapsed = true, bookmarksFocusMode = false, onToggleBookmarksFocusMode = null, moreAppsFlyoutChevronColor = null }) {
+function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, onToggleFinancialPlanning = null, shortcutBurstKey, sourceCollapsed = true, bookmarksFocusMode = false, onToggleBookmarksFocusMode = null, moreAppsFlyoutChevronColor = null }) {
   const shell = useShell();
   const primaryMenuRef = useRef(null);
   const secondaryMenuRef = useRef(null);
@@ -8684,7 +8806,34 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         }}
         style={{ borderRadius: 4, cursor: "pointer", color: entry.isShortcut ? BOOKMARK_FILLED_COLOR : shell.textPrimary }}
       >
-        <ShortcutsIcon active={!!entry.isShortcut} size={14} filledColor={BOOKMARK_FILLED_COLOR} />
+        <ShortcutsIcon active={!!entry.isShortcut} size={NAV_ICON} filledColor={BOOKMARK_FILLED_COLOR} />
+      </span>
+    );
+  };
+
+  const renderFlyoutFinancialPlanningChevron = (entry) => {
+    if (!entry || !entry.financialPlanningParent) return null;
+    const expanded = !!entry.financialPlanningExpanded;
+    return (
+      <span
+        role="button"
+        tabIndex={0}
+        className="profile-flyout-fp-chevron"
+        aria-label={expanded ? "Collapse Financial planning" : "Expand Financial planning"}
+        aria-expanded={expanded}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof onToggleFinancialPlanning === "function") onToggleFinancialPlanning();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof onToggleFinancialPlanning === "function") onToggleFinancialPlanning();
+        }}
+      >
+        <ChevronDownIcon expanded={expanded} mode="right-down" color={shell.textPrimary} />
       </span>
     );
   };
@@ -8851,7 +9000,6 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
               }}
               className={
                 "profile-flyout-row-btn"
-                + (entry.financialPlanningParent && !IS_VARIANT_C ? " reports-fp-parent-row" : "")
                 + (isMoreAppsFlyout && allAppsHoverEntry && (allAppsHoverEntry.key || allAppsHoverEntry.label) === (entry.key || entry.label) ? " more-apps-flyout-row--secondary-open" : "")
               }
             >
@@ -8882,11 +9030,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                   />
                 </span>
               ) : null}
-              {IS_VARIANT_C && entry && entry.financialPlanningParent ? (
-                <span aria-hidden="true" style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {entry.financialPlanningExpanded ? <ReportsUpChevronIcon /> : <ReportsDownChevronIcon />}
-                </span>
-              ) : null}
+              {renderFlyoutFinancialPlanningChevron(entry)}
               {renderFlyoutBookmarkStar(entry)}
             </button>
           )
@@ -8982,11 +9126,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
             <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
               <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
             </span>
-            {IS_VARIANT_C && entry && entry.financialPlanningParent ? (
-              <span className="profile-flyout-secondary-chevron" aria-hidden="true">
-                {entry.financialPlanningExpanded ? <ReportsDownChevronIcon /> : <ReportsUpChevronIcon />}
-              </span>
-            ) : null}
+            {renderFlyoutFinancialPlanningChevron(entry)}
             {renderFlyoutBookmarkStar(entry)}
           </button>
         ))}
@@ -9571,6 +9711,13 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
   );
 }
 
+// Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
+const CONCEPT_LIVE_VERSIONS = {
+  a: "1.4.6",
+  b: "1.5.1",
+};
+const conceptLiveBadgeLabel = (version) => "-" + version;
+
 // Concept picker + forks
 // ═══════════════════════════════════
 function ConceptCoverScreen({ onSelect }) {
@@ -9579,7 +9726,7 @@ function ConceptCoverScreen({ onSelect }) {
       <div className="concept-cover-inner">
         <div className="concept-cover-grid">
           <button type="button" className="concept-cover-card" onClick={() => onSelect("a")}>
-            <span className="concept-cover-card-badge concept-cover-card-badge--live">Live</span>
+            <span className="concept-cover-card-badge concept-cover-card-badge--live">{conceptLiveBadgeLabel(CONCEPT_LIVE_VERSIONS.a)}</span>
             <span className="concept-cover-card-title">Concept A</span>
             <span className="concept-cover-card-copy">
               A working QuickBooks prototype
@@ -9587,7 +9734,7 @@ function ConceptCoverScreen({ onSelect }) {
             <span className="concept-cover-card-cta">View prototype</span>
           </button>
           <button type="button" className="concept-cover-card" onClick={() => onSelect("b")}>
-            <span className="concept-cover-card-badge concept-cover-card-badge--live">Live</span>
+            <span className="concept-cover-card-badge concept-cover-card-badge--live">{conceptLiveBadgeLabel(CONCEPT_LIVE_VERSIONS.b)}</span>
             <span className="concept-cover-card-title">Concept B</span>
             <span className="concept-cover-card-copy">
               A working QuickBooks prototype
@@ -9895,6 +10042,8 @@ function App({ conceptId = "a" }) {
   const [omniAiPanelItems, setOmniAiPanelItems] = useState([]);
   const [omniAiDraft, setOmniAiDraft] = useState("");
   const omniAiStageTimersRef = useRef([]);
+  const navExpandedBeforeOmniPanelRef = useRef(false);
+  const prevOmniAiPanelOpenRef = useRef(false);
   // Global search (header bar + ⌘K modal only).
   const [globalNavSearchOpen, setGlobalNavSearchOpen] = useState(false);
   const closeGlobalNavSearch = React.useCallback(() => {
@@ -11172,11 +11321,6 @@ function App({ conceptId = "a" }) {
 
   const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false, pickOptions = {}) => {
     if (l0Name === "Reports" && item.financialPlanningParent) {
-      if (isConceptB) {
-        setReportsFinancialPlanningExpanded(true);
-        handleReportClick("Financial planning", getFinancialPlanningDefaultPage());
-        return;
-      }
       setReportsFinancialPlanningExpanded((prev) => !prev);
       return;
     }
@@ -12141,7 +12285,6 @@ function App({ conceptId = "a" }) {
     }
   }, [navPinnedTopHeight, navPinnedBottomHeight]);
   const dismissCollapsedNavPeek = React.useCallback((immediate = false) => {
-    if (omniAiPanelOpen) return;
     if (collapsedNavPeekDismissTimerRef.current) {
       clearTimeout(collapsedNavPeekDismissTimerRef.current);
       collapsedNavPeekDismissTimerRef.current = null;
@@ -12155,8 +12298,8 @@ function App({ conceptId = "a" }) {
       collapsedNavPeekDismissTimerRef.current = null;
       close();
     }, 180);
-  }, [omniAiPanelOpen]);
-  const collapseNavToIconPeek = React.useCallback(() => {
+  }, []);
+  const collapseNavSharedCleanup = React.useCallback(() => {
     if (isVariantC) return;
     if (collapsedNavPeekDismissTimerRef.current) {
       clearTimeout(collapsedNavPeekDismissTimerRef.current);
@@ -12169,16 +12312,38 @@ function App({ conceptId = "a" }) {
     setCreateFlyoutOpen(false);
     setCollapsedPeekEdgeHovered(false);
     setCollapsed(true);
-    setCollapsedNavPeekActive(true);
   }, [isVariantC]);
+  const collapseNavToIconPeek = React.useCallback(() => {
+    collapseNavSharedCleanup();
+    setCollapsedNavPeekActive(true);
+  }, [collapseNavSharedCleanup]);
+  const collapseNavFullyHidden = React.useCallback(() => {
+    collapseNavSharedCleanup();
+    setCollapsedNavPeekActive(false);
+  }, [collapseNavSharedCleanup]);
   const showCollapsedNavPeek = React.useCallback(() => {
     if (isVariantC || !collapsed) return;
     collapseNavToIconPeek();
   }, [isVariantC, collapsed, collapseNavToIconPeek]);
   React.useEffect(() => {
-    if (isVariantC || !omniAiPanelOpen) return;
-    collapseNavToIconPeek();
-  }, [isVariantC, omniAiPanelOpen, collapseNavToIconPeek]);
+    if (isVariantC) return;
+    const wasOpen = prevOmniAiPanelOpenRef.current;
+    const isOpen = omniAiPanelOpen;
+    prevOmniAiPanelOpenRef.current = isOpen;
+
+    if (isOpen && !wasOpen) {
+      navExpandedBeforeOmniPanelRef.current = !collapsed;
+      collapseNavFullyHidden();
+      return;
+    }
+    if (!isOpen && wasOpen) {
+      if (navExpandedBeforeOmniPanelRef.current) {
+        setCollapsed(false);
+        setCollapsedNavPeekActive(false);
+      }
+      navExpandedBeforeOmniPanelRef.current = false;
+    }
+  }, [isVariantC, omniAiPanelOpen, collapsed, collapseNavFullyHidden]);
   const collapsedIconNavB = !isVariantC && collapsed;
   const collapsedL0HasFlyout = (l0Name) => {
     if (l0Name === "More apps" && !isVariantC) {
@@ -12220,7 +12385,6 @@ function App({ conceptId = "a" }) {
   React.useEffect(() => {
     if (!collapsedNavPeekActive || isVariantC) return undefined;
     const dismissIfPointerOutsideNav = (clientX, clientY) => {
-      if (omniAiPanelOpen) return;
       if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
       const nav = navRailRef.current;
       if (!nav) {
@@ -12250,7 +12414,7 @@ function App({ conceptId = "a" }) {
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onWindowBlur);
     };
-  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen, omniAiPanelOpen]);
+  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
   React.useEffect(() => {
     if (!collapsed) {
       setCollapsedNavPeekActive(false);
@@ -12311,7 +12475,6 @@ function App({ conceptId = "a" }) {
   const handleBNavRailPointerLeave = (event) => {
     handleL0RailMouseLeave();
     if (collapsedNavPeekActive) {
-      if (omniAiPanelOpen) return;
       const next = event.relatedTarget;
       if (next && isCollapsedPeekPointerTarget(next)) return;
       if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
@@ -12426,6 +12589,15 @@ function App({ conceptId = "a" }) {
       return;
     }
 
+    if (l0Name === "Financial planning") {
+      const defaultPage = getFinancialPlanningDefaultPage();
+      setReportsFinancialPlanningExpanded(true);
+      handleReportClick("Financial planning", defaultPage);
+      setPanelSelectionByL0((prev) => ({ ...prev, Reports: defaultPage }));
+      restoreNavCollapsed();
+      return;
+    }
+
     if (l0Name === "Bookmarks") {
       const firstBookmark = bookmarkItems[0];
       if (firstBookmark) {
@@ -12450,6 +12622,13 @@ function App({ conceptId = "a" }) {
     restoreNavCollapsed();
   };
   const handleBreadcrumbClick = (crumb, index, breadcrumbs) => {
+    if (crumb === "Financial planning" && breadcrumbs[0] === "Reports") {
+      const defaultPage = getFinancialPlanningDefaultPage();
+      setReportsFinancialPlanningExpanded(true);
+      handleReportClick("Financial planning", defaultPage);
+      setPanelSelectionByL0((prev) => ({ ...prev, Reports: defaultPage }));
+      return;
+    }
     if (index >= breadcrumbs.length - 1) return;
     navigateToL0Default(crumb);
   };
@@ -12948,8 +13127,7 @@ function App({ conceptId = "a" }) {
               showHoverChevron: conceptBSpokeL0 === "Reports" && entry.financialPlanningParent,
               onClick: () => {
                 if (conceptBSpokeL0 === "Reports" && entry.financialPlanningParent) {
-                  setReportsFinancialPlanningExpanded(true);
-                  handleReportClick("Financial planning", getFinancialPlanningDefaultPage());
+                  setReportsFinancialPlanningExpanded((prev) => !prev);
                   return;
                 }
                 handlePanelItemPick(conceptBSpokeL0, entry, true);
@@ -13591,55 +13769,14 @@ function App({ conceptId = "a" }) {
           </nav>
 
         {!isVariantC && !isConceptB && !collapsed ? (
-          <React.Fragment>
-            <PanelResizeHandleHint
-              enabled={!isVariantC && !collapsed}
-              isResizing={bNavResizing}
-              onMouseEnter={() => setBNavResizeHover(true)}
-              onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
-              onMouseDown={beginBNavResize}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: navWidth - 5,
-                width: 10,
-                height: "100%",
-                cursor: "col-resize",
-                zIndex: 90,
-              }}
-            >
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 4,
-                  width: 2,
-                  height: "100%",
-                  backgroundColor: BRAND_PRIMARY,
-                  borderRadius: 2,
-                  opacity: (bNavResizeHover || bNavResizing) ? 0.4 : 0,
-                  transition: "opacity 120ms ease",
-                }}
-              />
-            </PanelResizeHandleHint>
-          </React.Fragment>
-        ) : null}
-
-        {!isVariantC && !isConceptB && bNavResizing ? (
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: 0,
-              left: bNavWidth - 1,
-              width: 1,
-              height: "100%",
-              backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
-              pointerEvents: "none",
-              opacity: 0.9,
-              zIndex: 89,
-            }}
+          <ConceptANavWidthResizeHandle
+            navWidth={navWidth}
+            defaultNavWidth={bNavDefaultWidth}
+            isResizing={bNavResizing}
+            isHovered={bNavResizeHover}
+            onMouseEnter={() => setBNavResizeHover(true)}
+            onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
+            onMouseDown={beginBNavResize}
           />
         ) : null}
           </div>
@@ -14264,55 +14401,14 @@ function App({ conceptId = "a" }) {
           </nav>
 
         {!isVariantC && !isConceptB && !collapsed ? (
-          <React.Fragment>
-            <PanelResizeHandleHint
-              enabled={!isVariantC && !collapsed}
-              isResizing={bNavResizing}
-              onMouseEnter={() => setBNavResizeHover(true)}
-              onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
-              onMouseDown={beginBNavResize}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: navWidth - 5,
-                width: 10,
-                height: "100%",
-                cursor: "col-resize",
-                zIndex: 90,
-              }}
-            >
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 4,
-                  width: 2,
-                  height: "100%",
-                  backgroundColor: BRAND_PRIMARY,
-                  borderRadius: 2,
-                  opacity: (bNavResizeHover || bNavResizing) ? 0.4 : 0,
-                  transition: "opacity 120ms ease",
-                }}
-              />
-            </PanelResizeHandleHint>
-          </React.Fragment>
-        ) : null}
-
-        {!isVariantC && !isConceptB && bNavResizing ? (
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: 0,
-              left: bNavWidth - 1,
-              width: 1,
-              height: "100%",
-              backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
-              pointerEvents: "none",
-              opacity: 0.9,
-              zIndex: 89,
-            }}
+          <ConceptANavWidthResizeHandle
+            navWidth={navWidth}
+            defaultNavWidth={bNavDefaultWidth}
+            isResizing={bNavResizing}
+            isHovered={bNavResizeHover}
+            onMouseEnter={() => setBNavResizeHover(true)}
+            onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
+            onMouseDown={beginBNavResize}
           />
         ) : null}
           </div>
@@ -14639,6 +14735,7 @@ function App({ conceptId = "a" }) {
             setShortcutBurstKey(key);
             window.setTimeout(() => setShortcutBurstKey((prev) => (prev === key ? "" : prev)), 280);
           }}
+          onToggleFinancialPlanning={() => setReportsFinancialPlanningExpanded((prev) => !prev)}
           shortcutBurstKey={shortcutBurstKey}
           onAddBookmark={() => openCustomizeModal("bookmarks")}
           bookmarksFocusMode={bookmarksFocusMode}
@@ -15534,22 +15631,13 @@ function App({ conceptId = "a" }) {
             cursor: "pointer",
           }}
         >
-          <div
-            aria-hidden="true"
+          <NavEdgeGrabber
+            hovered={collapsedPeekEdgeHovered}
             style={{
               position: "absolute",
               left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
               top: "50%",
               transform: "translateY(-50%)",
-              width: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS,
-              height: `min(${COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT}px, 20vh)`,
-              borderRadius: COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2,
-              backgroundColor: shell.isNazgul
-                ? (collapsedPeekEdgeHovered ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.28)")
-                : (collapsedPeekEdgeHovered ? "rgba(43,49,53,0.32)" : "rgba(43,49,53,0.22)"),
-              pointerEvents: "none",
-              opacity: 1,
-              transition: `background-color ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
             }}
           />
         </div>

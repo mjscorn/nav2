@@ -1,0 +1,54 @@
+# Prototype version numbers
+
+Cover-screen badges read from `CONCEPT_LIVE_VERSIONS` in `index.html`. Bump the relevant concept(s) on every deploy.
+
+## Numbering rules (semver-style)
+
+| Part | When to bump | Examples |
+|------|----------------|----------|
+| **Major** `X.0.0` | New nav paradigm, concept fork reset, or removal of a primary journey | Concept picker fork, collapsed peek rail, hub/spoke canvas |
+| **Minor** `x.Y.0` | New user-facing capability or interaction model | Bookmarks focus mode, L0 pinning/reorder, hover flyouts in peek |
+| **Patch** `x.y.Z` | Fixes, polish, copy, tooltip/layout tweaks, single-bug fixes | Pin flash fix, label width fix, version badge |
+
+**Concept A vs B**
+
+- Bump **both** when a change ships in shared hybrid nav code.
+- Bump **only B** when the change is B-exclusive (hub/spoke, L0 chevrons, spoke panel, B nav width rules).
+- Bump **only A** when the change is A-exclusive (inline L1 expand, A-only layout).
+
+On each deploy commit, note the new version(s) in the commit message and add a row below.
+
+## Current versions
+
+| Concept | Version | Commit |
+|---------|---------|--------|
+| A | **1.4.6** | *`5199583`* |
+| B | **1.5.1** | *`5199583`* |
+
+## Release history
+
+| Version (A / B) | Commit | Summary |
+|-----------------|--------|---------|
+| 1.0.0 / 1.0.0 | `fe13fa4` | Initial hybrid nav export |
+| 1.0.1 / 1.0.1 | `e9d8a51` | Dark mode, bookmarks, platform flows |
+| 1.0.2 / 1.0.2 | `a1a2b28` | Fix thin L1 labels on Pages |
+| 1.0.3 / 1.0.3 | `7cf5fbe` | Canvas bottom-right corner radius |
+| 1.0.4 / 1.0.4 | `f6e3b80` | Omni panel OS corner when open |
+| 1.0.5 / 1.0.5 | `bbd2fe2` | Collapsed page overflow menu |
+| 1.1.0 / 1.1.0 | `ad47a14` | Concept D nav toggle, header controls |
+| 1.2.0 / 1.2.0 | `b11d6ba` | Bookmarks focus toggle |
+| 1.2.1 / 1.2.1 | `6ba8f0a` | Bookmarks add-new row outside focus |
+| 1.3.0 / 1.3.0 | `2d66b67` | Collapsed-nav icon peek rail |
+| 1.3.1 / 1.3.1 | `8266170` | Peek tooltips, dark flyouts |
+| 1.3.2 / 1.3.2 | `1d31d3e` | Bookmarks flyout navigation |
+| 1.3.3 / 1.3.3 | `7f84db8` | Omni full-screen expand modal |
+| 1.4.0 / 1.4.0 | `8c49703` | Concept picker (fork A & B) |
+| 1.4.1 / 1.4.1 | `dd66ad7` | Concept picker card polish |
+| 1.4.2 / 1.4.2 | `52c059c` | L1 bookmarks, search, flyouts |
+| 1.4.3 / 1.4.3 | `3b44c40` | Fix blank local preview |
+| 1.4.4 / 1.5.0 | `4fd3c41` | L0 pinning/reorder; B hub/spoke (B minor) |
+| 1.4.5 / 1.5.1 | `0397944` | Create pinned-action pin flash fix |
+| 1.4.5 / 1.5.0 | `75d266e` | Pin hints, drag polish, peek Bookmarks flyout |
+| 1.4.6 / 1.5.1 | *`5199583`* | Grabber resize UX, AI panel nav restore, FP flyout polish, version badges |
+
+*Next version-badge commit: A **1.4.7**, B **1.5.2** (patch).*
