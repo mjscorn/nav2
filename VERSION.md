@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.4.7** | `c79e9a4` |
-| B | **1.5.2** | `c79e9a4` |
+| A | **1.4.8** | *`fd96ec8`* |
+| B | **1.5.3** | *`fd96ec8`* |
 
 ## Release history
 
@@ -51,5 +51,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.4.5 / 1.5.0 | `75d266e` | Pin hints, drag polish, peek Bookmarks flyout |
 | 1.4.6 / 1.5.1 | `4d45edb` | Grabber resize UX, AI panel nav restore, FP flyout polish, version badges |
 | 1.4.7 / 1.5.2 | `c79e9a4` | Cover badge prefix v1.x.x |
+| 1.4.8 / 1.5.3 | *`fd96ec8`* | L1 reorder grab cursor matches L0 hold behavior |
 
-*Next version-badge commit: A **1.4.8**, B **1.5.3** (patch).*
+*Next version-badge commit: A **1.4.9**, B **1.5.4** (patch).*

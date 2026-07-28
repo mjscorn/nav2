@@ -3409,6 +3409,8 @@ function SubItems({
   l0Name = "",
   l1DragL0 = null,
   l1DragItem = null,
+  l1DragHoldL0 = null,
+  l1DragHoldItem = null,
   l1DropTarget = null,
   onRegisterL1Row = null,
   onStartL1Drag = null,
@@ -3454,6 +3456,7 @@ function SubItems({
                 if (typeof onRegisterL1Row === "function") onRegisterL1Row(l0Name, item, el, index);
               }}
               isReorderDragging={reorderEnabled && l1DragL0 === l0Name && l1DragItem === item}
+              isReorderHolding={reorderEnabled && l1DragHoldL0 === l0Name && l1DragHoldItem === item}
               showReorderDropBefore={reorderEnabled && l1DragL0 === l0Name && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === index}
               showReorderDropAfter={reorderEnabled && l1DragL0 === l0Name && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === visibleItems.length && index === visibleItems.length - 1}
               onReorderPointerDown={reorderEnabled && typeof onStartL1Drag === "function" ? (event) => onStartL1Drag(event, l0Name, item) : null}
@@ -3483,6 +3486,7 @@ function SubItem({
   reorderable = false,
   reorderRowRef = null,
   isReorderDragging = false,
+  isReorderHolding = false,
   showReorderDropBefore = false,
   showReorderDropAfter = false,
   onReorderPointerDown = null,
@@ -3539,7 +3543,7 @@ function SubItem({
       onPointerDown={onReorderPointerDown || undefined}
       onMouseEnter={() => { if (!disableHover) setHovered(true); }}
       onMouseLeave={() => setHovered(false)}
-      style={{ position: "relative", display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: 4, paddingBottom: 4, cursor: "pointer", borderRadius: 6, marginTop, marginLeft: rowMarginH, marginRight: rowMarginH, backgroundColor: isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent")), transition: "background-color 150ms ease", minHeight: NAV_ROW_MIN_H, boxSizing: "border-box", opacity: isReorderDragging ? 0.4 : 1, touchAction: reorderable ? "none" : undefined }}>
+      style={{ position: "relative", display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: 4, paddingBottom: 4, cursor: (reorderable && (isReorderHolding || isReorderDragging)) ? "grabbing" : "pointer", borderRadius: 6, marginTop, marginLeft: rowMarginH, marginRight: rowMarginH, backgroundColor: isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent")), transition: "background-color 150ms ease", minHeight: NAV_ROW_MIN_H, boxSizing: "border-box", opacity: isReorderDragging ? 0.4 : 1, touchAction: reorderable ? "none" : undefined }}>
       {showReorderDropBefore ? (
         <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, top: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
       ) : null}
@@ -9713,8 +9717,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.4.7",
-  b: "1.5.2",
+  a: "1.4.8",
+  b: "1.5.3",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -9901,9 +9905,12 @@ function App({ conceptId = "a" }) {
   const [bPrimaryCount, setBPrimaryCount] = useState(null);
   const [l1DragL0, setL1DragL0] = useState(null);
   const [l1DragItem, setL1DragItem] = useState(null);
+  const [l1DragHoldL0, setL1DragHoldL0] = useState(null);
+  const [l1DragHoldItem, setL1DragHoldItem] = useState(null);
   const [l1DropTarget, setL1DropTarget] = useState(null);
   const l1RowRegistryRef = React.useRef(new Map());
   const l1DragStateRef = React.useRef(null);
+  const l1DragHoldTimerRef = React.useRef(null);
   const l1DragConsumedClickRef = React.useRef(false);
   const [appDragName, setAppDragName] = useState(null);
   const [appDragHoldName, setAppDragHoldName] = useState(null);
@@ -10327,14 +10334,14 @@ function App({ conceptId = "a" }) {
   }, [navRevealMode]);
 
   React.useEffect(() => {
-    if (!appDragName) return undefined;
+    if (!appDragName && !l1DragItem) return undefined;
     document.body.classList.add("app-dragging");
     document.body.style.userSelect = "none";
     return () => {
       document.body.classList.remove("app-dragging");
       document.body.style.userSelect = "";
     };
-  }, [appDragName]);
+  }, [appDragName, l1DragItem]);
 
   const collapsedNavPeekVisible = !isVariantC && collapsed && collapsedNavPeekActive;
   const hybridNavHidden = !isVariantC && collapsed && !collapsedNavPeekActive;
@@ -12030,7 +12037,7 @@ function App({ conceptId = "a" }) {
   };
   const startAppPointerDrag = (e, name) => {
     if (collapsed) return;
-    if (l1DragStateRef.current?.dragging || l1DragItem) return;
+    if (l1DragStateRef.current?.dragging || l1DragItem || l1DragHoldItem) return;
     if (e.target.closest("[data-l1-reorder-row]")) return;
     if (e.target.closest(".nav-row-pin-slot") || e.target.closest(".nav-item-chevron-action") || e.target.closest("button")) return;
     // Only left button.
@@ -12077,8 +12084,13 @@ function App({ conceptId = "a" }) {
     saveL1OrderForL0(l0Name, next);
   };
   const endL1PointerDrag = () => {
+    clearTimeout(l1DragHoldTimerRef.current);
+    l1DragHoldTimerRef.current = null;
+    setL1DragHoldL0(null);
+    setL1DragHoldItem(null);
     l1DragStateRef.current = null;
     document.body.style.userSelect = "";
+    document.body.style.cursor = "";
     window.removeEventListener("pointermove", handleL1PointerMove);
     window.removeEventListener("pointerup", handleL1PointerUp);
   };
@@ -12089,6 +12101,11 @@ function App({ conceptId = "a" }) {
       const dx = e.clientX - st.startX;
       const dy = e.clientY - st.startY;
       if (Math.hypot(dx, dy) < APP_DRAG_THRESHOLD_PX) return;
+      clearTimeout(l1DragHoldTimerRef.current);
+      l1DragHoldTimerRef.current = null;
+      setL1DragHoldL0(null);
+      setL1DragHoldItem(null);
+      document.body.style.cursor = "";
       st.dragging = true;
       setL1DragL0(st.l0Name);
       setL1DragItem(st.itemName);
@@ -12111,9 +12128,10 @@ function App({ conceptId = "a" }) {
     endL1PointerDrag();
   };
   const startL1PointerDrag = (e, l0Name, itemName) => {
-    if (!isConceptA || collapsed || appDragName) return;
+    if (!isConceptA || collapsed || appDragName || appDragHoldName) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.stopPropagation();
+    clearTimeout(l1DragHoldTimerRef.current);
     l1DragStateRef.current = {
       l0Name,
       itemName,
@@ -12121,7 +12139,17 @@ function App({ conceptId = "a" }) {
       startX: e.clientX,
       startY: e.clientY,
       dragging: false,
+      holdReady: false,
     };
+    l1DragHoldTimerRef.current = setTimeout(() => {
+      l1DragHoldTimerRef.current = null;
+      const st = l1DragStateRef.current;
+      if (!st || st.l0Name !== l0Name || st.itemName !== itemName || st.dragging) return;
+      st.holdReady = true;
+      setL1DragHoldL0(l0Name);
+      setL1DragHoldItem(itemName);
+      document.body.style.cursor = "grabbing";
+    }, NAV_L0_DRAG_HOLD_MS);
     window.addEventListener("pointermove", handleL1PointerMove);
     window.addEventListener("pointerup", handleL1PointerUp);
   };
@@ -13587,6 +13615,8 @@ function App({ conceptId = "a" }) {
                         l0Name={item.name}
                         l1DragL0={l1DragL0}
                         l1DragItem={l1DragItem}
+                        l1DragHoldL0={l1DragHoldL0}
+                        l1DragHoldItem={l1DragHoldItem}
                         l1DropTarget={l1DropTarget}
                         onRegisterL1Row={registerL1Row}
                         onStartL1Drag={startL1PointerDrag}
@@ -14219,6 +14249,8 @@ function App({ conceptId = "a" }) {
                         l0Name={item.name}
                         l1DragL0={l1DragL0}
                         l1DragItem={l1DragItem}
+                        l1DragHoldL0={l1DragHoldL0}
+                        l1DragHoldItem={l1DragHoldItem}
                         l1DropTarget={l1DropTarget}
                         onRegisterL1Row={registerL1Row}
                         onStartL1Drag={startL1PointerDrag}
