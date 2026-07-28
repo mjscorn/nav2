@@ -144,6 +144,15 @@
   .bookmarks-nav-icon--burst {
     animation: bookmarksNavIconPulse 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
   }
+  @keyframes moreAppsHiddenCountPulse {
+    0% { transform: translateY(3px) scale(1); opacity: 0.7; }
+    42% { transform: translateY(-2px) scale(1.1); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .more-apps-hidden-count {
+    display: inline-block;
+    animation: moreAppsHiddenCountPulse 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
   .profile-flyout-secondary-chevron {
     opacity: 0;
     visibility: hidden;
@@ -9717,8 +9726,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.4.8",
-  b: "1.5.3",
+  a: "1.4.9",
+  b: "1.5.4",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -9919,6 +9928,10 @@ function App({ conceptId = "a" }) {
   const moreAppsZoneRef = React.useRef(null);
   const moreAppsExpandedRef = React.useRef(moreAppsExpanded);
   moreAppsExpandedRef.current = moreAppsExpanded;
+  const [moreAppsCountPulseSerial, setMoreAppsCountPulseSerial] = useState(0);
+  const pulseMoreAppsHiddenCount = React.useCallback(() => {
+    setMoreAppsCountPulseSerial((n) => n + 1);
+  }, []);
   const appDragConsumedClickRef = React.useRef(false);
   // Drop indicator: { bucket: "main"|"overflow", index: number } where the line shows.
   const [appDropTarget, setAppDropTarget] = useState(null);
@@ -9986,7 +9999,7 @@ function App({ conceptId = "a" }) {
   const [reportsNavPinned, setReportsNavPinned] = useState(true);
   const toggleReportsNavPin = () => {
     setReportsNavPinned((prev) => {
-      if (prev) setMoreAppsExpanded(true);
+      if (prev) pulseMoreAppsHiddenCount();
       return !prev;
     });
   };
@@ -11886,6 +11899,7 @@ function App({ conceptId = "a" }) {
     if (isPinned) {
       // Unpin -> move to the top of the overflow bucket.
       moveApp(name, "overflow", 0);
+      pulseMoreAppsHiddenCount();
     } else {
       // Pin -> move to the end of the shown bucket.
       moveApp(name, "main", bResolvedPrimaryCount);
@@ -13173,7 +13187,13 @@ function App({ conceptId = "a" }) {
     return (
       <span style={{ display: "inline-flex", alignItems: "center", minWidth: 0, maxWidth: "100%" }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{baseLabel}</span>
-        <span style={{ flexShrink: 0, marginLeft: 4, color: shell.isNazgul ? "rgba(232,234,237,0.45)" : "#859299", fontWeight: NAV_L0_FONT_WEIGHT }}>({hiddenMoreAppsItemCount})</span>
+        <span
+          key={"more-apps-count-" + moreAppsCountPulseSerial}
+          className={moreAppsCountPulseSerial > 0 ? "more-apps-hidden-count" : undefined}
+          style={{ flexShrink: 0, marginLeft: 4, color: shell.isNazgul ? "rgba(232,234,237,0.45)" : "#859299", fontWeight: NAV_L0_FONT_WEIGHT }}
+        >
+          ({hiddenMoreAppsItemCount})
+        </span>
       </span>
     );
   };
