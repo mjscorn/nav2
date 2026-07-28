@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.4.9** | *pending* |
-| B | **1.5.4** | *pending* |
+| A | **1.4.9** | *`9815c4e`* |
+| B | **1.5.4** | *`9815c4e`* |
 
 ## Release history
 
@@ -52,6 +52,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.4.6 / 1.5.1 | `4d45edb` | Grabber resize UX, AI panel nav restore, FP flyout polish, version badges |
 | 1.4.7 / 1.5.2 | `c79e9a4` | Cover badge prefix v1.x.x |
 | 1.4.8 / 1.5.3 | *`fd96ec8`* | L1 reorder grab cursor matches L0 hold behavior |
-| 1.4.9 / 1.5.4 | *pending* | Unpin keeps hidden section collapsed; overflow counter pulse |
+| 1.4.9 / 1.5.4 | *`9815c4e`* | Unpin keeps hidden section collapsed; overflow counter pulse |
 
 *Next version-badge commit: A **1.5.0**, B **1.6.0** (minor) or patch as needed.*
