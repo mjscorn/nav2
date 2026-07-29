@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.8.1** | *pending deploy* |
-| B | **1.9.1** | *pending deploy* |
+| A | **1.8.1** | *`ecfb4d5`* |
+| B | **1.9.1** | *`ecfb4d5`* |
 
 ## Release history
 
@@ -59,6 +59,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.6.1 / 1.7.1 | *`16568c3`* | Page surface #F0F4F6 with stronger nav hover and active states |
 | 1.7.0 / 1.8.0 | *`9d0988a`* | Invoice detail panel, flyout hover polish, P&L report period dropdown, bank card badge contrast |
 | 1.8.0 / 1.9.0 | *`89820dd`* | Global search for customers and invoices, softer nav hover/active states, P&L period dropdown dismiss |
-| 1.8.1 / 1.9.1 | *pending deploy* | IDS notification-thin header icon, home widgets and hero polish, P&L table cleanup, nav interaction fixes |
+| 1.8.1 / 1.9.1 | *`ecfb4d5`* | IDS notification-thin header icon, home widgets and hero polish, P&L table cleanup, nav interaction fixes |
 
 *Next version-badge commit: patch as needed.*
