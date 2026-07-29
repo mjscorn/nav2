@@ -1754,7 +1754,12 @@ const HOME_CREATE_ACTIONS = [
   "Create check",
 ];
 const HOME_EXPENSE_LEGEND_ITEMS = ["Advertising", "Office supplies", "Travel", "Utilities"];
-const HOME_BANK_ATTACH_OPTIONS = ["Chase Business Checking", "Bank of America", "Wells Fargo"];
+const HOME_BANK_ATTACH_OPTIONS = [
+  { name: "Chase Business Checking", logoSrc: "Assets/banks/chase.svg", logoSize: 17 },
+  { name: "Bank of America", logoSrc: "Assets/banks/bank-of-america.svg", logoSize: 19 },
+  { name: "Wells Fargo", logoSrc: "Assets/banks/wells-fargo.svg", logoSize: 18 },
+];
+const HOME_BANK_LOGO_BORDER = "2px solid color-mix(in srgb, " + PRIMARY_BTN_BG + " 10%, transparent)";
 const HOME_CASH_FLOW_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const HOME_CASH_FLOW_SAMPLE = [1200, 2400, 1800, 3200, 4100, 3800, 2900, 3600, 4200, 3900, 4500, 5200];
 const SEARCH_PLACEHOLDER = "#2B3135";
@@ -5208,51 +5213,101 @@ function HomeSalesFunnelWidget() {
   );
 }
 
+function HomeBankAttachPlusButton({ ariaLabel }) {
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: "50%",
+        border: "1px solid #D5DEE3",
+        background: "#FFFFFF",
+        color: "#425B68",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        flexShrink: 0,
+        padding: 0,
+      }}
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
 function HomeBankAccountsWidget() {
-  const shell = useShell();
   return (
     <HomeWidgetShell title="Bank accounts">
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 12, width: "100%" }}>
-        {HOME_BANK_ATTACH_OPTIONS.map((bankName) => (
-          <div key={bankName} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
+        {HOME_BANK_ATTACH_OPTIONS.map((bank) => (
+          <div key={bank.name} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
             <span
               aria-hidden="true"
               style={{
                 width: 28,
                 height: 28,
                 borderRadius: "50%",
-                border: "1.5px solid #D5DEE3",
-                background: shell.isNazgul ? "rgba(255,255,255,0.04)" : "#F6F8FA",
-                flexShrink: 0,
-              }}
-            />
-            <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {bankName}
-            </span>
-            <button
-              type="button"
-              aria-label={"Connect " + bankName}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: "50%",
-                border: "1px solid #D5DEE3",
+                border: HOME_BANK_LOGO_BORDER,
                 background: "#FFFFFF",
-                color: "#425B68",
+                overflow: "hidden",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                cursor: "pointer",
                 flexShrink: 0,
-                padding: 0,
+                boxSizing: "border-box",
               }}
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              </svg>
-            </button>
+              <img
+                src={bank.logoSrc}
+                alt=""
+                style={{
+                  width: bank.logoSize,
+                  height: bank.logoSize,
+                  objectFit: "contain",
+                  display: "block",
+                }}
+              />
+            </span>
+            <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {bank.name}
+            </span>
+            <HomeBankAttachPlusButton ariaLabel={"Connect " + bank.name} />
           </div>
         ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              border: HOME_BANK_LOGO_BORDER,
+              background: "#FFFFFF",
+              overflow: "hidden",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              boxSizing: "border-box",
+              color: "#425B68",
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2L2 5.25V6.25H14V5.25L8 2Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M3.5 7.25V12.25H5.75V7.25H3.5ZM7.125 7.25V12.25H8.875V7.25H7.125ZM10.25 7.25V12.25H12.5V7.25H10.25Z" fill="currentColor" />
+              <path d="M2 13.25H14" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+            </svg>
+          </span>
+          <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            Add another bank
+          </span>
+          <HomeBankAttachPlusButton ariaLabel="Add another bank" />
+        </div>
       </div>
     </HomeWidgetShell>
   );
@@ -15790,8 +15845,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.0",
-  b: "1.10.0",
+  a: "1.9.1",
+  b: "1.10.1",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
