@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.7.0** | *pending deploy* |
-| B | **1.8.0** | *pending deploy* |
+| A | **1.7.0** | *`9d0988a`* |
+| B | **1.8.0** | *`9d0988a`* |
 
 ## Release history
 
@@ -57,6 +57,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.5.0 / 1.6.0 | *`03a2aa2`* | Invoices and customers tables, customer flyout with edit mode, bank tx polish |
 | 1.6.0 / 1.7.0 | *`bce3104`* | Standard reports and P&L drill-in, global search page navigation, toolbar and search polish |
 | 1.6.1 / 1.7.1 | *`16568c3`* | Page surface #F0F4F6 with stronger nav hover and active states |
-| 1.7.0 / 1.8.0 | *pending* | Invoice detail panel, flyout hover polish, P&L report period dropdown, bank card badge contrast |
+| 1.7.0 / 1.8.0 | *`9d0988a`* | Invoice detail panel, flyout hover polish, P&L report period dropdown, bank card badge contrast |
 
 *Next version-badge commit: patch as needed.*
