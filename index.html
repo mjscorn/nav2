@@ -180,6 +180,13 @@
   .nav-menu-toggle-btn:focus {
     outline: none;
   }
+  .nav-menu-toggle-btn:focus:not(:focus-visible) {
+    background-color: transparent;
+  }
+  .nav-menu-toggle-btn:hover,
+  .nav-menu-toggle-btn:focus-visible {
+    background-color: var(--nav-menu-toggle-hover-bg);
+  }
   .nav-menu-toggle-btn:focus-visible {
     outline: 2px solid rgba(22, 88, 122, 0.8);
     outline-offset: 1px;
@@ -203,6 +210,13 @@
   }
   .profile-flyout-row-btn:hover .more-apps-flyout-chevron,
   .more-apps-flyout-row--secondary-open .more-apps-flyout-chevron {
+    opacity: 1;
+  }
+  .more-apps-toggle-count {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  .nav-item-row:hover .more-apps-toggle-count {
     opacity: 1;
   }
   .nav-item-icon-slot {
@@ -250,6 +264,10 @@
     0% { opacity: 0; transform: translateX(calc(-220px - var(--pill-origin-shift, 0px))) rotate(-1.2deg); }
     78% { opacity: 1; transform: translateX(0) rotate(0deg); }
     100% { opacity: 1; transform: translateX(0) rotate(0deg); }
+  }
+  @keyframes hybridHomeWelcomeRise {
+    0% { opacity: 0; transform: translateY(72px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
   .profile-flyout-link-btn { border-radius: 6px; transition: background-color 120ms ease; }
   .profile-flyout-link-btn:hover { background-color: rgba(22, 88, 122, 0.08) !important; }
@@ -1111,6 +1129,7 @@ const PROTOTYPE_ICON_LOCAL = {
   "icon-integrations.svg": "Icons/global/Integrations.svg",
   "icon-help.svg": "Icons/global/Help.svg",
   "icon-settings.svg": "Icons/global/Settings.svg",
+  "icon-notifications.svg": "Icons/global/Notifications.svg",
   "icon-expert-nav.png": "Other elements/expert_nav.png",
   "icon-menu.svg": "Icons/menu.svg",
   "icon-omni-ai.svg": "Utility icons/omni-ai-bar/AI.svg",
@@ -1278,6 +1297,26 @@ const CANVAS_WIDGET_HEIGHT = 240;
 const CANVAS_WIDGET_RADIUS = 12;
 const CANVAS_WIDGET_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 16%, #FFFFFF)";
 const CANVAS_WIDGET_ROW_COUNT = 6;
+const HOME_WIDGET_HEIGHT = 260;
+const HOME_FUNNEL_CARD_GREEN = "#2CA01C";
+const HOME_FUNNEL_CARD_GRAY = "#C3CED5";
+const HOME_FUNNEL_PAYMENT_REQUEST_OPTIONS = [
+  { value: "invoice", label: "Invoice" },
+  { value: "payment-link", label: "Payment link" },
+  { value: "charge-payment", label: "Charge a payment" },
+  { value: "tap-to-pay", label: "Tap to pay on iPhone" },
+];
+const HOME_CREATE_ACTIONS = [
+  "Get paid online",
+  "Create invoice",
+  "Record expense",
+  "Add bank deposit",
+  "Create check",
+];
+const HOME_EXPENSE_LEGEND_ITEMS = ["Advertising", "Office supplies", "Travel", "Utilities"];
+const HOME_BANK_ATTACH_OPTIONS = ["Chase Business Checking", "Bank of America", "Wells Fargo"];
+const HOME_CASH_FLOW_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const HOME_CASH_FLOW_SAMPLE = [1200, 2400, 1800, 3200, 4100, 3800, 2900, 3600, 4200, 3900, 4500, 5200];
 const SEARCH_PLACEHOLDER = "#2B3135";
 const ACTIVE_WEIGHT_BOOST = 50;
 const MONO_ICON_FILTER = "brightness(0) saturate(100%) invert(16%) sepia(11%) saturate(445%) hue-rotate(162deg) brightness(92%) contrast(90%)";
@@ -1365,6 +1404,10 @@ const BOOKMARKS_FOCUS_EXIT_SETTLE_MS = Math.max(...BOOKMARKS_FOCUS_BOTTOM_ROW_DE
 const LEFT_NAV_ICON = 24;
 const NAV_ICON = LEFT_NAV_ICON;
 const NAV_GLYPH = 20;
+// IDS notification-thin from Figma; leaf is 18×20 centered in a 24×24 shell slot.
+const NOTIFICATIONS_THIN_PATH = "M9 0C9.5523 0 10 0.44772 10 1V1.07227C13.3922 1.55758 16 4.47359 16 8V12.9814C16 12.9931 16.0034 13.005 16.0098 13.0146L16.998 14.4971C17.6514 15.4772 18 16.6287 18 17.8066L17.9941 17.9287C17.933 18.5305 17.4245 19 16.8066 19H10.7305C10.3845 19.5973 9.73989 20 9 20C8.26011 20 7.61553 19.5973 7.26953 19H1.19336C0.575493 19 0.0669946 18.5305 0.00585938 17.9287L0 17.8066C0 16.7023 0.306177 15.621 0.882812 14.6826L1.00195 14.4971L1.99023 13.0146C1.99661 13.005 1.99999 12.9931 2 12.9814V8C2 4.4736 4.6078 1.55758 8 1.07227V1C8 0.44772 8.4477 0 9 0ZM9 2.5C5.96243 2.5 3.5 4.96243 3.5 8V12.9814C3.49999 13.2892 3.40892 13.5905 3.23828 13.8467L2.25 15.3291C1.81781 15.9775 1.56399 16.7261 1.51074 17.5H16.4893C16.436 16.7261 16.1822 15.9775 15.75 15.3291L14.7617 13.8467C14.5911 13.5906 14.5 13.2893 14.5 12.9814V8C14.5 4.96243 12.0376 2.5 9 2.5Z";
+const NOTIFICATIONS_THIN_OFFSET_X = (NAV_ICON - 18) / 2;
+const NOTIFICATIONS_THIN_OFFSET_Y = (NAV_ICON - 20) / 2;
 const BOOKMARK_GLYPH = 18;
 const NAV_ROW_MIN_H = NAV_ICON + 8;
 const NAV_ITEM_ROW_MARGIN = 10;
@@ -2109,6 +2152,35 @@ function LendingIcon({ isActive }) {
     </div>
   );
 }
+
+function GlobalSearchAppIcon({ appName, isActive = false }) {
+  switch (appName) {
+    case "Accounting":
+      return <AppIcon src={iconAccounting} activeSrc={iconAccountingActive} activeSrcDark={iconAccountingActiveDark} srcDark={iconAccountingDark} isActive={isActive} />;
+    case "Expenses and Bills":
+      return <AppIcon src={iconExpenses} activeSrc={iconExpensesActive} activeSrcDark={iconExpensesActiveDark} srcDark={iconExpensesDark} isActive={isActive} />;
+    case "Sales & Get Paid":
+      return <AppIcon src={iconSales} activeSrc={iconSalesActive} activeSrcDark={iconSalesActiveDark} srcDark={iconSalesDark} isActive={isActive} />;
+    case "Business & Sales Tax":
+      return <AppIcon src={iconBusinessTax} activeSrc={iconBusinessTaxActive} activeSrcDark={iconBusinessTaxActiveDark} srcDark={iconBusinessTaxDark} isActive={isActive} />;
+    case "Customer Hub":
+      return <AppIcon src={iconCustomers} activeSrc={iconCustomersActive} activeSrcDark={iconCustomersActiveDark} srcDark={iconCustomersDark} isActive={isActive} />;
+    case "Projects":
+      return <AppIcon src={iconProjects} activeSrc={iconProjectsActive} activeSrcDark={iconProjectsActiveDark} srcDark={iconProjectsDark} isActive={isActive} />;
+    case "Inventory":
+      return <AppIcon src={iconInventory} activeSrc={iconInventoryActive} activeSrcDark={iconInventoryActiveDark} srcDark={iconInventoryDark} isActive={isActive} />;
+    case "Team and Time":
+      return <AppIcon src={iconTeam} activeSrc={iconTeamActive} activeSrcDark={iconTeamActiveDark} srcDark={iconTeamDark} isActive={isActive} />;
+    case "Payroll":
+      return <AppIcon src={iconPayroll} activeSrc={iconPayrollActive} activeSrcDark={iconPayrollActiveDark} srcDark={iconPayrollDark} isActive={isActive} />;
+    case "Lending":
+      return <LendingIcon isActive={isActive} />;
+    case "Marketing":
+      return <AppIcon src={iconMarketing} activeSrc={iconMarketingActive} activeSrcDark={iconMarketingActiveDark} srcDark={iconMarketingDark} isActive={isActive} />;
+    default:
+      return null;
+  }
+}
 function FigmaIcon16({ src, srcDark }) {
   const shell = useShell();
   const imgSrc = shell.isNazgul ? (srcDark || src) : src;
@@ -2798,11 +2870,8 @@ function DNavPanelToggleIcon({ expanded, size = NAV_ICON, color = NAV_TEXT_INACT
 
 function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = null }) {
   const shell = useShell();
-  const [hovered, setHovered] = useState(false);
-  const [focusVisible, setFocusVisible] = useState(false);
   const iconColor = shell.isNazgul ? shell.textSecondary : shell.navIconInactive;
   const toggleAriaLabel = open ? "Collapse navigation" : "Expand navigation";
-  const showInteractionBg = hovered || focusVisible;
   const collapsedIconRailLayout = navIconSideMargin != null;
   const buttonEl = (
     <button
@@ -2812,10 +2881,6 @@ function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = 
       aria-label={toggleAriaLabel}
       aria-expanded={open}
       onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={(event) => setFocusVisible(event.currentTarget.matches(":focus-visible"))}
-      onBlur={() => setFocusVisible(false)}
       style={{
         flexShrink: 0,
         width: NAV_ICON + 8,
@@ -2828,7 +2893,8 @@ function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = 
         paddingBottom: NAV_ITEM_ICON_INSET,
         border: "none",
         borderRadius: 6,
-        backgroundColor: showInteractionBg ? shell.hoverBg : "transparent",
+        backgroundColor: "transparent",
+        ["--nav-menu-toggle-hover-bg"]: shell.hoverBg,
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
@@ -4238,6 +4304,685 @@ function CanvasPlaceholderWidgets({ marginTop = 12 }) {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+function HomeWidgetOverflowButton({ label }) {
+  return (
+    <button
+      type="button"
+      aria-label={"More options for " + label}
+      style={{
+        width: 24,
+        height: 24,
+        border: "none",
+        background: "transparent",
+        padding: 0,
+        margin: 0,
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        color: "#6B6C72",
+      }}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="3" r="1.25" fill="currentColor" />
+        <circle cx="8" cy="8" r="1.25" fill="currentColor" />
+        <circle cx="8" cy="13" r="1.25" fill="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
+function HomeFunnelCardHoverCta({ actionLabel, onClick }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 12,
+        right: 12,
+        bottom: 12,
+        zIndex: 1,
+      }}
+    >
+      <button
+        type="button"
+        className="btn-modal-secondary"
+        onClick={onClick}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          justifyContent: "center",
+        }}
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
+function HomeWidgetShell({ title, children, footerAction, minHeight = HOME_WIDGET_HEIGHT }) {
+  const shell = useShell();
+  return (
+    <section
+      style={{
+        width: "100%",
+        minWidth: 0,
+        minHeight,
+        boxSizing: "border-box",
+        border: "1px solid #E2E9ED",
+        borderRadius: CANVAS_WIDGET_RADIUS,
+        backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF",
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+        <h2 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: shell.textPrimary, textAlign: "left" }}>
+          {title}
+        </h2>
+        <HomeWidgetOverflowButton label={title} />
+      </div>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%" }}>
+        {children}
+      </div>
+      {footerAction ? (
+        <button
+          type="button"
+          className="btn-modal-secondary"
+          style={{
+            width: "100%",
+            boxSizing: "border-box",
+            justifyContent: "center",
+          }}
+        >
+          {footerAction}
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
+function HomeHeaderIconButton({ ariaLabel, onClick, children }) {
+  const shell = useShell();
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        width: 32,
+        height: 32,
+        padding: 0,
+        border: "none",
+        borderRadius: 6,
+        cursor: "pointer",
+        backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
+        transition: "background-color 150ms ease",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: shell.textPrimary,
+        flexShrink: 0,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function HomeCustomizeIcon() {
+  const shell = useShell();
+  const src = shell.isNazgul ? iconSlidersVDark : iconSlidersV;
+  return (
+    <img
+      alt=""
+      src={src}
+      style={{
+        display: "block",
+        width: 20,
+        height: 20,
+        objectFit: "contain",
+        filter: shell.isNazgul ? "brightness(0) invert(1)" : MONO_ICON_FILTER,
+        opacity: shell.isNazgul ? 0.9 : 1,
+      }}
+    />
+  );
+}
+
+function HomeShowHideIcon({ visible }) {
+  const shell = useShell();
+  const stroke = shell.isNazgul ? "#FFFFFF" : "#425B68";
+  if (visible) {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2.5 12.5C4.4 8.6 7.9 6 12 6C16.1 6 19.6 8.6 21.5 12.5C19.6 16.4 16.1 19 12 19C7.9 19 4.4 16.4 2.5 12.5Z" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
+        <circle cx="12" cy="12.5" r="2.75" stroke={stroke} strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3.5 4.5L20.5 20.5" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9.2 9.7C8.5 10.4 8.1 11.4 8.1 12.5C8.1 14.9 10 16.8 12.4 16.8C13.5 16.8 14.5 16.4 15.2 15.7" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M6.1 6.8C4.5 8.1 3.2 10.1 2.5 12.5C4.4 16.4 7.9 19 12 19C13.5 19 14.9 18.6 16.1 17.9" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 6C13.8 6 15.5 6.5 16.9 7.4" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M18.8 9.1L20.5 7.4" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function HybridHomeHero({ onCustomize, widgetsVisible, onToggleWidgetsVisible, welcomeIntroActive }) {
+  const shell = useShell();
+  const welcomeBelowSpacing = 20;
+  const welcomeToCreateActionsGap = 24;
+  const welcomeSectionGap = welcomeBelowSpacing + welcomeToCreateActionsGap;
+  const welcomePaddingTop = Math.max(0, welcomeSectionGap - TOP_ROW_VERTICAL_ANCHOR);
+  return (
+    <div style={{ position: "relative", paddingBottom: 4 }}>
+      <div style={{ position: "absolute", top: 0, right: 0, display: "flex", alignItems: "center", gap: 4, zIndex: 1 }}>
+        <Tooltip label="Customize" enabled placement="below">
+          <HomeHeaderIconButton ariaLabel="Customize" onClick={onCustomize}>
+            <HomeCustomizeIcon />
+          </HomeHeaderIconButton>
+        </Tooltip>
+        <Tooltip label="Turn on privacy" enabled placement="below">
+          <HomeHeaderIconButton
+            ariaLabel={widgetsVisible ? "Hide widgets" : "Show widgets"}
+            onClick={onToggleWidgetsVisible}
+          >
+            <HomeShowHideIcon visible={widgetsVisible} />
+          </HomeHeaderIconButton>
+        </Tooltip>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: welcomeToCreateActionsGap }}>
+        <div
+          style={{
+            paddingTop: welcomePaddingTop,
+            paddingBottom: welcomeBelowSpacing,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            animation: welcomeIntroActive ? "hybridHomeWelcomeRise 620ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both" : "none",
+          }}
+        >
+          <div style={{ color: shell.textPrimary, fontFamily: FONT, fontWeight: 500, fontSize: 28, lineHeight: "44px", whiteSpace: "nowrap" }}>
+            Welcome back, Drew
+          </div>
+        </div>
+        <HomeCreateActionsRow />
+      </div>
+    </div>
+  );
+}
+
+function HomeCreateActionsRow() {
+  return (
+    <section style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", flexShrink: 0, minWidth: 0 }}>
+      {HOME_CREATE_ACTIONS.map((label) => (
+        <button
+          key={label}
+          type="button"
+          style={{
+            height: 32,
+            padding: "0 14px",
+            borderRadius: 999,
+            border: "1px solid #D5DEE3",
+            background: "#FFFFFF",
+            color: "#2B3135",
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 400,
+            lineHeight: "20px",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {label}
+        </button>
+      ))}
+      <button
+        type="button"
+        style={{
+          border: "none",
+          background: "transparent",
+          padding: "6px 4px",
+          margin: 0,
+          cursor: "pointer",
+          fontFamily: FONT,
+          fontSize: 13,
+          fontWeight: 400,
+          lineHeight: "20px",
+          color: PRIMARY_BTN_BG,
+          whiteSpace: "nowrap",
+        }}
+      >
+        Show all actions
+      </button>
+    </section>
+  );
+}
+
+function HomeFunnelStatusCard({ label, amount, showGreenStrip, onViewDetails }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "relative",
+        flex: "1 1 0",
+        minWidth: 0,
+        border: "1px solid #E2E9ED",
+        borderRadius: 8,
+        overflow: "hidden",
+        background: "#FFFFFF",
+        minHeight: 120,
+      }}
+    >
+      {showGreenStrip ? <div style={{ height: 4, background: HOME_FUNNEL_CARD_GREEN }} aria-hidden="true" /> : null}
+      <div style={{ padding: "14px 12px", display: "flex", flexDirection: "column", gap: 6, minHeight: showGreenStrip ? 116 : 120, boxSizing: "border-box", justifyContent: "center" }}>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>{label}</span>
+        <span style={{ fontFamily: FONT, fontSize: 28, fontWeight: 500, lineHeight: "36px", color: "#2B3135", fontVariantNumeric: "tabular-nums" }}>{amount}</span>
+      </div>
+      {showGreenStrip && hovered ? (
+        <HomeFunnelCardHoverCta actionLabel="View details" onClick={onViewDetails} />
+      ) : null}
+    </div>
+  );
+}
+
+function HomeFunnelPaymentRequestCard() {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const [selectedValue, setSelectedValue] = useState(null);
+  const rootRef = useRef(null);
+  const selectedOption = HOME_FUNNEL_PAYMENT_REQUEST_OPTIONS.find((option) => option.value === selectedValue) || null;
+  const displayLabel = selectedOption ? selectedOption.label : "Request pay";
+
+  const handleSelectOption = (optionValue) => {
+    setSelectedValue(optionValue);
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        flex: "1 1 0",
+        minWidth: 0,
+        border: "1px solid #E2E9ED",
+        borderRadius: 8,
+        background: "#FFFFFF",
+        minHeight: 120,
+        display: "flex",
+        flexDirection: "column",
+        overflow: "visible",
+      }}
+    >
+      <div style={{ height: 4, background: HOME_FUNNEL_CARD_GRAY, borderRadius: "8px 8px 0 0" }} aria-hidden="true" />
+      <div style={{ flex: 1, padding: "14px 12px", display: "flex", flexDirection: "column", gap: 6, minHeight: 0, boxSizing: "border-box" }}>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>
+          Create a new request
+        </span>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>
+          Start getting paid faster
+        </span>
+        <div style={{ flex: 1, minHeight: 8 }} />
+        <div ref={rootRef} style={{ position: "relative", width: "100%", zIndex: open ? 2 : 1 }}>
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            style={{
+              width: "100%",
+              height: 32,
+              boxSizing: "border-box",
+              padding: "0 10px",
+              border: "1px solid " + (open || selectedOption ? PRIMARY_BTN_BG : "#D5DEE3"),
+              borderRadius: 6,
+              background: open ? shell.activeRowBg : (selectedOption ? shell.flyoutActiveRowBg : "#FFFFFF"),
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              cursor: "pointer",
+              fontFamily: FONT,
+              textAlign: "left",
+              transition: "background-color 150ms ease, border-color 150ms ease",
+            }}
+          >
+            <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: selectedOption ? 500 : 400, lineHeight: "20px", color: "#2B3135", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {displayLabel}
+            </span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms ease" }}>
+              <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {open ? (
+            <div
+              role="listbox"
+              aria-label="Request pay options"
+              className="dropdown-scroll"
+              style={{
+                position: "absolute",
+                top: "calc(100% + 4px)",
+                left: 0,
+                minWidth: "100%",
+                width: "max-content",
+                zIndex: 300,
+                backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+                border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+                borderRadius: 6,
+                boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+                padding: "6px 0",
+              }}
+            >
+              {HOME_FUNNEL_PAYMENT_REQUEST_OPTIONS.map((option) => {
+                const selected = option.value === selectedValue;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleSelectOption(option.value);
+                    }}
+                    className="profile-flyout-row-btn"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      boxSizing: "border-box",
+                      border: "none",
+                      background: selected ? shell.flyoutActiveRowBg : "transparent",
+                      textAlign: "left",
+                      padding: "8px 12px",
+                      cursor: "pointer",
+                      fontFamily: FONT,
+                      fontSize: 13,
+                      fontWeight: selected ? 500 : 400,
+                      lineHeight: "20px",
+                      color: shell.textPrimary,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomeSalesFunnelWidget() {
+  return (
+    <HomeWidgetShell title="Sales and get paid funnel">
+      <div style={{ display: "flex", gap: 10, flex: 1, minHeight: 0, alignItems: "stretch", width: "100%" }}>
+        <HomeFunnelPaymentRequestCard />
+        <HomeFunnelStatusCard label="Not Paid" amount="$0" showGreenStrip />
+        <HomeFunnelStatusCard label="Paid" amount="$0" showGreenStrip />
+        <HomeFunnelStatusCard label="Deposited" amount="$0" showGreenStrip />
+      </div>
+    </HomeWidgetShell>
+  );
+}
+
+function HomeBankAccountsWidget() {
+  const shell = useShell();
+  return (
+    <HomeWidgetShell title="Bank accounts">
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 12, width: "100%" }}>
+        {HOME_BANK_ATTACH_OPTIONS.map((bankName) => (
+          <div key={bankName} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
+            <span
+              aria-hidden="true"
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: "50%",
+                border: "1.5px solid #D5DEE3",
+                background: shell.isNazgul ? "rgba(255,255,255,0.04)" : "#F6F8FA",
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {bankName}
+            </span>
+            <button
+              type="button"
+              aria-label={"Connect " + bankName}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: "50%",
+                border: "1px solid #D5DEE3",
+                background: "#FFFFFF",
+                color: "#425B68",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+                padding: 0,
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        ))}
+      </div>
+    </HomeWidgetShell>
+  );
+}
+
+function HomeProfitLossWidget() {
+  return (
+    <HomeWidgetShell title="Profit and loss" footerAction="Bring in transactions automatically">
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, paddingTop: 8, width: "100%", maxWidth: 280 }}>
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontFamily: FONT, fontSize: 12, color: "#425B68" }}>
+            <span>Income</span>
+            <span>$0</span>
+          </div>
+          <div style={{ height: 12, borderRadius: 999, background: "#EEF2F4", overflow: "hidden" }}>
+            <div style={{ width: "0%", height: "100%", borderRadius: 999, background: "#2CA01C" }} />
+          </div>
+        </div>
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontFamily: FONT, fontSize: 12, color: "#425B68" }}>
+            <span>Expenses</span>
+            <span>$0</span>
+          </div>
+          <div style={{ height: 12, borderRadius: 999, background: "#EEF2F4", overflow: "hidden" }}>
+            <div style={{ width: "0%", height: "100%", borderRadius: 999, background: "#E8743B" }} />
+          </div>
+        </div>
+      </div>
+    </HomeWidgetShell>
+  );
+}
+
+function HomeExpensesWidget() {
+  return (
+    <HomeWidgetShell title="Expenses" footerAction="Bring in transactions automatically">
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 16, minHeight: 0, width: "100%" }}>
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" style={{ flexShrink: 0 }}>
+          <circle cx="60" cy="60" r="42" fill="none" stroke="#E2E9ED" strokeWidth="16" />
+        </svg>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+          {HOME_EXPENSE_LEGEND_ITEMS.map((label) => (
+            <div key={label} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: "#E2E9ED", flexShrink: 0 }} aria-hidden="true" />
+              <span style={{ fontFamily: FONT, fontSize: 12, lineHeight: "18px", color: "#425B68" }}>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </HomeWidgetShell>
+  );
+}
+
+function HomeCashFlowWidget() {
+  const [chartHovered, setChartHovered] = useState(false);
+  const maxValue = 6000;
+  const chartHeight = 120;
+  return (
+    <HomeWidgetShell title="Cash flow" footerAction="Link your bank accounts">
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, width: "100%" }}>
+        <div style={{ display: "flex", gap: 8, minHeight: chartHeight + 8, width: "100%" }}>
+          <div style={{ width: 28, display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: FONT, fontSize: 10, lineHeight: "12px", color: "#859299", textAlign: "right", paddingBottom: 18 }}>
+            {["6k", "4k", "2k", "0k"].map((tick) => (
+              <span key={tick}>{tick}</span>
+            ))}
+          </div>
+          <div
+            style={{ flex: 1, minWidth: 0, position: "relative" }}
+            onMouseEnter={() => setChartHovered(true)}
+            onMouseLeave={() => setChartHovered(false)}
+          >
+            <div style={{ position: "absolute", inset: "0 0 18px 0", pointerEvents: "none" }}>
+              {[0, 1, 2, 3].map((lineIndex) => (
+                <div
+                  key={lineIndex}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    top: (lineIndex / 3) * 100 + "%",
+                    borderTop: "1px solid #EEF2F4",
+                  }}
+                />
+              ))}
+            </div>
+            <div style={{ position: "absolute", inset: "0 0 18px 0", display: "flex", alignItems: "flex-end", gap: 4 }}>
+              {HOME_CASH_FLOW_MONTHS.map((month, index) => {
+                const value = HOME_CASH_FLOW_SAMPLE[index];
+                const barHeight = chartHovered ? Math.max(8, Math.round((value / maxValue) * chartHeight)) : 0;
+                return (
+                  <div
+                    key={month}
+                    style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", height: "100%" }}
+                  >
+                    <div
+                      style={{
+                        width: "72%",
+                        height: barHeight,
+                        borderRadius: "4px 4px 0 0",
+                        background: "#2CA01C",
+                        transition: "height 220ms ease",
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "flex", gap: 4 }}>
+              {HOME_CASH_FLOW_MONTHS.map((month) => (
+                <span
+                  key={month}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    textAlign: "center",
+                    fontFamily: FONT,
+                    fontSize: 9,
+                    lineHeight: "12px",
+                    color: "#859299",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {month}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </HomeWidgetShell>
+  );
+}
+
+function HomePage({ widgetsVisible = true }) {
+  if (!widgetsVisible) return null;
+  return (
+    <div
+      className="canvas-widget-scroll"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        marginTop: 20,
+        display: "flex",
+        flexDirection: "column",
+        gap: 20,
+        minWidth: 0,
+        overflowY: "auto",
+        paddingBottom: 24,
+      }}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          gap: 20,
+          minWidth: 0,
+        }}
+      >
+        <div style={{ gridColumn: "span 2", minWidth: 0 }}>
+          <HomeSalesFunnelWidget />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <HomeBankAccountsWidget />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <HomeProfitLossWidget />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <HomeExpensesWidget />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <HomeCashFlowWidget />
+        </div>
+      </div>
     </div>
   );
 }
@@ -5853,6 +6598,15 @@ function GlobalSearchPagesSectionIcon({ shell }) {
   );
 }
 
+function GlobalSearchResultIconSlot({ children }) {
+  if (!children) return null;
+  return (
+    <span style={{ flexShrink: 0, width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {children}
+    </span>
+  );
+}
+
 function GlobalSearchDefaultSection({ title, sectionIcon, items, shell, focusedIndex, startIndex, onFocusResultIndex, onActivate }) {
   return (
     <div style={{ paddingBottom: 4 }}>
@@ -6141,12 +6895,13 @@ function GlobalNavSearchModal({
                 const isFocused = index === focusedIndex;
                 const sectionTitle = GLOBAL_SEARCH_SECTION_LABELS[section] || "Pages";
                 const indentSection = section === "pages" || section === "reports";
+                const rowAppName = getGlobalSearchRowAppName(section, entry);
                 return (
                   <React.Fragment key={entry.key}>
                     {showHeader ? (
                       <GlobalSearchQuerySectionHeader
                         title={sectionTitle}
-                        sectionIcon={section === "settings" ? null : <GlobalSearchPagesSectionIcon shell={shell} />}
+                        sectionIcon={getGlobalSearchSectionIcon(section, entry, shell)}
                         shell={shell}
                       />
                     ) : null}
@@ -6161,19 +6916,26 @@ function GlobalNavSearchModal({
                       style={{
                         width: "calc(100% - 8px)",
                         margin: "2px 4px",
-                        marginLeft: indentSection ? GLOBAL_SEARCH_SECTION_ROW_INDENT + 4 : 4,
+                        marginLeft: rowAppName ? 4 : (indentSection ? GLOBAL_SEARCH_SECTION_ROW_INDENT + 4 : 4),
                         textAlign: "left",
                       }}
                     >
-                      <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                        <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {highlightQuery ? renderHighlightedText(display.title, highlightQuery, { bold: true }) : display.title}
-                        </span>
-                        {display.subtitle ? (
-                          <span style={{ fontFamily: FONT, fontSize: 11, lineHeight: 1.3, color: shell.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {highlightQuery ? renderHighlightedText(display.subtitle, highlightQuery, { bold: true }) : display.subtitle}
-                          </span>
+                      <span style={{ display: "flex", alignItems: "flex-start", gap: rowAppName ? 8 : 0, minWidth: 0 }}>
+                        {rowAppName ? (
+                          <GlobalSearchResultIconSlot>
+                            <GlobalSearchAppIcon appName={rowAppName} />
+                          </GlobalSearchResultIconSlot>
                         ) : null}
+                        <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
+                          <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {highlightQuery ? renderHighlightedText(display.title, highlightQuery, { bold: true }) : display.title}
+                          </span>
+                          {display.subtitle ? (
+                            <span style={{ fontFamily: FONT, fontSize: 11, lineHeight: 1.3, color: shell.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {highlightQuery ? renderHighlightedText(display.subtitle, highlightQuery, { bold: true }) : display.subtitle}
+                            </span>
+                          ) : null}
+                        </span>
                       </span>
                     </div>
                   </React.Fragment>
@@ -7243,6 +8005,22 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
   );
 }
 
+function NotificationsNavIcon({ active = false, variant = "nav" }) {
+  const shell = useShell();
+  const isHeader = variant === "header";
+  const color = isHeader && shell.isNazgul ? shell.iconActive : navIconColor(active, shell);
+  const opacity = shell.isNazgul ? (isHeader ? 1 : (active ? 1 : 0.78)) : 1;
+  return (
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
+      <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={`0 0 ${NAV_ICON} ${NAV_ICON}`} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
+        <g transform={`translate(${NOTIFICATIONS_THIN_OFFSET_X} ${NOTIFICATIONS_THIN_OFFSET_Y})`}>
+          <path fillRule="evenodd" clipRule="evenodd" d={NOTIFICATIONS_THIN_PATH} fill="currentColor" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 function InboxHeaderButton({ active, onClick }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
@@ -7270,6 +8048,36 @@ function InboxHeaderButton({ active, onClick }) {
       }}
     >
       <InboxNavIcon active={active} variant="header" />
+    </button>
+  );
+}
+
+function NotificationsHeaderButton({ onClick }) {
+  const shell = useShell();
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label="Notifications"
+      style={{
+        width: NAV_ICON + 8,
+        height: NAV_ICON + 8,
+        margin: 0,
+        padding: 4,
+        border: "none",
+        borderRadius: 6,
+        backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        transition: "background-color 150ms ease",
+      }}
+    >
+      <NotificationsNavIcon variant="header" />
     </button>
   );
 }
@@ -10257,6 +11065,31 @@ const GLOBAL_SEARCH_SECTION_LABELS = {
   settings: "Account and settings",
 };
 
+const GLOBAL_SEARCH_SECTION_APP_NAMES = {
+  customers: "Customer Hub",
+  invoices: "Sales & Get Paid",
+};
+
+function getGlobalSearchAppNameForEntry(entry) {
+  if (!entry) return null;
+  if (entry.type === "customer") return GLOBAL_SEARCH_SECTION_APP_NAMES.customers;
+  if (entry.type === "invoice") return GLOBAL_SEARCH_SECTION_APP_NAMES.invoices;
+  if (entry.type === "app" && entry.appName) return entry.appName;
+  return null;
+}
+
+function getGlobalSearchSectionIcon(section, entry, shell) {
+  if (section === "settings") return null;
+  const sectionAppName = GLOBAL_SEARCH_SECTION_APP_NAMES[section];
+  if (sectionAppName) return <GlobalSearchAppIcon appName={sectionAppName} />;
+  return <GlobalSearchPagesSectionIcon shell={shell} />;
+}
+
+function getGlobalSearchRowAppName(section, entry) {
+  if (section === "customers" || section === "invoices") return null;
+  return getGlobalSearchAppNameForEntry(entry);
+}
+
 function findCustomerByName(customerName) {
   return CUSTOMERS_MOCK.find((customer) => customer.name === customerName) || null;
 }
@@ -11555,7 +12388,7 @@ function ProfitAndLossReportSection({ title, items, total, expanded, onToggle })
   return (
     <React.Fragment>
       <tr>
-        <td colSpan={2} style={{ padding: 0, borderBottom: "1px solid #E2E9ED" }}>
+        <td colSpan={2} style={{ padding: 0 }}>
           <button
             type="button"
             onClick={onToggle}
@@ -11577,8 +12410,8 @@ function ProfitAndLossReportSection({ title, items, total, expanded, onToggle })
         </tr>
       )) : null}
       <tr>
-        <td style={{ padding: "8px 16px 8px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }}>{"Total for " + title}</td>
-        <td style={{ padding: "8px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(total)}</td>
+        <td style={{ padding: "8px 16px 8px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", backgroundColor: "#FAFBFC" }}>{"Total for " + title}</td>
+        <td style={{ padding: "8px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", backgroundColor: "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(total)}</td>
       </tr>
     </React.Fragment>
   );
@@ -11873,12 +12706,6 @@ function ProfitAndLossReportPage({ onBack }) {
           <div style={{ marginTop: 4, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#607280" }}>{data.periodLabel}</div>
         </div>
         <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
-          <thead>
-            <tr>
-              <th style={{ width: "70%", padding: "8px 16px", fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#607280", textAlign: "left", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }} />
-              <th style={{ width: "30%", padding: "8px 16px", fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#607280", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }}>Total</th>
-            </tr>
-          </thead>
           <tbody>
             <ProfitAndLossReportSection title="Income" items={data.income.items} total={data.income.total} expanded={expandedSections.income} onToggle={() => toggleSection("income")} />
             <ProfitAndLossReportSection title="Cost of Goods Sold" items={data.cogs.items} total={data.cogs.total} expanded={expandedSections.cogs} onToggle={() => toggleSection("cogs")} />
@@ -12899,8 +13726,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.8.0",
-  b: "1.9.0",
+  a: "1.8.1",
+  b: "1.9.1",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -13193,6 +14020,8 @@ function App({ conceptId = "a" }) {
   const bookmarksNavIconBurstTimerRef = useRef(null);
   const [homeGreetingIntroPlayed, setHomeGreetingIntroPlayed] = useState(false);
   const [homeGreetingIntroInProgress, setHomeGreetingIntroInProgress] = useState(false);
+  const [homeWidgetsVisible, setHomeWidgetsVisible] = useState(true);
+  const [hybridHomeWelcomeIntro, setHybridHomeWelcomeIntro] = useState(false);
   const [customizeModalOpen, setCustomizeModalOpen] = useState(false);
   const [kbShortcuts, setKbShortcuts] = useState(() => ({ ...DEFAULT_KB_SHORTCUTS }));
   const [customizeInitialTab, setCustomizeInitialTab] = useState("navigation");
@@ -14767,6 +15596,13 @@ function App({ conceptId = "a" }) {
     }
     return rows.length > 0;
   };
+  const getConceptBNavL0IsActive = (l0Name) => {
+    if (l0Name === "Bookmarks" && bookmarksFocusActive) return !!shortcutsSelection;
+    if (conceptBSpokeL0 === l0Name) return true;
+    // Home has no spoke panel; keep row active via activeFixed like Concept A.
+    if (!conceptBL0HasSpokePanel(l0Name) && activeFixed === l0Name) return true;
+    return false;
+  };
   const menuActive = !collapsed || panelOpen;
 
   const beginL1Resize = (event) => {
@@ -15816,10 +16652,13 @@ function App({ conceptId = "a" }) {
     return { breadcrumbs: ["Home"], title: "Home" };
   })();
   const showVariantCHomeWidgets = isVariantC && pageHeaderContext.title === "Home";
+  const showHybridHomePage = (isConceptA || isConceptB) && pageHeaderContext.title === "Home";
   const showHomeGreeting = showVariantCHomeWidgets && homeChatTimelineItems.length === 0;
   const showHomeGreetingIntro = showHomeGreeting && homeGreetingIntroInProgress;
   const hideVariantCHomeBreadcrumbRow = isVariantC && pageHeaderContext.title === "Home";
-  const pageBreadcrumbs = hideVariantCHomeBreadcrumbRow ? [] : pageHeaderContext.breadcrumbs;
+  const hideHybridHomeBreadcrumbRow = showHybridHomePage;
+  const hideHomeBreadcrumbRow = hideVariantCHomeBreadcrumbRow || hideHybridHomeBreadcrumbRow;
+  const pageBreadcrumbs = hideHomeBreadcrumbRow ? [] : pageHeaderContext.breadcrumbs;
   const inboxHeaderActive = activeFixed === "Inbox" || !!inboxSelection;
   const handleHeaderInboxClick = () => {
     setProfileSettingsFlyout(false);
@@ -15975,6 +16814,15 @@ function App({ conceptId = "a" }) {
     if (showHomeGreeting) return;
     if (homeGreetingIntroInProgress) setHomeGreetingIntroInProgress(false);
   }, [showHomeGreeting, homeGreetingIntroInProgress]);
+  useEffect(() => {
+    if (!showHybridHomePage) {
+      setHybridHomeWelcomeIntro(false);
+      return;
+    }
+    setHybridHomeWelcomeIntro(true);
+    const finishTimer = window.setTimeout(() => setHybridHomeWelcomeIntro(false), 860);
+    return () => window.clearTimeout(finishTimer);
+  }, [showHybridHomePage]);
 
   const isSnapshotContextStillActive = React.useCallback((l0Name) => {
     if (!l0Name) return false;
@@ -16185,7 +17033,7 @@ function App({ conceptId = "a" }) {
       || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
     const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
     const bookmarksFocusLocksRowInteraction = item.name === "Bookmarks" && bookmarksFocusActive && !collapsed;
-    const conceptBRowActive = isConceptB && conceptBSpokeL0 === item.name;
+    const conceptBRowActive = isConceptB && getConceptBNavL0IsActive(item.name);
     const rowVisualActive = conceptBRowActive || isActive;
     const pinLabel = item.navLabel || item.name;
     const showL0RowPin = pinOptions && !collapsed;
@@ -16213,11 +17061,7 @@ function App({ conceptId = "a" }) {
               : item.iconFn(rowVisualActive)}
             label={itemLabel}
             suppressNativeLabelTitle={isConceptB}
-            isActive={isConceptB
-              ? (item.name === "Bookmarks" && bookmarksFocusActive
-                ? !!shortcutsSelection
-                : conceptBSpokeL0 === item.name)
-              : isActive}
+            isActive={isConceptB ? getConceptBNavL0IsActive(item.name) : isActive}
             suppressActiveBg={isConceptB
               ? (item.name === "Bookmarks" && bookmarksFocusActive && !!shortcutsSelection)
               : suppressL0ActiveBg}
@@ -16361,7 +17205,7 @@ function App({ conceptId = "a" }) {
       dragCursor,
       disableRowHoverBg: isDraggingRow || isHoldingRow,
     });
-    if (isVariantC || collapsed) return row;
+    if (isVariantC) return row;
     const bucket = pinOptions.pinned ? "main" : "overflow";
     const indexInBucket = pinOptions.pinned ? 0 : getReportsOverflowDragIndex();
     const bucketLength = getNavDragBucketLength(bucket);
@@ -16445,9 +17289,7 @@ function App({ conceptId = "a" }) {
     return (
       <span style={{ display: "inline-flex", alignItems: "center", minWidth: 0, maxWidth: "100%" }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{baseLabel}</span>
-        <span
-          style={{ flexShrink: 0, marginLeft: 4, color: shell.isNazgul ? "rgba(232,234,237,0.45)" : "#859299", fontWeight: NAV_L0_FONT_WEIGHT }}
-        >
+        <span className="more-apps-toggle-count" style={{ flexShrink: 0, marginLeft: 4 }}>
           ({hiddenMoreAppsItemCount})
         </span>
       </span>
@@ -18290,7 +19132,7 @@ function App({ conceptId = "a" }) {
                     cursor: "text",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: HEADER_SEARCH_CONTENT_GAP, minWidth: 0, width: "100%" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: HEADER_SEARCH_CONTENT_GAP, minWidth: 0, width: "100%" }}>
                     <div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <GlobalSearchMagnifierIcon shell={shell} size={16} />
                     </div>
@@ -18318,6 +19160,15 @@ function App({ conceptId = "a" }) {
                         )}
                         label="Inbox"
                         onClick={handleHeaderInboxClick}
+                      />
+                      <MoreMenuItem
+                        icon={(
+                          <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <NotificationsNavIcon variant="header" />
+                          </div>
+                        )}
+                        label="Notifications"
+                        onClick={() => {}}
                       />
                       <MoreMenuItem
                         icon={<HeaderIcon src={iconSettings} />}
@@ -18349,6 +19200,9 @@ function App({ conceptId = "a" }) {
                       </Tooltip>
                       <Tooltip label="Inbox" enabled placement="below">
                         <InboxHeaderButton active={inboxHeaderActive} onClick={handleHeaderInboxClick} />
+                      </Tooltip>
+                      <Tooltip label="Notifications" enabled placement="below">
+                        <NotificationsHeaderButton onClick={() => {}} />
                       </Tooltip>
                       <Tooltip label="Settings" enabled={!profileSettingsFlyout} placement="below">
                         <button
@@ -18555,8 +19409,8 @@ function App({ conceptId = "a" }) {
                 />
               ) : null}
               <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden", marginTop: usesNavBrandHeaderLayout ? TOP_ROW_VERTICAL_ANCHOR : 0, marginLeft: conceptBMainCanvasLeftMargin, transition: isConceptB ? ("margin-left " + CONCEPT_B_SPOKE_MOTION_MS + "ms " + CONCEPT_B_SPOKE_MOTION_EASE) : undefined }}>
-              <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : (standardReportDetailTitle ? (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20) : (usesNavBrandHeaderLayout ? 88 : 76)), flexShrink: 0, display: "flex", flexDirection: "column" }}>
-                <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20), display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
+              <div style={{ height: isVariantC ? (hideHomeBreadcrumbRow ? 0 : 20) : (showHybridHomePage ? "auto" : (standardReportDetailTitle ? (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20) : (usesNavBrandHeaderLayout ? 88 : 76))), flexShrink: 0, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: hideHomeBreadcrumbRow ? 0 : (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20), display: hideHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: conceptBShowL1Tabs ? "visible" : "hidden", position: "relative" }}>
                     {conceptBShowL1Tabs ? (
                       <ConceptCL1BreadcrumbTabs
@@ -18697,6 +19551,14 @@ function App({ conceptId = "a" }) {
                   ) : null}
                 </div>
                 {!isVariantC && !standardReportDetailTitle ? (
+                showHybridHomePage ? (
+                <HybridHomeHero
+                  onCustomize={() => openCustomizeModal("navigation")}
+                  widgetsVisible={homeWidgetsVisible}
+                  onToggleWidgetsVisible={() => setHomeWidgetsVisible((prev) => !prev)}
+                  welcomeIntroActive={hybridHomeWelcomeIntro}
+                />
+                ) : (
                 <div style={{ height: 44, marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <div style={{ minWidth: 0, color: shell.textPrimary, fontFamily: FONT, fontWeight: 500, fontSize: 28, lineHeight: "44px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {pageHeaderContext.title}
@@ -18872,6 +19734,7 @@ function App({ conceptId = "a" }) {
                     )}
                   </div>
                 </div>
+                )
                 ) : null}
               </div>
               {showVariantCHomeWidgets ? (
@@ -18960,6 +19823,10 @@ function App({ conceptId = "a" }) {
                   <span style={{ color: "#16587A", fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "22px" }}>
                     {"Expanded view of " + appPageIntentWidget.subItem}
                   </span>
+                </div>
+              ) : showHybridHomePage ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <HomePage widgetsVisible={homeWidgetsVisible} />
                 </div>
               ) : pageHeaderContext.title === "Bank transactions" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
