@@ -144,14 +144,15 @@
   .bookmarks-nav-icon--burst {
     animation: bookmarksNavIconPulse 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
   }
-  @keyframes moreAppsHiddenCountPulse {
-    0% { transform: translateY(3px) scale(1); opacity: 0.7; }
-    42% { transform: translateY(-2px) scale(1.1); opacity: 1; }
-    100% { transform: translateY(0) scale(1); opacity: 1; }
+  .standard-reports-stage {
+    display: flex;
+    width: 200%;
+    height: 100%;
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
   }
-  .more-apps-hidden-count {
-    display: inline-block;
-    animation: moreAppsHiddenCountPulse 480ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  .standard-reports-stage--detail {
+    transform: translateX(-50%);
   }
   .profile-flyout-secondary-chevron {
     opacity: 0;
@@ -4391,7 +4392,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingPinHintLabel = null }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -4413,7 +4414,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
   );
   const useInlineTrailing = trailingBeforeChevron && !collapsed && !!trailingHoverControl;
   const showTrailingPin = trailingHoverControl && (effectiveHovered || forceHoverVisual || trailingHoverPinned || trailingHovered);
-  const inlineTrailingReservePx = useInlineTrailing ? (NAV_ICON + NAV_ROW_PIN_CHEVRON_GAP + NAV_ICON) : 0;
+  const inlineTrailingReservePx = useInlineTrailing ? (NAV_ICON + trailingChevronGap + NAV_ICON) : 0;
   const chevronReserveSpace = !collapsed && !chevronReplacesIcon && !useInlineTrailing && chevronHoverOnly;
   const chevronControl = hasChevron && !chevronReplacesIcon ? (
     <div
@@ -4543,7 +4544,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
       </span>
       {useInlineTrailing ? renderTrailingPinSlot({
         position: "absolute",
-        right: 4 + NAV_ICON + NAV_ROW_PIN_CHEVRON_GAP,
+        right: 4 + NAV_ICON + trailingChevronGap,
         top: "50%",
         transform: "translateY(-50%)",
       }) : null}
@@ -5666,9 +5667,9 @@ function filterAccountSettingsSearchEntries(queryNorm) {
 }
 
 const GLOBAL_SEARCH_DEFAULT_PAGES = [
-  { key: "page:invoices", title: "Invoices", meta: "Last visited at 1:20PM" },
-  { key: "page:bills", title: "Bills", meta: "Last visited yesterday" },
-  { key: "page:bank-transaction", title: "Bank transaction", meta: "Last visited 2 days ago" },
+  { key: "page:invoices", title: "Invoices", meta: "Last visited at 1:20PM", type: "app", appName: "Sales & Get Paid", subItem: "Invoices", section: "Sales & Get Paid" },
+  { key: "page:bills", title: "Bills", meta: "Last visited yesterday", type: "app", appName: "Expenses and Bills", subItem: "Bills", section: "Expenses and Bills" },
+  { key: "page:bank-transaction", title: "Bank transaction", meta: "Last visited 2 days ago", type: "app", appName: "Accounting", subItem: "Bank transactions", section: "Accounting" },
 ];
 const GLOBAL_SEARCH_DEFAULT_ACTIONS = [
   { key: "action:new-invoice", title: "New invoice", meta: "Last visited at 1:20PM" },
@@ -5706,7 +5707,7 @@ function isGlobalSearchChatEntry(entry) {
   return key === GLOBAL_SEARCH_ASK_AI_PROMPT_KEY || key.startsWith("ai:");
 }
 
-function PrototypeConfirmationModal({ open, onClose, title, message, buttonLabel = "Got it" }) {
+function PrototypeConfirmationModal({ open, onClose, title, message, buttonLabel = "Got it", centered = false, headerIcon = null }) {
   if (!open) return null;
   const modal = (
     <div
@@ -5738,11 +5739,14 @@ function PrototypeConfirmationModal({ open, onClose, title, message, buttonLabel
           display: "flex",
           flexDirection: "column",
           gap: 8,
+          alignItems: centered ? "center" : "stretch",
+          textAlign: centered ? "center" : "left",
         }}
       >
+        {headerIcon ? <div style={{ display: "flex", justifyContent: "center", marginBottom: 4, color: TEXT_PRIMARY }}>{headerIcon}</div> : null}
         <div style={{ fontFamily: FONT_DEMI, fontSize: 20, fontWeight: 500, color: TEXT_PRIMARY, lineHeight: 1.3 }}>{title}</div>
-        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, color: TEXT_PRIMARY, lineHeight: 1.4 }}>{message}</div>
-        <div style={{ marginTop: 12, display: "flex", justifyContent: "flex-end" }}>
+        {message ? <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, color: TEXT_PRIMARY, lineHeight: 1.4 }}>{message}</div> : null}
+        <div style={{ marginTop: 12, display: "flex", justifyContent: centered ? "center" : "flex-end", width: centered ? "100%" : undefined }}>
           <button
             type="button"
             onClick={onClose}
@@ -5854,7 +5858,7 @@ function GlobalSearchPagesSectionIcon({ shell }) {
   );
 }
 
-function GlobalSearchDefaultSection({ title, sectionIcon, items, shell, focusedIndex, startIndex, onFocusResultIndex }) {
+function GlobalSearchDefaultSection({ title, sectionIcon, items, shell, focusedIndex, startIndex, onFocusResultIndex, onActivate }) {
   return (
     <div style={{ paddingBottom: 4 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 4px 6px" }}>
@@ -5875,9 +5879,25 @@ function GlobalSearchDefaultSection({ title, sectionIcon, items, shell, focusedI
             shell={shell}
             isFocused={focusedIndex === startIndex + index}
             onMouseEnter={() => { if (typeof onFocusResultIndex === "function") onFocusResultIndex(startIndex + index); }}
+            onActivate={onActivate}
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+function GlobalSearchQuerySectionHeader({ title, sectionIcon, shell }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 4px 6px" }}>
+      {sectionIcon ? (
+        <div style={{ flexShrink: 0, width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center", color: shell.textPrimary }}>
+          {sectionIcon}
+        </div>
+      ) : null}
+      <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: shell.textPrimary }}>
+        {title}
+      </span>
     </div>
   );
 }
@@ -5988,7 +6008,6 @@ function GlobalNavSearchModal({
   const panelWidth = barWidth + (MODAL_BAR_INSET_X * 2);
   const maxPanelHeight = Math.min(480, window.innerHeight - panelTop - 24);
   const trimmedQuery = (query || "").trim();
-  const searchBarContentCentered = !trimmedQuery;
   const panelBg = shell.isNazgul ? "#1A1D21" : "#FFFFFF";
   const panelBorder = shell.borderPrimaryStroke || (shell.isNazgul ? "rgba(255,255,255,0.18)" : "#21262A");
   const dividerColor = shell.isNazgul ? "rgba(255,255,255,0.08)" : "#EEF2F4";
@@ -6039,7 +6058,7 @@ function GlobalNavSearchModal({
             boxSizing: "border-box",
             display: "flex",
             alignItems: "center",
-            justifyContent: searchBarContentCentered ? "center" : "flex-start",
+            justifyContent: "flex-start",
             gap: HEADER_SEARCH_CONTENT_GAP,
             paddingLeft: 8,
             paddingRight: 8,
@@ -6061,8 +6080,8 @@ function GlobalNavSearchModal({
             placeholder={placeholder}
             aria-label={placeholder}
             style={{
-              flex: searchBarContentCentered ? "0 1 auto" : 1,
-              minWidth: searchBarContentCentered ? 0 : 0,
+              flex: 1,
+              minWidth: 0,
               border: "none",
               outline: "none",
               background: "transparent",
@@ -6071,7 +6090,7 @@ function GlobalNavSearchModal({
               fontWeight: 400,
               lineHeight: 1.3,
               color: shell.textPrimary,
-              textAlign: searchBarContentCentered ? "center" : "left",
+              textAlign: "left",
             }}
           />
           {query ? (
@@ -6106,7 +6125,7 @@ function GlobalNavSearchModal({
         <div ref={resultsViewportRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: "4px 12px 12px", borderTop: trimmedQuery ? ("1px solid " + dividerColor) : "none", marginTop: trimmedQuery ? 4 : 0 }}>
           {!trimmedQuery ? (
             <>
-              <GlobalSearchDefaultSection title="Pages" sectionIcon={<GlobalSearchPagesSectionIcon shell={shell} />} items={GLOBAL_SEARCH_DEFAULT_PAGES} shell={shell} focusedIndex={focusedIndex} startIndex={0} onFocusResultIndex={onFocusResultIndex} />
+              <GlobalSearchDefaultSection title="Pages" sectionIcon={<GlobalSearchPagesSectionIcon shell={shell} />} items={GLOBAL_SEARCH_DEFAULT_PAGES} shell={shell} focusedIndex={focusedIndex} startIndex={0} onFocusResultIndex={onFocusResultIndex} onActivate={onSelectResult} />
               <GlobalSearchDefaultSection title="Actions" sectionIcon={<CreateNavMarkIcon />} items={GLOBAL_SEARCH_DEFAULT_ACTIONS} shell={shell} focusedIndex={focusedIndex} startIndex={GLOBAL_SEARCH_DEFAULT_PAGES.length} onFocusResultIndex={onFocusResultIndex} />
             </>
           ) : resultEntries.length === 0 ? (
@@ -6114,39 +6133,54 @@ function GlobalNavSearchModal({
               No results found
             </div>
           ) : (
-            resultEntries.map((entry, index) => {
-              const display = getEntryDisplay(entry);
-              const highlightQuery = trimmedQuery ? query : "";
-              const isFocused = index === focusedIndex;
-              return (
-                <div
-                  key={entry.key}
-                  role="button"
-                  tabIndex={-1}
-                  data-global-search-result-key={entry.key}
-                  className={"profile-flyout-row-btn global-nav-search-result" + (isFocused ? " global-nav-search-result--focused" : "")}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => { if (typeof onFocusResultIndex === "function") onFocusResultIndex(index); }}
-                  onClick={() => onSelectResult(entry)}
-                  style={{
-                    width: "calc(100% - 8px)",
-                    margin: "2px 4px",
-                    textAlign: "left",
-                  }}
-                >
-                  <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                    <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {highlightQuery ? renderHighlightedText(display.title, highlightQuery, { bold: true }) : display.title}
-                    </span>
-                    {display.subtitle ? (
-                      <span style={{ fontFamily: FONT, fontSize: 11, lineHeight: 1.3, color: shell.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {highlightQuery ? renderHighlightedText(display.subtitle, highlightQuery, { bold: true }) : display.subtitle}
-                      </span>
+            (() => {
+              let lastSection = null;
+              return resultEntries.map((entry, index) => {
+                const section = entry.type === "settings" ? "settings" : "pages";
+                const showHeader = section !== lastSection;
+                lastSection = section;
+                const display = getEntryDisplay(entry);
+                const highlightQuery = trimmedQuery ? query : "";
+                const isFocused = index === focusedIndex;
+                return (
+                  <React.Fragment key={entry.key}>
+                    {showHeader ? (
+                      <GlobalSearchQuerySectionHeader
+                        title={section === "settings" ? "Account and settings" : "Pages"}
+                        sectionIcon={section === "settings" ? null : <GlobalSearchPagesSectionIcon shell={shell} />}
+                        shell={shell}
+                      />
                     ) : null}
-                  </span>
-                </div>
-              );
-            })
+                    <div
+                      role="button"
+                      tabIndex={-1}
+                      data-global-search-result-key={entry.key}
+                      className={"profile-flyout-row-btn global-nav-search-result" + (isFocused ? " global-nav-search-result--focused" : "")}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseEnter={() => { if (typeof onFocusResultIndex === "function") onFocusResultIndex(index); }}
+                      onClick={() => onSelectResult(entry)}
+                      style={{
+                        width: "calc(100% - 8px)",
+                        margin: "2px 4px",
+                        marginLeft: section === "pages" ? GLOBAL_SEARCH_SECTION_ROW_INDENT + 4 : 4,
+                        textAlign: "left",
+                      }}
+                    >
+                      <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                        <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {highlightQuery ? renderHighlightedText(display.title, highlightQuery, { bold: true }) : display.title}
+                        </span>
+                        {display.subtitle ? (
+                          <span style={{ fontFamily: FONT, fontSize: 11, lineHeight: 1.3, color: shell.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {highlightQuery ? renderHighlightedText(display.subtitle, highlightQuery, { bold: true }) : display.subtitle}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                  </React.Fragment>
+                );
+              });
+            })()
           )}
         </div>
         <div style={{ flexShrink: 0, borderTop: "1px solid " + dividerColor, padding: "8px 12px 12px" }}>
@@ -8968,7 +9002,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
           </div>
         );
       })()}
-      <div style={{ padding: (label === "Bookmarks" ? "0 0 6px" : "6px 0"), overflowY: "visible", overflowX: "hidden", flex: "unset", minHeight: "auto" }}>
+      <div style={{ padding: (label === "Bookmarks" ? 0 : "6px 0"), overflowY: "visible", overflowX: "hidden", flex: "unset", minHeight: "auto" }}>
         {items.map((entry, entryIndex) => (
           entry.isDivider ? (
             <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
@@ -9059,43 +9093,39 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
             </button>
           )
         ))}
-        {label === "Bookmarks" ? (
-          <>
-            {items.some((entry) => !entry.isSectionTitle) ? (
-              <div aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, marginTop: 2 }} />
-            ) : null}
-            <button
-              type="button"
-              onClick={() => { onClose(); if (typeof onAddBookmark === "function") onAddBookmark(); }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "flex-start",
-                gap: 8,
-                width: "100%",
-                boxSizing: "border-box",
-                border: "none",
-                background: "transparent",
-                cursor: "pointer",
-                fontFamily: FONT,
-                fontSize: 13,
-                fontWeight: 400,
-                lineHeight: 1.35,
-                color: shell.textPrimary,
-                padding: "8px 14px",
-                marginTop: 8,
-                textAlign: "left",
-              }}
-              className="profile-flyout-row-btn"
-            >
-              <span style={{ height: NAV_ICON, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
-                <AddShortcutPlusIcon size={12} />
-              </span>
-              <span style={{ minWidth: 0, flex: 1, textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Add new</span>
-            </button>
-          </>
-        ) : null}
       </div>
+      {label === "Bookmarks" ? (
+        <div style={{ padding: "12px 14px", borderTop: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
+          <button
+            type="button"
+            onClick={() => { onClose(); if (typeof onAddBookmark === "function") onAddBookmark(); }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              width: "100%",
+              boxSizing: "border-box",
+              border: "none",
+              background: "transparent",
+              cursor: "pointer",
+              fontFamily: FONT,
+              fontSize: NAV_L0_FONT_SIZE,
+              fontWeight: 400,
+              lineHeight: NAV_LABEL_LINE_HEIGHT,
+              color: shell.textPrimary,
+              padding: 0,
+              margin: 0,
+              textAlign: "left",
+            }}
+            className="profile-flyout-row-btn"
+          >
+            <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 0 }} aria-hidden>
+              <AddShortcutPlusIcon size={12} />
+            </span>
+            <span style={{ minWidth: 0, flex: 1, textAlign: "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Add new</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 
@@ -10512,6 +10542,850 @@ function CustomersPage() {
   );
 }
 
+const STANDARD_REPORT_DETAIL_ROUTES = {
+  "Profit and Loss": "profit-and-loss",
+};
+
+function formatReportCurrency(value) {
+  return "$" + value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+const PROFIT_AND_LOSS_REPORT_DATA = {
+  periodLabel: "January 1-July 28, 2026",
+  income: {
+    items: [
+      { label: "ADU Construction Revenue", amount: 2053450.60 },
+      { label: "Change Order Revenue", amount: 96800.00 },
+      { label: "Custom Home Construction Revenue", amount: 802766.11 },
+      { label: "Design Services Revenue", amount: 153645.75 },
+      { label: "Financing Revenue", amount: 240318.50 },
+      { label: "New Construction Revenue", amount: 12743.99 },
+      { label: "Planning Services Revenue", amount: 516299.60 },
+    ],
+    total: 3876030.55,
+  },
+  cogs: {
+    items: [
+      { label: "Direct Labor", amount: 198420.15 },
+      { label: "Electrical Materials", amount: 84210.44 },
+      { label: "HVAC Materials", amount: 62105.88 },
+      { label: "Plumbing Materials", amount: 55890.22 },
+      { label: "Framing Materials", amount: 112340.50 },
+      { label: "Drywall Materials", amount: 48620.33 },
+      { label: "Flooring Materials", amount: 73440.10 },
+      { label: "Roofing Materials", amount: 91205.75 },
+      { label: "Subcontractor - Electrical", amount: 65430.20 },
+      { label: "Subcontractor - HVAC", amount: 58910.45 },
+      { label: "Subcontractor - Plumbing", amount: 47280.60 },
+      { label: "Subcontractor - Framing", amount: 88640.33 },
+      { label: "Equipment Rental", amount: 24550.70 },
+    ],
+    total: 1009041.65,
+  },
+  grossProfit: 2866988.90,
+  expenses: {
+    items: [
+      { label: "Bad Debt Expense", amount: 1240.00 },
+      { label: "Bank Service Charges", amount: 890.45 },
+      { label: "Dues & Subscriptions", amount: 4200.00 },
+      { label: "Insurance", amount: 28450.80 },
+      { label: "Legal & Professional Fees", amount: 18600.00 },
+      { label: "Marketing", amount: 32480.55 },
+      { label: "Meals & Entertainment", amount: 2140.30 },
+      { label: "Office Supplies", amount: 3890.15 },
+      { label: "Payroll Taxes", amount: 45210.40 },
+      { label: "Rent", amount: 52800.00 },
+      { label: "Repairs & Maintenance", amount: 6740.25 },
+      { label: "Salaries & Wages", amount: 168420.60 },
+      { label: "Software & Apps", amount: 9840.00 },
+      { label: "Telephone", amount: 3120.50 },
+      { label: "Travel", amount: 8740.88 },
+      { label: "Utilities", amount: 6894.00 },
+    ],
+    total: 414657.88,
+  },
+  netOperatingIncome: 2452331.02,
+  otherIncome: {
+    items: [
+      { label: "Late Fee Income", amount: 12840.00 },
+      { label: "Other Income", amount: 335271.74 },
+    ],
+    total: 348111.74,
+  },
+  netIncome: 2800442.76,
+};
+
+function ProfitAndLossFilterSelect({ label, value, width = 160 }) {
+  return (
+    <label style={{ display: "flex", flexDirection: "column", gap: label ? 4 : 0, minWidth: 0 }}>
+      {label ? <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>{label}</span> : null}
+      <div style={{ height: 32, boxSizing: "border-box", padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: width }}>
+        <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#2B3135", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+          <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+    </label>
+  );
+}
+
+function ProfitAndLossReportSection({ title, items, total, expanded, onToggle }) {
+  return (
+    <React.Fragment>
+      <tr>
+        <td colSpan={2} style={{ padding: 0, borderBottom: "1px solid #E2E9ED" }}>
+          <button
+            type="button"
+            onClick={onToggle}
+            style={{ width: "100%", border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", boxSizing: "border-box", textAlign: "left" }}
+          >
+            <span style={{ width: 12, height: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#425B68", transform: expanded ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 150ms ease" }}>
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135" }}>{title}</span>
+          </button>
+        </td>
+      </tr>
+      {expanded ? items.map((item) => (
+        <tr key={title + ":" + item.label}>
+          <td style={{ padding: "6px 16px 6px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", borderBottom: "1px solid #F3F5F7" }}>{item.label}</td>
+          <td style={{ padding: "6px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", textAlign: "right", borderBottom: "1px solid #F3F5F7", whiteSpace: "nowrap" }}>{formatReportCurrency(item.amount)}</td>
+        </tr>
+      )) : null}
+      <tr>
+        <td style={{ padding: "8px 16px 8px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }}>{"Total for " + title}</td>
+        <td style={{ padding: "8px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(total)}</td>
+      </tr>
+    </React.Fragment>
+  );
+}
+
+function ProfitAndLossSummaryRow({ label, amount, emphasized = false }) {
+  return (
+    <tr>
+      <td style={{ padding: "10px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", borderBottom: "1px solid #E2E9ED", backgroundColor: emphasized ? "#F0F2F5" : "#FAFBFC" }}>{label}</td>
+      <td style={{ padding: "10px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: emphasized ? "#F0F2F5" : "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(amount)}</td>
+    </tr>
+  );
+}
+
+function ProfitAndLossRefreshIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14.6 3.5V7.4H10.7" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ProfitAndLossExportIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 4.25V11.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      <path d="M7.5 7L10 4.25L12.5 7" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5.5 11.5H14.5C15.05 11.5 15.5 11.95 15.5 12.5V15.5C15.5 16.05 15.05 16.5 14.5 16.5H5.5C4.95 16.5 4.5 16.05 4.5 15.5V12.5C4.5 11.95 4.95 11.5 5.5 11.5Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ProfitAndLossPrintIcon({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M6.25 3.75H13.75V5.75H6.25V3.75Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M4.75 7.25H15.25C15.94 7.25 16.5 7.81 16.5 8.5V11.75C16.5 12.44 15.94 13 15.25 13H4.75C4.06 13 3.5 12.44 3.5 11.75V8.5C3.5 7.81 4.06 7.25 4.75 7.25Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M6.25 13H13.75V16.25H6.25V13Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+      <circle cx="13.75" cy="9.5" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ProfitAndLossToolbarIcon({ children, label, onClick = null, tooltipEnabled = true }) {
+  const button = (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      style={{ width: 32, height: 32, padding: 0, border: "none", borderRadius: 4, background: "transparent", cursor: "pointer", color: "#2B3135", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+    >
+      {children}
+    </button>
+  );
+  if (!tooltipEnabled) return button;
+  return (
+    <Tooltip label={label} enabled={true} placement="below">
+      {button}
+    </Tooltip>
+  );
+}
+
+function ProfitAndLossOverflowMenu() {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const menuItems = ["Schedule report", "Add to management reports", "Switch to classic view"];
+  useEffect(() => {
+    if (!open) return;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, [open]);
+  return (
+    <div ref={rootRef} style={{ position: "relative", flexShrink: 0 }}>
+      <Tooltip label="More" enabled={!open} placement="below">
+        <button
+          type="button"
+          aria-label="More"
+          aria-expanded={open}
+          aria-haspopup="menu"
+          onClick={() => setOpen((prev) => !prev)}
+          style={{ width: 32, height: 32, padding: 0, border: "none", borderRadius: 4, background: "transparent", cursor: "pointer", color: "#2B3135", display: "flex", alignItems: "center", justifyContent: "center" }}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="5" r="1" fill="currentColor" />
+            <circle cx="10" cy="10" r="1" fill="currentColor" />
+            <circle cx="10" cy="15" r="1" fill="currentColor" />
+          </svg>
+        </button>
+      </Tooltip>
+      {open ? (
+        <div
+          role="menu"
+          style={{
+            position: "absolute",
+            top: "100%",
+            right: 0,
+            marginTop: 4,
+            minWidth: 232,
+            zIndex: 300,
+            backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+            border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+            borderRadius: 6,
+            boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+            padding: "6px 0",
+            overflow: "hidden",
+          }}
+        >
+          {menuItems.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="profile-flyout-row-btn"
+              style={{
+                display: "block",
+                width: "100%",
+                boxSizing: "border-box",
+                border: "none",
+                background: "transparent",
+                cursor: "pointer",
+                fontFamily: FONT,
+                fontSize: 13,
+                fontWeight: 400,
+                lineHeight: "20px",
+                color: shell.textPrimary,
+                padding: "8px 14px",
+                textAlign: "left",
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ProfitAndLossReportSecondaryButton({ children, onClick = null }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        height: 32,
+        padding: "0 12px",
+        borderRadius: 6,
+        border: "1px solid " + PRIMARY_BTN_BG,
+        background: "#FFFFFF",
+        color: PRIMARY_BTN_BG,
+        fontFamily: FONT,
+        fontSize: 13,
+        fontWeight: 400,
+        lineHeight: "20px",
+        cursor: "pointer",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        flexShrink: 0,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ProfitAndLossReportPage({ onBack }) {
+  const shell = useShell();
+  const [accountingMethod, setAccountingMethod] = useState("accrual");
+  const [expandedSections, setExpandedSections] = useState({ income: true, cogs: true, expenses: true, otherIncome: true });
+  const [printModalOpen, setPrintModalOpen] = useState(false);
+  const data = PROFIT_AND_LOSS_REPORT_DATA;
+  const toggleSection = (key) => setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  const filterFieldStyle = { height: 32, boxSizing: "border-box", padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#2B3135", minWidth: 0 };
+  return (
+    <React.Fragment>
+      <PrototypeConfirmationModal
+        open={printModalOpen}
+        onClose={() => setPrintModalOpen(false)}
+        title="Report printed"
+        centered
+        headerIcon={<ProfitAndLossPrintIcon size={40} />}
+      />
+      <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", paddingBottom: 24 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 24, flexWrap: "nowrap", minWidth: 0 }}>
+        <button
+          type="button"
+          onClick={onBack}
+          style={{ border: "none", background: "transparent", padding: 0, margin: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#16587A", flexShrink: 0 }}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M8.75 2.75L4.5 7L8.75 11.25" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Back to standard reports
+        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0, whiteSpace: "nowrap" }}>
+          {["Video Tour", "New updates", "Learn more", "Give feedback"].map((label) => (
+            <button key={label} type="button" style={{ border: "none", background: "transparent", padding: 0, margin: 0, cursor: "pointer", fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#607280" }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ background: shell.isNazgul ? shell.canvasBg : "#FFFFFF", padding: "0 0 12px", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+          <ProfitAndLossFilterSelect label="Report period" value="This year to date" width={150} />
+          <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>From</span>
+            <input readOnly value="01/01/2026" style={{ ...filterFieldStyle, width: 120 }} />
+          </label>
+          <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>To</span>
+            <input readOnly value="07/28/2026" style={{ ...filterFieldStyle, width: 120 }} />
+          </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>Accounting method</span>
+            <div style={{ display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: 32, padding: 2, border: "1px solid #D5DEE3", borderRadius: 8, background: "#FFFFFF" }}>
+              {["cash", "accrual"].map((method) => {
+                const active = accountingMethod === method;
+                return (
+                  <button
+                    key={method}
+                    type="button"
+                    onClick={() => setAccountingMethod(method)}
+                    style={{ height: 28, padding: "0 14px", border: "none", borderRadius: 6, cursor: "pointer", fontFamily: FONT, fontSize: 13, fontWeight: active ? 500 : 400, lineHeight: "20px", background: active ? "#E8ECEF" : "transparent", color: active ? "#2B3135" : "#425B68", textTransform: "capitalize", boxShadow: active ? "0 1px 2px rgba(33,38,42,0.06)" : "none" }}
+                  >
+                    {method}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <ProfitAndLossFilterSelect label="Display columns by" value="Total" width={120} />
+          <ProfitAndLossFilterSelect label="Compare to" value="Select Period" width={140} />
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            <ProfitAndLossReportSecondaryButton>
+              Customize
+            </ProfitAndLossReportSecondaryButton>
+            <button type="button" style={{ height: 32, padding: "0 14px", borderRadius: 6, border: "none", background: PRIMARY_BTN_BG, color: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>
+              Save As
+            </button>
+          </div>
+        </div>
+      </div>
+      <div style={{ border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
+        <div style={{ padding: "8px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid #E2E9ED" }}>
+          <ProfitAndLossFilterSelect label="" value="Compact | 100%" width={130} />
+          <div style={{ display: "flex", alignItems: "center", gap: 2, marginLeft: "auto" }}>
+            <ProfitAndLossToolbarIcon label="Refresh">
+              <ProfitAndLossRefreshIcon />
+            </ProfitAndLossToolbarIcon>
+            <ProfitAndLossToolbarIcon label="Email">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3.5" y="5.5" width="13" height="9" rx="1.2" stroke="currentColor" strokeWidth="1.25" />
+                <path d="M4 6.5L10 11L16 6.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </ProfitAndLossToolbarIcon>
+            <ProfitAndLossToolbarIcon label="Print" onClick={() => setPrintModalOpen(true)}>
+              <ProfitAndLossPrintIcon />
+            </ProfitAndLossToolbarIcon>
+            <ProfitAndLossToolbarIcon label="Export">
+              <ProfitAndLossExportIcon />
+            </ProfitAndLossToolbarIcon>
+            <ProfitAndLossOverflowMenu />
+          </div>
+        </div>
+        <div style={{ padding: "20px 16px 12px", textAlign: "center", borderBottom: "1px solid #E2E9ED" }}>
+          <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 600, lineHeight: "28px", color: "#2B3135" }}>Profit and Loss</div>
+          <div style={{ marginTop: 4, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#607280" }}>{data.periodLabel}</div>
+        </div>
+        <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+          <thead>
+            <tr>
+              <th style={{ width: "70%", padding: "8px 16px", fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#607280", textAlign: "left", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }} />
+              <th style={{ width: "30%", padding: "8px 16px", fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#607280", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: "#FAFBFC" }}>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ProfitAndLossReportSection title="Income" items={data.income.items} total={data.income.total} expanded={expandedSections.income} onToggle={() => toggleSection("income")} />
+            <ProfitAndLossReportSection title="Cost of Goods Sold" items={data.cogs.items} total={data.cogs.total} expanded={expandedSections.cogs} onToggle={() => toggleSection("cogs")} />
+            <ProfitAndLossSummaryRow label="Gross Profit" amount={data.grossProfit} />
+            <ProfitAndLossReportSection title="Expenses" items={data.expenses.items} total={data.expenses.total} expanded={expandedSections.expenses} onToggle={() => toggleSection("expenses")} />
+            <ProfitAndLossSummaryRow label="Net Operating Income" amount={data.netOperatingIncome} />
+            <ProfitAndLossReportSection title="Other Income" items={data.otherIncome.items} total={data.otherIncome.total} expanded={expandedSections.otherIncome} onToggle={() => toggleSection("otherIncome")} />
+            <ProfitAndLossSummaryRow label="Net Income" amount={data.netIncome} emphasized />
+          </tbody>
+        </table>
+        <div style={{ padding: "12px 16px", borderTop: "1px solid #E2E9ED", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <button type="button" style={{ border: "none", background: "transparent", padding: 0, margin: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#16587A" }}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            Add note
+          </button>
+          <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "16px", color: "#859299" }}>
+            Tuesday, July 28, 2026 04:29 PM GMT-07:00
+          </span>
+        </div>
+      </div>
+    </div>
+    </React.Fragment>
+  );
+}
+
+const STANDARD_REPORTS_INITIAL_FAVORITES = [
+  "Accounts receivable aging summary",
+  "Balance Sheet",
+  "Profit and Loss",
+];
+
+const STANDARD_REPORTS_SECTIONS = [
+  {
+    id: "favorites",
+    title: "Favorites",
+    columns: [
+      ["Accounts receivable aging summary", "Balance Sheet", "Profit and Loss"],
+    ],
+  },
+  {
+    id: "business-overview",
+    title: "Business overview",
+    columns: [
+      ["Audit Log", "Balance Sheet", "Balance Sheet Comparison", "Balance Sheet Detail", "Balance Sheet Summary", "Statement of Cash Flows", "Business Snapshot", "Profit and Loss"],
+      ["Profit and Loss by Customer", "Profit and Loss by Month", "Profit and Loss by Tag Group", "Profit and Loss Comparison", "Profit and Loss Detail", "Profit and Loss as % of total income", "Profit and Loss year-to-date comparison", "Quarterly Profit and Loss Summary"],
+    ],
+  },
+  {
+    id: "who-owes-you",
+    title: "Who owes you",
+    columns: [
+      ["Accounts receivable aging summary", "Accounts receivable aging detail", "Collections Report", "Customer Balance Summary", "Customer Balance Detail", "Invoice List"],
+      ["Invoices and Received Payments", "Open Invoices", "Statement List", "Terms List", "Unbilled charges", "Unbilled time"],
+    ],
+  },
+  {
+    id: "projects",
+    title: "Projects",
+    columns: [["Project Profitability Summary"]],
+  },
+  {
+    id: "inventory",
+    title: "Inventory",
+    columns: [
+      ["Inventory Valuation Detail", "Inventory Valuation Summary", "Open Purchase Order Detail"],
+      ["Open Purchase Order List", "Physical Inventory Worksheet", "Inventory Status"],
+    ],
+  },
+  {
+    id: "sales-and-customers",
+    title: "Sales and customers",
+    columns: [
+      ["Sales by Customer Type Detail", "Estimates & Progress Invoicing Summary by Customer", "Customer Contact List", { label: "Income by Customer Summary", hasInfo: true }, "Customer Phone List", "Sales by Customer Summary", "Sales by Customer Detail", "Deposit Detail"],
+      ["Estimates by Customer", "Product/Service List", "Sales by Product/Service Summary", "Sales by Product/Service Detail", "Payment Method List", "Time Activities by Customer Detail", "Transaction List by Customer", "Transaction List by Tag Group"],
+    ],
+  },
+  {
+    id: "what-you-owe",
+    title: "What you owe",
+    columns: [
+      ["Accounts payable aging summary", "Accounts payable aging detail", "Bills and Applied Payments", "Bill Payment List", "1099 Contractor Balance Detail"],
+      ["1099 Contractor Balance Summary", "Unpaid Bills", "Vendor Balance Summary", "Vendor Balance Detail"],
+    ],
+  },
+  {
+    id: "expenses-and-vendors",
+    title: "Expenses and vendors",
+    columns: [
+      ["Check Detail", "1099 Transaction Detail Report", "Purchases by Product/Service Detail", "Purchase List", "Transaction List by Vendor"],
+      ["Purchases by Vendor Detail", "Vendor Contact List", "Expenses by Vendor Summary", "Vendor Phone List"],
+    ],
+  },
+  {
+    id: "employees",
+    title: "Employees",
+    columns: [
+      ["Employee Contact List", "Recent/Edited Time Activities", "Time Activities by Employee Detail"],
+      [],
+    ],
+  },
+  {
+    id: "for-my-accountant",
+    title: "For my accountant",
+    columns: [
+      ["Account List", "Balance Sheet", "Balance Sheet Comparison", "Balance Sheet Detail", "Balance Sheet Summary", "Statement of Cash Flows", "Invalid Journal Transactions", "General Ledger", "General Ledger List", "Journal", "Recurring Template List"],
+      ["Profit and Loss", "Profit and Loss by Tag Group", "Profit and Loss Comparison", "Recent Transactions", "Reconciliation Reports", "Trial Balance", "Adjusted Trial Balance", "Transaction Detail by Account", "Transaction List by Date", "Transaction List with Splits"],
+    ],
+  },
+  {
+    id: "payroll",
+    title: "Payroll",
+    payrollLearnMore: true,
+    headerLink: "Payroll reports now in Custom reports >",
+    columns: [
+      ["Employee Contact List", "Recent/Edited Time Activities", "Time Activities by Employee Detail"],
+    ],
+  },
+  {
+    id: "time",
+    title: "Time",
+    newBadge: true,
+    columns: [
+      ["Timesheet Detail by Employee", "Time Summary by Pay Type"],
+    ],
+  },
+];
+
+function normalizeGlobalSearchText(value) {
+  return (value || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/\btxns?\b/g, " transactions")
+    .replace(/\binv\b/g, " invoice ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buildGlobalNavSearchPageIndex() {
+  const pages = [];
+  const push = (entry) => pages.push(entry);
+  const slug = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+  push({ key: "page:home", type: "home", title: "Home", section: "Home" });
+
+  appStoreNavItems.forEach((name) => {
+    push({ key: "page:app-store:" + slug(name), type: "app-store", title: name, section: "App Store" });
+  });
+
+  inboxNavItems.forEach((name) => {
+    push({ key: "page:inbox:" + slug(name), type: "inbox", title: name, section: "Inbox" });
+  });
+
+  reportsNavConfig.forEach((entry) => {
+    if (!entry.children) {
+      push({ key: "page:report:" + slug(entry.name), type: "report", title: entry.name, section: "Reports", reportL1: entry.name });
+      return;
+    }
+    push({ key: "page:report:" + slug(entry.name), type: "report", title: entry.name, section: "Reports", reportL1: entry.name });
+    entry.children.forEach((child) => {
+      push({
+        key: "page:report:" + slug(entry.name) + ":" + slug(child),
+        type: "report",
+        title: child,
+        section: "Reports · " + entry.name,
+        reportL1: entry.name,
+        reportL2: child,
+      });
+    });
+  });
+
+  const seenStandardReports = new Set();
+  STANDARD_REPORTS_SECTIONS.forEach((section) => {
+    section.columns.forEach((column) => {
+      column.forEach((item) => {
+        const label = typeof item === "string" ? item : item.label;
+        if (!label || seenStandardReports.has(label)) return;
+        seenStandardReports.add(label);
+        push({
+          key: "page:standard-report:" + slug(label),
+          type: "standard-report",
+          title: label,
+          section: "Reports · Standard reports",
+          standardReportTitle: label,
+          hasDetail: !!STANDARD_REPORT_DETAIL_ROUTES[label],
+        });
+      });
+    });
+  });
+
+  APP_L0_NAMES.forEach((appName) => {
+    appSubItemsWithDefault(appName).forEach((subItem) => {
+      push({
+        key: "page:app:" + slug(appName) + ":" + slug(subItem),
+        type: "app",
+        title: subItem,
+        section: appName,
+        appName,
+        subItem,
+      });
+    });
+  });
+
+  return pages;
+}
+
+const GLOBAL_NAV_SEARCH_PAGE_INDEX = buildGlobalNavSearchPageIndex();
+
+function filterGlobalNavSearchPages(queryNorm) {
+  if (!queryNorm) return [];
+  return GLOBAL_NAV_SEARCH_PAGE_INDEX.filter((entry) => {
+    const haystack = normalizeGlobalSearchText([entry.title, entry.section, entry.searchTerms].filter(Boolean).join(" "));
+    return haystack.includes(queryNorm);
+  });
+}
+
+function ReportFavoriteStarIcon({ active, size = 14 }) {
+  const color = active ? PRIMARY_BTN_BG : "#859299";
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path
+        d="M7 1.75L8.655 5.103L12.355 5.64L9.678 8.252L10.31 11.94L7 10.2L3.69 11.94L4.322 8.252L1.645 5.64L5.345 5.103L7 1.75Z"
+        stroke={color}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill={active ? color : "none"}
+      />
+    </svg>
+  );
+}
+
+function ReportRowKebabIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <circle cx="7" cy="3" r="1" fill="currentColor" />
+      <circle cx="7" cy="7" r="1" fill="currentColor" />
+      <circle cx="7" cy="11" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ReportInfoIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+      <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.1" />
+      <path d="M7 6.25V9.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <circle cx="7" cy="4.35" r="0.65" fill="currentColor" />
+    </svg>
+  );
+}
+
+function StandardReportRow({ report, isFavorite, onToggleFavorite, onReportClick }) {
+  const shell = useShell();
+  const [hovered, setHovered] = useState(false);
+  const label = typeof report === "string" ? report : report.label;
+  const hasInfo = typeof report === "object" && report.hasInfo;
+  const isClickable = typeof onReportClick === "function" && !!STANDARD_REPORT_DETAIL_ROUTES[label];
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={isClickable ? () => onReportClick(label) : undefined}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        minHeight: 36,
+        padding: "0 16px",
+        boxSizing: "border-box",
+        borderBottom: "1px solid #F3F5F7",
+        backgroundColor: hovered ? (shell.isNazgul ? "rgba(255,255,255,0.04)" : "#F8FAFB") : "transparent",
+        transition: "background-color 120ms ease",
+        cursor: isClickable ? "pointer" : "default",
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: shell.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {label}
+        </span>
+        {hasInfo ? <ReportInfoIcon /> : null}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+        <button
+          type="button"
+          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          onClick={(event) => { event.stopPropagation(); onToggleFavorite(); }}
+          style={{ width: 28, height: 28, padding: 0, margin: 0, border: "none", borderRadius: 4, background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "#859299" }}
+        >
+          <ReportFavoriteStarIcon active={isFavorite} />
+        </button>
+        <button
+          type="button"
+          aria-label={"More actions for " + label}
+          onClick={(event) => event.stopPropagation()}
+          style={{ width: 28, height: 28, padding: 0, margin: 0, border: "none", borderRadius: 4, background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "#859299" }}
+        >
+          <ReportRowKebabIcon />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StandardReportSectionCard({ section, favorites, onToggleFavorite, onReportClick, expanded, onToggleExpanded }) {
+  const shell = useShell();
+  const activeColumns = section.columns.filter((column) => column.length > 0);
+  const isTwoColumn = activeColumns.length > 1;
+  const getReportLabel = (report) => (typeof report === "string" ? report : report.label);
+  return (
+    <div style={{ border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", flexShrink: 0 }}>
+      <button
+        type="button"
+        onClick={onToggleExpanded}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          border: "none",
+          background: "transparent",
+          cursor: "pointer",
+          padding: "12px 16px",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          textAlign: "left",
+        }}
+      >
+        <span style={{ width: 16, height: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: shell.textPrimary, transform: expanded ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 150ms ease" }}>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 14, fontWeight: 600, lineHeight: "20px", color: shell.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {section.title}
+        </span>
+        {section.newBadge ? (
+          <span style={{ flexShrink: 0, padding: "1px 6px", borderRadius: 4, backgroundColor: "#E64783", color: "#FFFFFF", fontFamily: FONT, fontSize: 10, fontWeight: 600, lineHeight: "14px", letterSpacing: "0.02em" }}>
+            NEW
+          </span>
+        ) : null}
+        {section.payrollLearnMore ? (
+          <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#16587A" }} onClick={(e) => e.stopPropagation()}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <rect x="2.5" y="5" width="7" height="5" rx="1" stroke="currentColor" strokeWidth="1.1" />
+              <path d="M4 5V3.75C4 2.784 4.784 2 5.75 2H6.25C7.216 2 8 2.784 8 3.75V5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+            </svg>
+            Learn more about QuickBooks Payroll
+          </span>
+        ) : null}
+        {section.headerLink ? (
+          <span style={{ flexShrink: 0, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#16587A", whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
+            {section.headerLink}
+          </span>
+        ) : null}
+      </button>
+      {expanded ? (
+        <div style={{ display: isTwoColumn ? "grid" : "block", gridTemplateColumns: isTwoColumn ? "1fr 1fr" : undefined, borderTop: "1px solid #F3F5F7" }}>
+          {activeColumns.map((column, columnIndex) => (
+            <div key={section.id + ":col:" + columnIndex} style={{ minWidth: 0, borderRight: isTwoColumn && columnIndex === 0 ? "1px solid #F3F5F7" : "none" }}>
+              {column.map((report) => (
+                <StandardReportRow
+                  key={section.id + ":" + getReportLabel(report)}
+                  report={report}
+                  isFavorite={favorites.has(getReportLabel(report))}
+                  onToggleFavorite={() => onToggleFavorite(getReportLabel(report))}
+                  onReportClick={onReportClick}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function StandardReportsPage({ onDetailTitleChange, detailTitle }) {
+  const [favorites, setFavorites] = useState(() => new Set(STANDARD_REPORTS_INITIAL_FAVORITES));
+  const [activeReport, setActiveReport] = useState(null);
+  const [expandedSections, setExpandedSections] = useState(() => (
+    STANDARD_REPORTS_SECTIONS.reduce((acc, section) => {
+      acc[section.id] = true;
+      return acc;
+    }, {})
+  ));
+  useEffect(() => {
+    if (!detailTitle) {
+      setActiveReport(null);
+      return;
+    }
+    const route = STANDARD_REPORT_DETAIL_ROUTES[detailTitle];
+    if (route) setActiveReport(route);
+  }, [detailTitle]);
+  const openReportDetail = (label) => {
+    const route = STANDARD_REPORT_DETAIL_ROUTES[label];
+    if (!route) return;
+    setActiveReport(route);
+    if (typeof onDetailTitleChange === "function") onDetailTitleChange(label);
+  };
+  const closeReportDetail = () => {
+    setActiveReport(null);
+    if (typeof onDetailTitleChange === "function") onDetailTitleChange(null);
+  };
+  const toggleFavorite = (label) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
+    });
+  };
+  const toggleSection = (sectionId) => {
+    setExpandedSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
+  };
+  return (
+    <div style={{ flex: 1, minHeight: 0, marginTop: activeReport ? 24 : 12, display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden", paddingBottom: 24 }}>
+      <div className={"standard-reports-stage" + (activeReport ? " standard-reports-stage--detail" : "")} style={{ flex: 1, minHeight: 0 }}>
+        <div style={{ width: "50%", minWidth: 0, height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 20 }}>
+            {STANDARD_REPORTS_SECTIONS.map((section) => (
+              <StandardReportSectionCard
+                key={section.id}
+                section={section}
+                favorites={favorites}
+                onToggleFavorite={toggleFavorite}
+                onReportClick={openReportDetail}
+                expanded={!!expandedSections[section.id]}
+                onToggleExpanded={() => toggleSection(section.id)}
+              />
+            ))}
+          </div>
+        </div>
+        <div style={{ width: "50%", minWidth: 0, height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          {activeReport === "profit-and-loss" ? (
+            <ProfitAndLossReportPage onBack={closeReportDetail} />
+          ) : (
+            <div style={{ flex: 1 }} aria-hidden="true" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function BankTransactionsPage() {
   const shell = useShell();
   const [filter, setFilter] = useState("pending");
@@ -11086,8 +11960,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.5.0",
-  b: "1.6.0",
+  a: "1.6.0",
+  b: "1.7.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -11213,6 +12087,7 @@ function PrototypeRoot() {
 function App({ conceptId = "a" }) {
   const isConceptA = conceptId === "a";
   const isConceptB = conceptId === "b";
+  const bookmarksFocusEnabled = isConceptA && !IS_VARIANT_C;
   const usesNavBrandHeaderLayout = isConceptA || isConceptB;
   const flyoutRowPadLeft = (isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_ITEM_ROW_MARGIN) + NAV_ITEM_ICON_INSET;
   const isVariantC = IS_VARIANT_C;
@@ -11288,10 +12163,6 @@ function App({ conceptId = "a" }) {
   const moreAppsZoneRef = React.useRef(null);
   const moreAppsExpandedRef = React.useRef(moreAppsExpanded);
   moreAppsExpandedRef.current = moreAppsExpanded;
-  const [moreAppsCountPulseSerial, setMoreAppsCountPulseSerial] = useState(0);
-  const pulseMoreAppsHiddenCount = React.useCallback(() => {
-    setMoreAppsCountPulseSerial((n) => n + 1);
-  }, []);
   const appDragConsumedClickRef = React.useRef(false);
   // Drop indicator: { bucket: "main"|"overflow", index: number } where the line shows.
   const [appDropTarget, setAppDropTarget] = useState(null);
@@ -11301,6 +12172,7 @@ function App({ conceptId = "a" }) {
   const [flyoutApp, setFlyoutApp] = useState(null);
   const [openReports, setOpenReports] = useState(false);
   const [reportsSelection, setReportsSelection] = useState(null);
+  const [standardReportDetailTitle, setStandardReportDetailTitle] = useState(null);
   const [flyoutReports, setFlyoutReports] = useState(false);
   const [openShortcuts, setOpenShortcuts] = useState(false);
   const DEFAULT_BOOKMARK_ROUTES = [
@@ -11358,15 +12230,13 @@ function App({ conceptId = "a" }) {
   const [openPlatformSections, setOpenPlatformSections] = useState({});
   const [reportsNavPinned, setReportsNavPinned] = useState(true);
   const toggleReportsNavPin = () => {
-    setReportsNavPinned((prev) => {
-      if (prev) pulseMoreAppsHiddenCount();
-      return !prev;
-    });
+    setReportsNavPinned((prev) => !prev);
   };
   const [bookmarksFocusMode, setBookmarksFocusMode] = useState(false);
   const [bookmarksFocusExitAnimating, setBookmarksFocusExitAnimating] = useState(false);
   const bookmarksFocusExitTimerRef = useRef(null);
-  const bookmarksFocusNavCollapsed = bookmarksFocusMode || bookmarksFocusExitAnimating;
+  const bookmarksFocusActive = bookmarksFocusEnabled && bookmarksFocusMode;
+  const bookmarksFocusNavCollapsed = bookmarksFocusActive || (bookmarksFocusEnabled && bookmarksFocusExitAnimating);
   const [hoverFlyoutPos, setHoverFlyoutPos] = useState({ left: 0, top: 0 });
   const [hoverFlyoutAnchorRect, setHoverFlyoutAnchorRect] = useState(null);
   const [homeChatPrompt, setHomeChatPrompt] = useState("");
@@ -11493,6 +12363,12 @@ function App({ conceptId = "a" }) {
     && Object.keys(activeSubItems || {}).length === 0
     && (!activeFixed || activeFixed === "Home");
   const profileSettingsAnchorRef = isVariantC ? cRailSettingsButtonRef : headerSettingsButtonRef;
+
+  useEffect(() => {
+    if (!reportsSelection || reportsSelection.l1 !== "Standard reports") {
+      setStandardReportDetailTitle(null);
+    }
+  }, [reportsSelection]);
 
   useLayoutEffect(() => {
     if (isVariantC) return;
@@ -12181,7 +13057,7 @@ function App({ conceptId = "a" }) {
     setBookmarkItems((prev) => prev.filter((entry) => !(entry.sectionLabel === sectionLabel && entry.targetPage === targetPage)));
   };
   const pulseBookmarksNavIconIfCollapsed = () => {
-    const bookmarksSectionExpanded = !isVariantC && !collapsed && (bookmarksFocusMode || !!openPlatformSections["Bookmarks"]);
+    const bookmarksSectionExpanded = bookmarksFocusEnabled && !isVariantC && !collapsed && (bookmarksFocusActive || !!openPlatformSections["Bookmarks"]);
     if (bookmarksSectionExpanded) return;
     if (bookmarksNavIconBurstTimerRef.current) window.clearTimeout(bookmarksNavIconBurstTimerRef.current);
     setBookmarksNavIconBurst(true);
@@ -12756,6 +13632,7 @@ function App({ conceptId = "a" }) {
   };
 
   const toggleBookmarksFocusMode = () => {
+    if (!bookmarksFocusEnabled) return;
     if (bookmarksFocusExitTimerRef.current) {
       clearTimeout(bookmarksFocusExitTimerRef.current);
       bookmarksFocusExitTimerRef.current = null;
@@ -12765,18 +13642,8 @@ function App({ conceptId = "a" }) {
       if (next) {
         setBookmarksFocusExitAnimating(false);
         setOpenPlatformSections((sections) => ({ ...sections, Bookmarks: true }));
-        if (isConceptB) {
-          setConceptBSpokeL0((current) => (current === "Bookmarks" ? null : current));
-          setConceptBSpokePanelExpanded(true);
-          setActiveFixed("Bookmarks");
-        }
       } else {
         setBookmarksFocusExitAnimating(true);
-        if (isConceptB && (panelItemsByL0["Bookmarks"] || []).length > 0) {
-          setConceptBSpokeL0("Bookmarks");
-          setConceptBSpokePanelExpanded(true);
-          setActiveFixed("Bookmarks");
-        }
         bookmarksFocusExitTimerRef.current = setTimeout(() => {
           bookmarksFocusExitTimerRef.current = null;
           setBookmarksFocusExitAnimating(false);
@@ -12786,12 +13653,19 @@ function App({ conceptId = "a" }) {
     });
   };
 
+  useEffect(() => {
+    if (!bookmarksFocusEnabled) {
+      setBookmarksFocusMode(false);
+      setBookmarksFocusExitAnimating(false);
+    }
+  }, [bookmarksFocusEnabled]);
+
   useEffect(() => () => {
     if (bookmarksFocusExitTimerRef.current) clearTimeout(bookmarksFocusExitTimerRef.current);
   }, []);
 
   const handleConceptBSpokeL0Click = (l0Name) => {
-    if (l0Name === "Bookmarks" && bookmarksFocusMode) return;
+    if (l0Name === "Bookmarks" && bookmarksFocusActive) return;
     if (conceptBSpokeL0 === l0Name) {
       setConceptBSpokeL0(null);
       setConceptBSpokePanelExpanded(true);
@@ -12942,7 +13816,7 @@ function App({ conceptId = "a" }) {
     isActive: isHoverFlyoutEntryActive("Bookmarks", entry),
   }));
   const conceptBL0HasSpokePanel = (l0Name) => {
-    if (l0Name === "Bookmarks" && bookmarksFocusMode) return false;
+    if (l0Name === "Bookmarks" && bookmarksFocusActive) return false;
     if (APP_L0_NAMES.includes(l0Name)) {
       return getAppSubItems(l0Name).length > 0;
     }
@@ -13112,19 +13986,7 @@ function App({ conceptId = "a" }) {
     setAppSearchFocusedResultIndex(-1);
   }, []);
   const normalizedAppSearchQuery = appSearchQuery.trim().toLowerCase();
-  const getVisibleSearchSubItemsForQuery = (name, queryNorm) => {
-    const allSubItems = getAppSubItems(name);
-    if (!queryNorm) return allSubItems;
-    const matchedSubItems = allSubItems.filter((sub) => sub.toLowerCase().includes(queryNorm));
-    return matchedSubItems.length > 0 ? matchedSubItems : allSubItems;
-  };
-  const filterAppNavItemsByQuery = (queryNorm) => (queryNorm
-    ? visibleAppNavItems.filter((item) => {
-        if (item.name.toLowerCase().includes(queryNorm)) return true;
-        return getAppSubItems(item.name).some((sub) => sub.toLowerCase().includes(queryNorm));
-      })
-    : visibleAppNavItems);
-  const visibleFilteredAppNavItemsForModal = filterAppNavItemsByQuery(normalizedAppSearchQuery);
+  const globalSearchQueryNorm = normalizeGlobalSearchText(appSearchQuery);
   const B_PRIMARY_APP_COUNT = 4;
   // Resolve the (possibly customized) app order and main-bucket size.
   const appItemByName = Object.fromEntries(visibleAppNavItems.map((it) => [it.name, it]));
@@ -13260,7 +14122,6 @@ function App({ conceptId = "a" }) {
     if (isPinned) {
       // Unpin -> move to the top of the overflow bucket.
       moveApp(name, "overflow", 0);
-      pulseMoreAppsHiddenCount();
     } else {
       // Pin -> move to the end of the shown bucket.
       moveApp(name, "main", bResolvedPrimaryCount);
@@ -13527,17 +14388,10 @@ function App({ conceptId = "a" }) {
     window.addEventListener("pointermove", handleL1PointerMove);
     window.addEventListener("pointerup", handleL1PointerUp);
   };
-  const appSearchResultEntries = normalizedAppSearchQuery
+  const appSearchResultEntries = globalSearchQueryNorm
     ? [
-        ...visibleFilteredAppNavItemsForModal.flatMap((item) =>
-          getVisibleSearchSubItemsForQuery(item.name, normalizedAppSearchQuery).map((subItem) => ({
-            key: item.name + "::" + subItem,
-            type: "app",
-            appName: item.name,
-            subItem,
-          }))
-        ),
-        ...filterAccountSettingsSearchEntries(normalizedAppSearchQuery),
+        ...filterGlobalNavSearchPages(globalSearchQueryNorm),
+        ...filterAccountSettingsSearchEntries(normalizeAccountSettingsSearchText(appSearchQuery)),
       ]
     : [];
   const activeAppSearchResult = (appSearchFocusedResultIndex >= 0 && appSearchFocusedResultIndex < appSearchResultEntries.length)
@@ -13555,8 +14409,8 @@ function App({ conceptId = "a" }) {
       };
     }
     return {
-      title: entry.subItem,
-      subtitle: entry.appName,
+      title: entry.title || entry.subItem,
+      subtitle: entry.section || entry.appName,
     };
   };
   const openSettingsFromSearch = (entry) => {
@@ -13583,14 +14437,47 @@ function App({ conceptId = "a" }) {
       closeGlobalNavSearch();
       return;
     }
-    if (!isVariantC) {
-      pendingOverflowNavRevealRef.current = { appName: result.appName, resultKey: result.key || "" };
-      if (bOverflowAppItems.some((item) => item.name === result.appName)) {
-        setMoreAppsExpanded(true);
-      }
+    if (result.type === "home") {
+      handleFixedClick("Home");
+      closeGlobalNavSearch();
+      return;
     }
-    handleSubItemClick(result.appName, result.subItem);
-    closeGlobalNavSearch();
+    if (result.type === "inbox") {
+      handleInboxSubClick(result.title);
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "app-store") {
+      handleAppStoreClick(result.title);
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "report") {
+      if (result.reportL1 === "Financial planning" && isConceptB && !result.reportL2) {
+        setReportsFinancialPlanningExpanded(true);
+        handleReportClick(result.reportL1, getFinancialPlanningDefaultPage());
+      } else {
+        handleReportClick(result.reportL1, result.reportL2);
+      }
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "standard-report") {
+      handleReportClick("Standard reports");
+      setStandardReportDetailTitle(result.hasDetail ? result.standardReportTitle : null);
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "app") {
+      if (!isVariantC) {
+        pendingOverflowNavRevealRef.current = { appName: result.appName, resultKey: result.key || "" };
+        if (bOverflowAppItems.some((item) => item.name === result.appName)) {
+          setMoreAppsExpanded(true);
+        }
+      }
+      handleSubItemClick(result.appName, result.subItem);
+      closeGlobalNavSearch();
+    }
   };
   const submitOmniAiPanelPrompt = React.useCallback((query) => {
     const trimmed = (query || "").trim();
@@ -13645,6 +14532,10 @@ function App({ conceptId = "a" }) {
       if (isGlobalSearchChatEntry(selected)) {
         const seedPrompt = selected.key === GLOBAL_SEARCH_ASK_AI_PROMPT_KEY ? trimmedQuery : undefined;
         openGlobalSearchChatStarted(seedPrompt);
+        return;
+      }
+      if (!trimmedQuery && selected.key && String(selected.key).startsWith("page:")) {
+        activateAppSearchResult(selected);
         return;
       }
       if (trimmedQuery && selectedIndex < appSearchResultEntries.length) {
@@ -13908,12 +14799,18 @@ function App({ conceptId = "a" }) {
       if (reportsSelection.l1 === "Financial planning") {
         crumbs.push("Financial planning");
         if (reportsSelection.l2) crumbs.push(reportsSelection.l2);
-      } else if (reportsSelection.l2) {
-        crumbs.push(reportsSelection.l2);
       } else if (reportsSelection.l1) {
         crumbs.push(reportsSelection.l1);
+        if (reportsSelection.l1 === "Standard reports" && standardReportDetailTitle) {
+          crumbs.push(standardReportDetailTitle);
+        } else if (reportsSelection.l2) {
+          crumbs.push(reportsSelection.l2);
+        }
       }
-      return { breadcrumbs: crumbs, title: reportsSelection.l2 || reportsSelection.l1 || "Reports" };
+      const title = (
+        reportsSelection.l1 === "Standard reports" && standardReportDetailTitle
+      ) ? standardReportDetailTitle : (reportsSelection.l2 || reportsSelection.l1 || "Reports");
+      return { breadcrumbs: crumbs, title };
     }
     if (shortcutsSelection) {
       const bookmarkEntry = bookmarkItems.find((entry) => entry.key === shortcutsSelection || entry.label === shortcutsSelection);
@@ -13984,9 +14881,18 @@ function App({ conceptId = "a" }) {
     }
 
     if (l0Name === "Reports") {
+      setStandardReportDetailTitle(null);
       const defaultPage = reportsNavConfig[0]?.name || "Standard reports";
       handleReportClick(defaultPage);
       setPanelSelectionByL0((prev) => ({ ...prev, Reports: defaultPage }));
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (l0Name === "Standard reports") {
+      setStandardReportDetailTitle(null);
+      handleReportClick("Standard reports");
+      setPanelSelectionByL0((prev) => ({ ...prev, Reports: "Standard reports" }));
       restoreNavCollapsed();
       return;
     }
@@ -14029,6 +14935,16 @@ function App({ conceptId = "a" }) {
       setReportsFinancialPlanningExpanded(true);
       handleReportClick("Financial planning", defaultPage);
       setPanelSelectionByL0((prev) => ({ ...prev, Reports: defaultPage }));
+      return;
+    }
+    if (crumb === "Reports" && breadcrumbs[0] === "Reports") {
+      setStandardReportDetailTitle(null);
+      handleReportClick("Standard reports");
+      setPanelSelectionByL0((prev) => ({ ...prev, Reports: "Standard reports" }));
+      return;
+    }
+    if (crumb === "Standard reports" && standardReportDetailTitle) {
+      setStandardReportDetailTitle(null);
       return;
     }
     if (index >= breadcrumbs.length - 1) return;
@@ -14273,7 +15189,7 @@ function App({ conceptId = "a" }) {
       || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
       || (!navigatedViaBookmarks && item.name === "More apps" && (APP_L0_NAMES.some((appName) => !!activeSubItems[appName]) || !!reportsSelection));
     const inlineExpanded = !isVariantC && !collapsed && isClickFlyoutItem && (
-      (bookmarksFocusMode && item.name === "Bookmarks")
+      (bookmarksFocusActive && item.name === "Bookmarks")
         ? true
         : (!isConceptB && !!openPlatformSections[item.name])
     );
@@ -14286,8 +15202,8 @@ function App({ conceptId = "a" }) {
       || (!navigatedViaBookmarks && item.name === "App Store" && !!appStoreSelection)
       || (!navigatedViaBookmarks && item.name === "More apps" && APP_L0_NAMES.some((appName) => !!activeSubItems[appName]));
     const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
-    const bookmarksFocusLocksRowInteraction = item.name === "Bookmarks" && bookmarksFocusMode && !collapsed;
-    const conceptBRowActive = isConceptB && conceptBSpokeL0 === item.name && !(item.name === "Bookmarks" && bookmarksFocusMode);
+    const bookmarksFocusLocksRowInteraction = item.name === "Bookmarks" && bookmarksFocusActive && !collapsed;
+    const conceptBRowActive = isConceptB && conceptBSpokeL0 === item.name;
     const rowVisualActive = conceptBRowActive || isActive;
     const pinLabel = item.navLabel || item.name;
     const showL0RowPin = pinOptions && !collapsed;
@@ -14316,12 +15232,12 @@ function App({ conceptId = "a" }) {
             label={itemLabel}
             suppressNativeLabelTitle={isConceptB}
             isActive={isConceptB
-              ? (item.name === "Bookmarks" && bookmarksFocusMode
+              ? (item.name === "Bookmarks" && bookmarksFocusActive
                 ? !!shortcutsSelection
                 : conceptBSpokeL0 === item.name)
               : isActive}
             suppressActiveBg={isConceptB
-              ? (item.name === "Bookmarks" && bookmarksFocusMode && !!shortcutsSelection)
+              ? (item.name === "Bookmarks" && bookmarksFocusActive && !!shortcutsSelection)
               : suppressL0ActiveBg}
             disableHoverBg={bookmarksFocusLocksRowInteraction || !!pinOptions?.disableRowHoverBg}
             cursor={pinOptions?.dragCursor || (bookmarksFocusLocksRowInteraction ? "default" : "pointer")}
@@ -14385,9 +15301,9 @@ function App({ conceptId = "a" }) {
             trailingHoverPinned={bookmarksFocusLocksRowInteraction}
             trailingBeforeChevron={isConceptB && !collapsed && !!pinControl}
             trailingPinHintLabel={showL0RowPin ? (pinOptions.pinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
-            trailingHoverControl={pinControl || (item.name === "Bookmarks" && !collapsed ? (
+            trailingHoverControl={pinControl || (item.name === "Bookmarks" && !collapsed && bookmarksFocusEnabled ? (
               <BookmarksFocusTrailingControls
-                active={bookmarksFocusMode}
+                active={bookmarksFocusActive}
                 onToggle={toggleBookmarksFocusMode}
               />
             ) : null)}
@@ -14491,7 +15407,7 @@ function App({ conceptId = "a" }) {
   const conceptBSpokeIsAppL0 = !!(conceptBSpokeL0 && APP_L0_NAMES.includes(conceptBSpokeL0));
   const conceptBSpokeIsPlatformL0 = !!(conceptBSpokeL0 && CONCEPT_B_PLATFORM_L0_NAMES.includes(conceptBSpokeL0));
   const conceptBSpokePanelPages = conceptBSpokeIsAppL0 ? getAppSubItems(conceptBSpokeL0) : [];
-  const conceptBSpokePlatformItems = conceptBSpokeIsPlatformL0 && conceptBSpokeL0 !== "Home" && !(conceptBSpokeL0 === "Bookmarks" && bookmarksFocusMode)
+  const conceptBSpokePlatformItems = conceptBSpokeIsPlatformL0 && conceptBSpokeL0 !== "Home"
     ? (() => {
         let rows = conceptBSpokeL0 === "Bookmarks" ? bookmarksFlatItems : (panelItemsByL0[conceptBSpokeL0] || []);
         if (conceptBSpokeL0 === "Reports") {
@@ -14548,8 +15464,6 @@ function App({ conceptId = "a" }) {
       <span style={{ display: "inline-flex", alignItems: "center", minWidth: 0, maxWidth: "100%" }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{baseLabel}</span>
         <span
-          key={"more-apps-count-" + moreAppsCountPulseSerial}
-          className={moreAppsCountPulseSerial > 0 ? "more-apps-hidden-count" : undefined}
           style={{ flexShrink: 0, marginLeft: 4, color: shell.isNazgul ? "rgba(232,234,237,0.45)" : "#859299", fontWeight: NAV_L0_FONT_WEIGHT }}
         >
           ({hiddenMoreAppsItemCount})
@@ -14752,7 +15666,7 @@ function App({ conceptId = "a" }) {
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
-                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                               <NavItem
                                 icon={item.iconFn(isActive)}
                                 label={itemLabel}
@@ -15164,8 +16078,8 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : (
                 <NavPinnedBottomControls
-                  bookmarksFocusMode={bookmarksFocusMode}
-                  deferNormalBottomUi={bookmarksFocusExitAnimating}
+                  bookmarksFocusMode={bookmarksFocusActive}
+                  deferNormalBottomUi={bookmarksFocusEnabled && bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
@@ -15384,7 +16298,7 @@ function App({ conceptId = "a" }) {
                         const suppressL0ActiveBg = isActive && (hasActiveL1 || activeFixed !== item.name);
                         return (
                           <div key={item.name}>
-                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusMode)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+                            <Tooltip label={itemLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && item.name !== "More apps" && !(item.name === "Bookmarks" && bookmarksFocusActive)} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                               <NavItem
                                 icon={item.iconFn(isActive)}
                                 label={itemLabel}
@@ -15796,8 +16710,8 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : (
                 <NavPinnedBottomControls
-                  bookmarksFocusMode={bookmarksFocusMode}
-                  deferNormalBottomUi={bookmarksFocusExitAnimating}
+                  bookmarksFocusMode={bookmarksFocusActive}
+                  deferNormalBottomUi={bookmarksFocusEnabled && bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
@@ -16147,8 +17061,8 @@ function App({ conceptId = "a" }) {
           onToggleFinancialPlanning={() => setReportsFinancialPlanningExpanded((prev) => !prev)}
           shortcutBurstKey={shortcutBurstKey}
           onAddBookmark={() => openCustomizeModal("bookmarks")}
-          bookmarksFocusMode={bookmarksFocusMode}
-          onToggleBookmarksFocusMode={!isVariantC ? toggleBookmarksFocusMode : null}
+          bookmarksFocusMode={bookmarksFocusActive}
+          onToggleBookmarksFocusMode={bookmarksFocusEnabled ? toggleBookmarksFocusMode : null}
           onMenuPointerEnter={handleHoverFlyoutMenuPointerEnter}
           onMenuPointerLeave={handleHoverFlyoutMenuPointerLeave}
         />
@@ -16659,7 +17573,7 @@ function App({ conceptId = "a" }) {
                 />
               ) : null}
               <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden", marginTop: usesNavBrandHeaderLayout ? TOP_ROW_VERTICAL_ANCHOR : 0, marginLeft: conceptBMainCanvasLeftMargin, transition: isConceptB ? ("margin-left " + CONCEPT_B_SPOKE_MOTION_MS + "ms " + CONCEPT_B_SPOKE_MOTION_EASE) : undefined }}>
-              <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : (usesNavBrandHeaderLayout ? 88 : 76), flexShrink: 0, display: "flex", flexDirection: "column" }}>
+              <div style={{ height: isVariantC ? (hideVariantCHomeBreadcrumbRow ? 0 : 20) : (standardReportDetailTitle ? (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20) : (usesNavBrandHeaderLayout ? 88 : 76)), flexShrink: 0, display: "flex", flexDirection: "column" }}>
                 <div style={{ height: hideVariantCHomeBreadcrumbRow ? 0 : (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20), display: hideVariantCHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: conceptBShowL1Tabs ? "visible" : "hidden", position: "relative" }}>
                     {conceptBShowL1Tabs ? (
@@ -16800,7 +17714,7 @@ function App({ conceptId = "a" }) {
                   </div>
                   ) : null}
                 </div>
-                {!isVariantC ? (
+                {!isVariantC && !standardReportDetailTitle ? (
                 <div style={{ height: 44, marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <div style={{ minWidth: 0, color: shell.textPrimary, fontFamily: FONT, fontWeight: 500, fontSize: 28, lineHeight: "44px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {pageHeaderContext.title}
@@ -17076,6 +17990,10 @@ function App({ conceptId = "a" }) {
               ) : pageHeaderContext.title === "Customers" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <CustomersPage />
+                </div>
+              ) : pageHeaderContext.title === "Standard reports" || standardReportDetailTitle ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <StandardReportsPage onDetailTitleChange={setStandardReportDetailTitle} detailTitle={standardReportDetailTitle} />
                 </div>
               ) : (
                 <CanvasPlaceholderWidgets />
