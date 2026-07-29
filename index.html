@@ -1446,6 +1446,7 @@ const NAV_ZONE_BLOCK_OFFSET = NAV_ZONE_TRAILING_PADDING + NAV_ZONE_LEADING_PADDI
 // Inline expand: inset below L0 row to first child; gap between sibling children.
 const NAV_INLINE_EXPAND_TOP_INSET = 6;
 const NAV_INLINE_EXPAND_ITEM_GAP = 4;
+const NAV_INLINE_EXPAND_HEIGHT_MS = 220;
 const CHAT_BAR_FADE_START_FROM_VIEWPORT_BOTTOM = 136;
 const CHAT_BAR_CONTENT_CLEARANCE_FROM_VIEWPORT_BOTTOM = 164;
 const APP_CHAT_SHEET_CONTENT_TOP_INSET = 20;
@@ -13726,8 +13727,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.8.1",
-  b: "1.9.1",
+  a: "1.8.2",
+  b: "1.9.2",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -14074,6 +14075,7 @@ function App({ conceptId = "a" }) {
   }, [globalNavSearchOpen]);
   const searchBarRef = useRef(null);
   const navScrollViewportRef = useRef(null);
+  const navSectionScrollRafRef = useRef(null);
   const pendingOverflowNavRevealRef = useRef(null);
   const navPinnedTopRef = useRef(null);
   const navPinnedBottomRef = useRef(null);
@@ -14406,11 +14408,14 @@ function App({ conceptId = "a" }) {
       return;
     }
     if (allowMultipleOpenInB) {
+      const willOpen = !openAppsByName[name];
       setOpenAppsByName((prev) => ({ ...prev, [name]: !prev[name] }));
+      if (willOpen) scheduleNavSectionScrollIntoView(name);
       setProfileSettingsFlyout(false);
       setCreateFlyoutOpen(false);
       return;
     }
+    const willOpen = openApp !== name;
     setOpenApp((prev) => {
       const next = prev === name ? null : name;
       if (next) {
@@ -14425,6 +14430,7 @@ function App({ conceptId = "a" }) {
       }
       return next;
     });
+    if (willOpen) scheduleNavSectionScrollIntoView(name);
   };
   const closeAppSections = () => {
     setOpenApp(null);
@@ -15380,6 +15386,7 @@ function App({ conceptId = "a" }) {
         setOpenAppsByName({});
         setOpenApp(null);
       }
+      scheduleNavSectionScrollIntoView(l0Name);
     }
   };
 
@@ -15388,12 +15395,14 @@ function App({ conceptId = "a" }) {
     const isExpanded = !!openPlatformSections[l0Name];
     if (allowMultipleOpenInB) {
       setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: !isExpanded }));
+      if (!isExpanded) scheduleNavSectionScrollIntoView(l0Name);
     } else if (isExpanded) {
       setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: false }));
     } else {
       setOpenPlatformSections({ [l0Name]: true });
       setOpenAppsByName({});
       setOpenApp(null);
+      scheduleNavSectionScrollIntoView(l0Name);
     }
     setHoverFlyoutNavName(null);
     setHoverFlyoutAnchorRect(null);
@@ -15490,10 +15499,12 @@ function App({ conceptId = "a" }) {
       else setOpenApp(null);
     } else if (allowMultipleOpenInB) {
       setOpenAppsByName((prev) => ({ ...prev, [appName]: true }));
+      scheduleNavSectionScrollIntoView(appName);
     } else {
       setOpenApp(appName);
       setOpenAppsByName({});
       setOpenPlatformSections({});
+      scheduleNavSectionScrollIntoView(appName);
     }
     setHoverFlyoutNavName(null);
     setHoverFlyoutAnchorRect(null);
@@ -15518,6 +15529,7 @@ function App({ conceptId = "a" }) {
       setOpenAppsByName({});
       setOpenApp(null);
     }
+    scheduleNavSectionScrollIntoView(l0Name);
     setHoverFlyoutNavName(null);
     setHoverFlyoutAnchorRect(null);
   };
@@ -16395,6 +16407,57 @@ function App({ conceptId = "a" }) {
       scrollNodeIntoView(sectionNode);
     }
   }, [navPinnedTopHeight, navPinnedBottomHeight]);
+  const scrollNavExpandedSectionIntoView = React.useCallback((sectionName, { smooth = true } = {}) => {
+    const viewportNode = navScrollViewportRef.current;
+    if (!viewportNode || !sectionName) return;
+    const sectionNode = viewportNode.querySelector('[data-search-section="' + sectionName + '"]');
+    if (!sectionNode) return;
+    const topInset = navPinnedTopHeight + 8;
+    const bottomInset = navPinnedBottomHeight + 8;
+    const viewportRect = viewportNode.getBoundingClientRect();
+    const sectionRect = sectionNode.getBoundingClientRect();
+    const blockTop = sectionRect.top - viewportRect.top + viewportNode.scrollTop;
+    const blockBottom = blockTop + sectionRect.height;
+    const availableHeight = viewportNode.clientHeight - topInset - bottomInset;
+    const blockHeight = blockBottom - blockTop;
+    let scrollTop = viewportNode.scrollTop;
+    const visibleBottom = scrollTop + viewportNode.clientHeight - bottomInset;
+    if (blockHeight > availableHeight) {
+      scrollTop = blockTop - topInset;
+    } else {
+      if (blockBottom > visibleBottom) scrollTop += blockBottom - visibleBottom;
+      const visibleTop = scrollTop + topInset;
+      if (blockTop < visibleTop) scrollTop = blockTop - topInset;
+    }
+    const nextScrollTop = Math.max(0, scrollTop);
+    if (smooth && typeof viewportNode.scrollTo === "function") {
+      viewportNode.scrollTo({ top: nextScrollTop, behavior: "smooth" });
+    } else {
+      viewportNode.scrollTop = nextScrollTop;
+    }
+  }, [navPinnedTopHeight, navPinnedBottomHeight]);
+  const scheduleNavSectionScrollIntoView = React.useCallback((sectionName) => {
+    if (!isConceptA || isVariantC || collapsed || !sectionName) return;
+    if (navSectionScrollRafRef.current) {
+      cancelAnimationFrame(navSectionScrollRafRef.current);
+      navSectionScrollRafRef.current = null;
+    }
+    const durationMs = sectionName === "Bookmarks" ? BOOKMARKS_FOCUS_TRANSITION_MS : NAV_INLINE_EXPAND_HEIGHT_MS;
+    const startedAt = performance.now();
+    const tick = (now) => {
+      scrollNavExpandedSectionIntoView(sectionName, { smooth: false });
+      if (now - startedAt < durationMs) {
+        navSectionScrollRafRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      navSectionScrollRafRef.current = null;
+      scrollNavExpandedSectionIntoView(sectionName, { smooth: false });
+    };
+    navSectionScrollRafRef.current = requestAnimationFrame(tick);
+  }, [isConceptA, isVariantC, collapsed, scrollNavExpandedSectionIntoView]);
+  useEffect(() => () => {
+    if (navSectionScrollRafRef.current) cancelAnimationFrame(navSectionScrollRafRef.current);
+  }, []);
   const dismissCollapsedNavPeek = React.useCallback((immediate = false) => {
     if (collapsedNavPeekDismissTimerRef.current) {
       clearTimeout(collapsedNavPeekDismissTimerRef.current);
