@@ -27,6 +27,8 @@
   .canvas-widget-scroll { scrollbar-width: thin; scrollbar-color: rgba(43, 49, 53, 0.14) transparent; }
   .canvas-surface--nazgul .canvas-widget-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
   .canvas-surface--nazgul .canvas-widget-scroll { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+  .pnl-report-scroll { padding-right: 2px; }
+  .pnl-report-card { margin-right: 6px; }
   .dropdown-scroll::-webkit-scrollbar { width: 4px; }
   .dropdown-scroll::-webkit-scrollbar-track { background: transparent; }
   .dropdown-scroll::-webkit-scrollbar-thumb { background: #d0d7dc; border-radius: 4px; }
@@ -1012,6 +1014,431 @@
     pointer-events: none;
   }
 
+  .new-invoice-trowser-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 3490;
+    background: rgba(33, 38, 42, 0.28);
+    pointer-events: auto;
+    transition: opacity 400ms ease;
+    opacity: 0;
+  }
+  .new-invoice-trowser-scrim.is-open {
+    opacity: 1;
+  }
+  .new-invoice-trowser {
+    --inv-text-primary: #2B3135;
+    --inv-text-secondary: #425B68;
+    --inv-text-muted: #859299;
+    --inv-border: #D5DEE3;
+    --inv-border-light: #E2E9ED;
+    --inv-surface-muted: #F8FAFB;
+    --inv-kiwi-10: #DFF6D9;
+    --inv-card-gutter: 16px;
+    position: fixed;
+    inset: 0;
+    z-index: 3500;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    transform: translateY(-100%);
+    pointer-events: none;
+    transition: transform 400ms cubic-bezier(0.8, 0, 0.16, 1);
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  .new-invoice-trowser.is-open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .new-invoice-trowser-inner {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .new-invoice-trowser-header {
+    flex-shrink: 0;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--inv-border);
+    background: #FFFFFF;
+  }
+  .new-invoice-trowser-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--inv-text-primary);
+  }
+  .new-invoice-trowser-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #425B68;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .new-invoice-trowser-close:hover {
+    background: rgba(133, 146, 153, 0.14);
+  }
+  .new-invoice-trowser-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: rgba(22, 88, 122, 0.6);
+    -webkit-overflow-scrolling: touch;
+  }
+  .new-invoice-trowser-canvas {
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .new-invoice-send-error {
+    width: 100%;
+    max-width: min(1000px, 100%);
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #FEF3F2;
+    border: 1px solid #FECDCA;
+    color: #B42318;
+    font-size: 13px;
+    line-height: 20px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  .new-invoice-trowser-footer {
+    flex-shrink: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--inv-border);
+    background: #FFFFFF;
+  }
+  .new-invoice-trowser-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .new-invoice-form {
+    width: 100%;
+    max-width: min(1000px, 100%);
+    margin: 0 auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(43, 49, 53, 0.08);
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  .new-invoice-section { width: 100%; box-sizing: border-box; }
+  .new-invoice-section--header { padding: 24px 24px; }
+  .new-invoice-header-content {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .new-invoice-logo {
+    flex-shrink: 0;
+    display: block;
+    width: auto;
+    height: 58px;
+    max-width: none;
+  }
+  .new-invoice-company-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-style: normal; margin: 0; }
+  .new-invoice-company-name { margin: 0; font-size: 13px; font-weight: 600; line-height: 20px; color: var(--inv-text-primary); }
+  .new-invoice-company-detail { margin: 0; font-size: 12px; line-height: 18px; color: var(--inv-text-primary); }
+  .new-invoice-company-link { margin: 0; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--inv-text-primary); text-decoration: underline; }
+  .new-invoice-section--payment {
+    padding: 16px 24px;
+    border-left: 0.5px solid var(--inv-border-light);
+    border-right: 0.5px solid var(--inv-border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .new-invoice-payment-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .new-invoice-segmented img { display: block; width: 361px; max-width: 100%; height: auto; }
+  .new-invoice-online-payments { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .new-invoice-online-payments-label { margin: 0; font-size: 13px; line-height: 20px; color: var(--inv-text-secondary); }
+  .new-invoice-badge-on {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--inv-kiwi-10);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--inv-text-primary);
+  }
+  .new-invoice-payment-card {
+    border: 1px solid var(--inv-border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .new-invoice-accepted-methods { display: flex; flex-direction: column; gap: 12px; }
+  .new-invoice-accepted-methods-label { margin: 0; font-size: 13px; line-height: 20px; color: var(--inv-text-secondary); }
+  .new-invoice-payment-logos img { display: block; width: 339px; max-width: 100%; height: 28px; }
+  .new-invoice-field-row,
+  .new-invoice-customer-fields {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .new-invoice-customer-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 839px) {
+    .new-invoice-customer-fields { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 639px) {
+    .new-invoice-field-row { grid-template-columns: minmax(0, 1fr); }
+    .new-invoice-section--header,
+    .new-invoice-section--payment,
+    .new-invoice-section--customer,
+    .new-invoice-section--lines { padding-left: 20px; padding-right: 20px; }
+  }
+  .new-invoice-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .new-invoice-field-label { margin: 0; font-size: 11px; line-height: 14px; color: var(--inv-text-secondary); }
+  .new-invoice-field-input,
+  .new-invoice-table-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--inv-border);
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 20px;
+    font-family: inherit;
+    color: var(--inv-text-primary);
+    background: #FFFFFF;
+  }
+  .new-invoice-field-input::placeholder,
+  .new-invoice-table-input::placeholder {
+    color: var(--inv-text-muted);
+  }
+  .new-invoice-table-input--truncate {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .new-invoice-field-input--with-icon {
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20d%3D%22M17%202C17.5523%202%2018%202.44772%2018%203H19C20.6569%203%2022%204.34315%2022%206V19C22%2020.6569%2020.6569%2022%2019%2022H5C3.34315%2022%202%2020.6569%202%2019V6C2%204.34315%203.34315%203%205%203H6C6%202.44772%206.44772%202%207%202C7.55228%202%208%202.44772%208%203H16C16%202.44772%2016.4477%202%2017%202ZM4%209V19C4%2019.5523%204.44772%2020%205%2020H19C19.5523%2020%2020%2019.5523%2020%2019V9H4ZM5%205C4.44772%205%204%205.44772%204%206V7H20V6C20%205.44772%2019.5523%205%2019%205H18C18%205.55228%2017.5523%206%2017%206C16.4477%206%2016%205.55228%2016%205H8C8%205.55228%207.55228%206%207%206C6.44772%206%206%205.55228%206%205H5Z%22%20fill%3D%22%2321262A%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 24px 24px;
+  }
+  .new-invoice-section--customer {
+    padding: 16px 24px;
+    background: var(--inv-surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .new-invoice-section-heading { margin: 0; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--inv-text-secondary); }
+  .new-invoice-section--lines {
+    padding: 24px;
+    border-left: 0.5px solid var(--inv-border-light);
+    border-right: 0.5px solid var(--inv-border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .new-invoice-lines-card {
+    border: 1px solid #C3CED5;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .new-invoice-lines-card__scroll { overflow-x: auto; overflow-y: visible; }
+  .new-invoice-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 640px; }
+  .new-invoice-table th {
+    padding: 6px 10px;
+    height: 32px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 14px;
+    color: var(--inv-text-secondary);
+    background: var(--inv-surface-muted);
+    border-bottom: 1px solid var(--inv-border-light);
+  }
+  .new-invoice-table th:first-child { width: 0; padding: 0; border: 0; }
+  .new-invoice-table th:nth-child(2) { padding-left: var(--inv-card-gutter); }
+  .new-invoice-table th:last-child { padding-right: var(--inv-card-gutter); }
+  .new-invoice-table td {
+    padding: 6px 10px;
+    height: 44px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--inv-border-light);
+    background: #FFFFFF;
+  }
+  .new-invoice-table td:first-child { width: 0; padding: 0; border: 0; }
+  .new-invoice-table td:nth-child(2) { padding-left: var(--inv-card-gutter); }
+  .new-invoice-table td:last-child { padding-right: var(--inv-card-gutter); }
+  .new-invoice-table tbody tr:last-child td { border-bottom: none; }
+  .new-invoice-lines-card__divider { border-top: 1px solid var(--inv-border-light); }
+  .new-invoice-lines-card__footer { padding: 16px var(--inv-card-gutter); background: var(--inv-surface-muted); }
+  .new-invoice-table-action-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #C5CED3;
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--inv-text-primary);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .new-invoice-typeahead { position: relative; min-width: 0; }
+  .new-invoice-typeahead-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    max-height: 220px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: #FFFFFF;
+    border: 1px solid #BABEC5;
+    border-radius: 6px;
+    box-shadow: 6px 8px 24px rgba(0, 0, 0, 0.12), 2px 2px 4px rgba(0, 0, 0, 0.06);
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  .new-invoice-typeahead-menu--portal {
+    position: fixed;
+    right: auto;
+    z-index: 3600;
+  }
+  .new-invoice-typeahead-menu--wide .new-invoice-typeahead-option {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .new-invoice-typeahead-option {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--inv-text-primary);
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .new-invoice-typeahead-option:hover,
+  .new-invoice-typeahead-option.is-active {
+    background: #F4F5F8;
+  }
+  .new-invoice-totals { display: flex; justify-content: flex-end; }
+  .new-invoice-totals-panel { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
+  .new-invoice-totals-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .new-invoice-totals-split-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: #16587A;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+  .new-invoice-totals-value { margin: 0; font-size: 13px; line-height: 20px; color: var(--inv-text-primary); }
+  .new-invoice-totals-divider { border-top: 1px solid var(--inv-border-light); padding-top: 16px; }
+  .new-invoice-totals-grand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--inv-text-primary);
+  }
+  .new-invoice-section--actions {
+    padding: 0 24px 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-left: 0.5px solid var(--inv-border-light);
+    border-right: 0.5px solid var(--inv-border-light);
+  }
+  .new-invoice-secondary-action {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--inv-border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--inv-text-primary);
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .new-invoice-trowser-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--inv-border);
+    background: #FFFFFF;
+    color: var(--inv-text-secondary);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .new-invoice-trowser-btn--primary {
+    border: none;
+    background: #16587A;
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -1021,6 +1448,19 @@
 const { useState, useRef, useEffect, useCallback, useLayoutEffect, createContext } = React;
 const ShellContext = createContext(null);
 const CustomerPanelLayoutContext = createContext({ canvasSurfaceRef: null, headerRef: null });
+const NewInvoiceTrowserContext = createContext({
+  openNewInvoice: (_customer) => {},
+  closeNewInvoice: () => {},
+});
+const NEW_INVOICE_SEGMENTED_SRC = "Assets/invoice/invoice-segmented-control.svg";
+const NEW_INVOICE_PAYMENT_LOGOS_SRC = "Assets/invoice/invoice-payment-logos.svg";
+const NEW_INVOICE_LOGO_SRC = "Assets/logo.svg";
+const NEW_INVOICE_TROUSER_MOTION = "400ms cubic-bezier(0.8, 0, 0.16, 1)";
+const NEW_INVOICE_TROUSER_Z_INDEX = 3500;
+
+function useNewInvoiceTrowser() {
+  return React.useContext(NewInvoiceTrowserContext);
+}
 const globalSearchPendingTargetRef = { current: null };
 
 function setGlobalSearchPendingTarget(target) {
@@ -1681,7 +2121,7 @@ const iconHomeActiveDark = prototypeIconUrl("icon-home-active-dark.svg");
 const iconHomeDark = prototypeIconUrl("icon-home-dark.svg");
 
 const sampleCompanies = [
-  { name: "Acme Corporation", id: "acme", sku: "Advanced" },
+  { name: "North & Main", id: "northmain", sku: "Advanced" },
   { name: "Spark Design Co", id: "spark", sku: "Essentials" },
   { name: "Greenleaf LLC", id: "greenleaf", sku: "Simple Start" },
   { name: "Summit Consulting", id: "summit", sku: "Advanced" },
@@ -1704,7 +2144,7 @@ const COMPANY_MARK_SWITCHER_TEXT_Y = 16;
 const COMPANY_MARK_SWITCHER_TEXT_DY = -0.35;
 
 const COMPANY_MARK_SPECS = {
-  acme: { bg: "#D9EDFC", accent: "#0C63CE", letters: "AC", stroke: "#0C63CE", strokeOpacity: 0.16 },
+  northmain: { bg: "#003E31", accent: "#FFFFFF", letters: "NM", stroke: "#FFFFFF", strokeOpacity: 0.2 },
   spark: { bg: "#101828", accent: "#FF6B35", letters: "SD" },
   greenleaf: { bg: "#0D2818", accent: "#52B788", letters: "GL" },
   summit: { bg: "#1B1F3B", accent: "#748CFF", letters: "SC" },
@@ -1721,12 +2161,12 @@ const COMPANY_MARK_SPECS = {
 };
 
 function getCompanyMarkSpec(companyId) {
-  return COMPANY_MARK_SPECS[companyId] || { bg: "#0B0B26", accent: "#7436E9", letters: "??" };
+  return COMPANY_MARK_SPECS[companyId] || { bg: "#003E31", accent: "#FFFFFF", letters: "NM" };
 }
 
 function resolveCompanyId(companyName) {
   const co = sampleCompanies.find((c) => c.name === companyName);
-  return co ? co.id : "acme";
+  return co ? co.id : "northmain";
 }
 
 // ═══════════════════════════════════
@@ -3320,7 +3760,7 @@ function CompanySwitcher({ companies, activeCompany, onSwitch, collapsed, onOpen
       }}>
       {!showLabel ? (
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <CompanyMarkIcon companyId={activeCo?.id || "acme"} size={NAV_ICON} usePrimaryStyle={true} />
+          <CompanyMarkIcon companyId={activeCo?.id || "northmain"} size={NAV_ICON} usePrimaryStyle={true} />
         </div>
       ) : null}
       {showLabel ? (
@@ -3461,7 +3901,7 @@ function CompanyRow({ companyId, name, sku, isActive, onClick }) {
         backgroundColor: rowBg,
         transition: "background-color 150ms ease",
       }}>
-      <CompanyMarkIcon companyId={companyId || "acme"} size={NAV_ICON} />
+      <CompanyMarkIcon companyId={companyId || "northmain"} size={NAV_ICON} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
         <span style={{
           fontSize: 13, fontWeight: isActive ? boostedWeight(500) : 400, color: shell.textPrimary,
@@ -4526,12 +4966,17 @@ function HybridHomeHero({ onCustomize, widgetsVisible, onToggleWidgetsVisible, w
 }
 
 function HomeCreateActionsRow() {
+  const { openNewInvoice } = useNewInvoiceTrowser();
+  const handleActionClick = (label) => {
+    if (label === "Create invoice") openNewInvoice();
+  };
   return (
     <section style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", flexShrink: 0, minWidth: 0 }}>
       {HOME_CREATE_ACTIONS.map((label) => (
         <button
           key={label}
           type="button"
+          onClick={() => handleActionClick(label)}
           style={{
             height: 32,
             padding: "0 14px",
@@ -6876,7 +7321,7 @@ function GlobalNavSearchModal({
           {!trimmedQuery ? (
             <>
               <GlobalSearchDefaultSection title="Pages" sectionIcon={<GlobalSearchPagesSectionIcon shell={shell} />} items={GLOBAL_SEARCH_DEFAULT_PAGES} shell={shell} focusedIndex={focusedIndex} startIndex={0} onFocusResultIndex={onFocusResultIndex} onActivate={onSelectResult} />
-              <GlobalSearchDefaultSection title="Actions" sectionIcon={<CreateNavMarkIcon />} items={GLOBAL_SEARCH_DEFAULT_ACTIONS} shell={shell} focusedIndex={focusedIndex} startIndex={GLOBAL_SEARCH_DEFAULT_PAGES.length} onFocusResultIndex={onFocusResultIndex} />
+              <GlobalSearchDefaultSection title="Actions" sectionIcon={<CreateNavMarkIcon />} items={GLOBAL_SEARCH_DEFAULT_ACTIONS} shell={shell} focusedIndex={focusedIndex} startIndex={GLOBAL_SEARCH_DEFAULT_PAGES.length} onFocusResultIndex={onFocusResultIndex} onActivate={onSelectResult} />
             </>
           ) : resultEntries.length === 0 ? (
             <div style={{ padding: "14px 12px", fontFamily: FONT, fontSize: 12, lineHeight: 1.4, color: shell.textSecondary }}>
@@ -7483,7 +7928,7 @@ function formatRealmIdGrouped(id) {
   return padded.match(/.{1,4}/g).join(" ");
 }
 
-function CompanyMarkSvg({ companyId = "acme", size = NAV_ICON, usePrimaryStyle = false }) {
+function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimaryStyle = false }) {
   const spec = getCompanyMarkSpec(companyId);
   const bg = usePrimaryStyle ? PRIMARY_BTN_BG : spec.bg;
   const accent = usePrimaryStyle ? "#FFFFFF" : spec.accent;
@@ -7511,7 +7956,7 @@ function CompanyMarkSvg({ companyId = "acme", size = NAV_ICON, usePrimaryStyle =
   );
 }
 
-function CompanyMarkIcon({ companyId = "acme", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false }) {
+function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false }) {
   const glyphSize = fitNavGlyph ? navGlyphSize(size) : size;
   const useHolder = fitNavGlyph && glyphSize < size;
 
@@ -7527,7 +7972,7 @@ function CompanyMarkIcon({ companyId = "acme", size = NAV_ICON, fitNavGlyph = tr
   return renderMark(glyphSize);
 }
 
-function ProfileCompanyMarkIcon({ size = 40, companyId = "acme" }) {
+function ProfileCompanyMarkIcon({ size = 40, companyId = "northmain" }) {
   return <CompanyMarkIcon companyId={companyId} size={size} fitNavGlyph={false} />;
 }
 
@@ -7573,7 +8018,7 @@ function ProfileSettingsFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, userD
   if (!isOpen) return null;
 
   const displayName = userDisplayName || "Drew Cortright";
-  const companyName = typeof activeCompany === "string" ? activeCompany : (activeCompany?.name || "Acme Corporation");
+  const companyName = typeof activeCompany === "string" ? activeCompany : (activeCompany?.name || "North & Main");
   const companyId = resolveCompanyId(companyName);
   const links = PROFILE_SETTINGS_FLYOUT_LINKS;
   const widestText = [displayName, companyName].concat(links.map((item) => item.label)).reduce((max, text) => {
@@ -8273,6 +8718,8 @@ const CREATE_FLYOUT_LABEL_ALIASES = {
   "bank transactions": "Expense",
   "new bill": "Bill",
   "write check": "Check",
+  "create invoice": "Invoice",
+  "new invoice": "Invoice",
 };
 
 // Full QBO "Create" mega-menu (reflects QBO today): 5 columns of grouped actions.
@@ -8478,11 +8925,19 @@ function CreateFlyoutActionRow({
 
 function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerEnter, onMenuPointerLeave, launcherModalOpen, setLauncherModalOpen, expanded, onToggleExpanded, onActionTaken }) {
   const shell = useShell();
+  const { openNewInvoice } = useNewInvoiceTrowser();
   const menuRef = useRef(null);
   const [createActionTakenLabel, setCreateActionTakenLabel] = useState(null);
   const runCreateAction = (label) => {
     if (!label) return;
-    setCreateActionTakenLabel(label);
+    const canonical = resolveCanonicalCreateActionLabel(label);
+    if (canonical === "Invoice") {
+      openNewInvoice();
+      if (typeof onActionTaken === "function") onActionTaken();
+      if (typeof onClose === "function") onClose();
+      return;
+    }
+    setCreateActionTakenLabel(canonical || label);
     if (typeof onActionTaken === "function") onActionTaken();
     if (typeof onClose === "function") onClose();
   };
@@ -10020,15 +10475,15 @@ const ACCT_SETTINGS_SECTIONS = [
     id: "company",
     title: "Company",
     rows: [
-      { label: "Company name", value: "Acme Corporation" },
-      { label: "Legal name", value: "Acme Corporation LLC" },
+      { label: "Company name", value: "North & Main" },
+      { label: "Legal name", value: "North & Main LLC" },
       { label: "Company type", value: "LLC" },
       { label: "Employer ID (EIN)", value: "••-•••••••" },
       { label: "Industry", value: "Construction" },
-      { label: "Address", value: "123 Main St, San Francisco, CA 94105" },
-      { label: "Customer-facing email", value: "billing@acmecorp.com" },
-      { label: "Company phone", value: "(415) 555-0100" },
-      { label: "Website", value: "acmecorp.com" },
+      { label: "Address", value: "Palo Alto, CA 94306" },
+      { label: "Customer-facing email", value: "info@northandmain.com" },
+      { label: "Company phone", value: "(555) 555-5555" },
+      { label: "Website", value: "northandmain.com" },
     ],
   },
   {
@@ -10655,13 +11110,13 @@ const INVOICE_CUSTOMERS = [
 
 function buildInvoiceAmount(index) {
   const band = index % 7;
-  if (band === 0) return 1245.5 + (index % 21) * 186.75;
-  if (band === 1) return 2890 + (index % 17) * 224.5;
-  if (band === 2) return 185 + (index % 19) * 47.35 + (index % 3) * 12.5;
-  if (band === 3) return 5420 + (index % 14) * 318.25;
-  if (band === 4) return 3675 + (index % 11) * 412.8;
-  if (band === 5) return 9100 + (index % 9) * 527.4;
-  return 1560 + (index % 23) * 142.6;
+  if (band === 0) return 28500 + (index % 21) * 3250;
+  if (band === 1) return 62000 + (index % 17) * 4800;
+  if (band === 2) return 12500 + (index % 19) * 1850;
+  if (band === 3) return 118000 + (index % 14) * 7200;
+  if (band === 4) return 84500 + (index % 11) * 9600;
+  if (band === 5) return 198000 + (index % 9) * 14200;
+  return 34000 + (index % 23) * 2800;
 }
 
 function pickInvoiceCustomer(index, customerNames) {
@@ -10703,6 +11158,82 @@ function buildInvoicesMock() {
 
 const INVOICES_MOCK = buildInvoicesMock();
 
+let invoicesPagePendingIntent = null;
+
+function setInvoicesPagePendingIntent(intent) {
+  invoicesPagePendingIntent = intent;
+}
+
+function consumeInvoicesPagePendingIntent() {
+  const intent = invoicesPagePendingIntent;
+  invoicesPagePendingIntent = null;
+  return intent;
+}
+
+function formatInvoiceListDate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const year = String(date.getFullYear()).slice(-2);
+  return month + "/" + day + "/" + year;
+}
+
+const PROTOTYPE_TODAY = new Date(2026, 6, 29);
+
+function addPrototypeDays(date, days) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+function getDefaultNewInvoiceDueDate() {
+  return formatInvoiceListDate(addPrototypeDays(PROTOTYPE_TODAY, 30));
+}
+
+function getNextInvoiceNumber() {
+  const maxNumber = INVOICES_MOCK.reduce((max, invoice) => {
+    const parsed = parseInt(String(invoice.invoiceNo).replace(/\D/g, ""), 10);
+    return Number.isFinite(parsed) && parsed > max ? parsed : max;
+  }, 1040);
+  return "INV-" + (maxNumber + 1);
+}
+
+function InvoiceSentModal({ open, onGotIt, onSendAnother }) {
+  if (!open) return null;
+  const panel = (
+    <div
+      className="modal-overlay open"
+      onClick={(event) => { if (event.target === event.currentTarget) onGotIt(); }}
+      role="presentation"
+    >
+      <div
+        className="modal"
+        style={{ maxWidth: 480 }}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="invoice-sent-modal-title"
+      >
+        <div style={{ padding: "24px 24px 0" }}>
+          <span className="modal-title" id="invoice-sent-modal-title" style={{ fontSize: 24, display: "block" }}>Invoice sent</span>
+          <p style={{ margin: "12px 0 0", fontFamily: FONT, fontSize: 14, lineHeight: "22px", color: "#425B68" }}>
+            Your invoice has been sent and added to your open invoices.
+          </p>
+        </div>
+        <div className="modal-footer" style={{ justifyContent: "flex-end", borderTop: "none" }}>
+          <div className="modal-footer-right">
+            <button type="button" className="btn-modal-secondary" onClick={onSendAnother}>Create new invoice</button>
+            <button type="button" className="btn-modal-primary" onClick={onGotIt}>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
 function InvoiceStatusBadge({ status }) {
   const meta = INVOICE_STATUS_META[status] || INVOICE_STATUS_META.open;
   return (
@@ -10712,12 +11243,14 @@ function InvoiceStatusBadge({ status }) {
   );
 }
 
-function InvoicesPage() {
+function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
   const shell = useShell();
   const [filter, setFilter] = useState("open");
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredInvoiceId, setHoveredInvoiceId] = useState(null);
+  const [flashInvoiceId, setFlashInvoiceId] = useState(null);
+  const invoiceSentModalWasOpenRef = useRef(false);
   const { detailCustomer, detailPanelActive, customerRevision, openCustomerDetailByName, closeCustomerDetail, updateDetailCustomer } = useCustomerDetailPanel();
   const { detailInvoice, detailPanelActive: invoicePanelActive, openInvoiceDetail, closeInvoiceDetail } = useInvoiceDetailPanel();
   const statusFilteredRows = INVOICES_MOCK.filter((invoice) => invoice.status === filter);
@@ -10735,7 +11268,7 @@ function InvoicesPage() {
   const pageStart = (safePage - 1) * INVOICE_PAGE_SIZE;
   const pageRows = React.useMemo(
     () => filteredRows.slice(pageStart, pageStart + INVOICE_PAGE_SIZE),
-    [filteredRows, pageStart, customerRevision]
+    [filteredRows, pageStart, customerRevision, listRevision]
   );
   const handleFilterChange = (nextFilter) => {
     setFilter(nextFilter);
@@ -10779,6 +11312,24 @@ function InvoicesPage() {
     setPage(1);
     window.setTimeout(() => openInvoiceDetail(invoice), 80);
   }, []);
+  React.useEffect(() => {
+    const pending = consumeInvoicesPagePendingIntent();
+    if (!pending) return;
+    if (pending.filter) setFilter(pending.filter);
+    setPage(pending.page || 1);
+    if (pending.highlightInvoiceId) setFlashInvoiceId(pending.highlightInvoiceId);
+    if (pending.closeDetailPanels) {
+      closeInvoiceDetail();
+      closeCustomerDetail();
+    }
+  }, [listRevision]);
+  React.useEffect(() => {
+    const wasOpen = invoiceSentModalWasOpenRef.current;
+    invoiceSentModalWasOpenRef.current = invoiceSentModalOpen;
+    if (!wasOpen || invoiceSentModalOpen || !flashInvoiceId) return undefined;
+    const timer = window.setTimeout(() => setFlashInvoiceId(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [invoiceSentModalOpen, flashInvoiceId]);
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
   const thStyleLast = { ...thStyle, textAlign: "right" };
   const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
@@ -10847,10 +11398,11 @@ function InvoicesPage() {
             <tbody>
               {pageRows.map((invoice) => {
                 const isSelected = detailInvoice && detailInvoice.id === invoice.id && invoicePanelActive;
+                const isFlashed = flashInvoiceId === invoice.id;
                 const isHovered = hoveredInvoiceId === invoice.id;
-                const rowBg = isSelected ? "#E8F4FA" : (isHovered ? shell.flyoutHoverBg : "#FFFFFF");
-                const rowTdStyle = { ...tdStyle, backgroundColor: rowBg, transition: "background-color 150ms ease" };
-                const rowTdStyleLast = { ...tdStyleLast, backgroundColor: rowBg, transition: "background-color 150ms ease" };
+                const rowBg = isSelected || isFlashed ? "#E8F4FA" : (isHovered ? shell.flyoutHoverBg : "#FFFFFF");
+                const rowTdStyle = { ...tdStyle, backgroundColor: rowBg, transition: "background-color 400ms ease" };
+                const rowTdStyleLast = { ...tdStyleLast, backgroundColor: rowBg, transition: "background-color 400ms ease" };
                 return (
                 <tr
                   key={invoice.id}
@@ -10954,6 +11506,18 @@ function buildCustomersMock() {
 }
 
 const CUSTOMERS_MOCK = buildCustomersMock();
+
+const UNIQUE_INVOICE_CUSTOMERS = (() => {
+  const seen = new Set();
+  const list = [];
+  CUSTOMERS_MOCK.forEach((customer) => {
+    const key = customer.name.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    list.push(customer);
+  });
+  return list;
+})();
 
 const GLOBAL_SEARCH_INVOICES_APP = "Sales & Get Paid";
 const GLOBAL_SEARCH_INVOICES_SUB_ITEM = "Invoices";
@@ -11182,6 +11746,187 @@ function CustomerDetailFieldInput({ value, onChange, ariaLabel, style, titleFiel
   );
 }
 
+const CUSTOMER_NEW_MENU_ITEMS = [
+  { id: "invoice", label: "New invoice" },
+  { id: "estimate", label: "New estimate" },
+  { id: "email", label: "New email" },
+  { id: "proposal", label: "New proposal" },
+  { id: "project", label: "New project" },
+];
+
+function CustomerNewMenu({ customer, variant = "unified" }) {
+  const shell = useShell();
+  const { openNewInvoice } = useNewInvoiceTrowser();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [customer?.id]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, [open]);
+
+  const handleSelect = (itemId) => {
+    setOpen(false);
+    if (itemId === "invoice") openNewInvoice(customer);
+  };
+
+  const menuDropdown = open ? (
+    <div
+      role="menu"
+      style={{
+        position: "absolute",
+        top: "100%",
+        right: 0,
+        marginTop: 4,
+        minWidth: 188,
+        zIndex: 200,
+        backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+        border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+        borderRadius: 6,
+        boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+        padding: "6px 0",
+        overflow: "hidden",
+      }}
+    >
+      {CUSTOMER_NEW_MENU_ITEMS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          onClick={() => handleSelect(item.id)}
+          className="profile-flyout-row-btn"
+          style={{
+            display: "block",
+            width: "100%",
+            boxSizing: "border-box",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: shell.textPrimary,
+            padding: "8px 14px",
+            textAlign: "left",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  const primaryButtonStyle = {
+    height: 32,
+    boxSizing: "border-box",
+    border: "none",
+    background: PRIMARY_BTN_BG,
+    color: "#FFFFFF",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 500,
+    lineHeight: "20px",
+  };
+
+  if (variant === "split") {
+    const splitSecondaryStyle = {
+      height: 28,
+      boxSizing: "border-box",
+      border: "none",
+      background: "#FFFFFF",
+      color: PRIMARY_BTN_BG,
+      cursor: "pointer",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: FONT,
+      fontSize: 12,
+      fontWeight: 500,
+      lineHeight: "18px",
+    };
+    return (
+      <div
+        ref={rootRef}
+        style={{ position: "relative", flexShrink: 0, display: "inline-flex" }}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div style={{ display: "inline-flex", alignItems: "stretch", height: 28, borderRadius: 4, overflow: "hidden", border: "1px solid rgba(22, 88, 122, 0.8)" }}>
+          <button
+            type="button"
+            onClick={() => handleSelect("invoice")}
+            style={{
+              ...splitSecondaryStyle,
+              padding: "0 8px",
+              borderTopLeftRadius: 4,
+              borderBottomLeftRadius: 4,
+            }}
+          >
+            New
+          </button>
+          <button
+            type="button"
+            aria-label="More new options"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={() => setOpen((prev) => !prev)}
+            style={{
+              ...splitSecondaryStyle,
+              width: 28,
+              padding: 0,
+              borderLeft: "1px solid rgba(22, 88, 122, 0.8)",
+              borderTopRightRadius: 4,
+              borderBottomRightRadius: 4,
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+        {menuDropdown}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} style={{ position: "relative", flexShrink: 0 }}>
+      <button
+        type="button"
+        aria-label="New customer item"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((prev) => !prev)}
+        style={{
+          ...primaryButtonStyle,
+          gap: 6,
+          padding: "0 10px",
+          borderRadius: 4,
+        }}
+      >
+        New
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {menuDropdown}
+    </div>
+  );
+}
+
 function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
@@ -11352,7 +12097,6 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
                 onClick={handleEditClick}
                 style={{
                   ...headerActionButtonStyle,
-                  gap: 6,
                   padding: "0 12px",
                   ...(isEditing ? {
                     border: "none",
@@ -11362,13 +12106,9 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
                   } : null),
                 }}
               >
-                {isEditing ? null : (
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <path d="M8.75 2.75L11.25 5.25L4.75 11.75H2.25V9.25L8.75 2.75Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
                 {isEditing ? "Save" : "Edit"}
               </button>
+              {!isEditing ? <CustomerNewMenu customer={customer} /> : null}
               <button
                 type="button"
                 aria-label="Close"
@@ -11537,22 +12277,92 @@ function useInvoiceDetailPanel() {
 }
 
 const INVOICE_LINE_ITEM_NAMES = [
-  "Consulting services",
-  "Monthly retainer",
-  "Website maintenance",
-  "Design package",
-  "Installation labor",
-  "Training session",
-  "Software license",
-  "Support plan",
-  "Marketing campaign",
-  "Inventory restock",
-  "Equipment rental",
+  "ADU construction",
+  "Change order",
+  "Custom home construction",
+  "Design services",
+  "New construction",
+  "Planning services",
+  "Framing labor",
+  "Electrical rough-in",
+  "Plumbing rough-in",
+  "HVAC installation",
+  "Roofing installation",
+  "Drywall installation",
+  "Flooring installation",
   "Project milestone",
-  "Hourly services",
-  "Annual subscription",
-  "Custom development",
+  "Site preparation",
+  "Foundation work",
+  "Finish carpentry",
 ];
+
+const INVOICE_LINE_ITEM_MENU_MIN_WIDTH = INVOICE_LINE_ITEM_NAMES.reduce(
+  (maxWidth, name) => Math.max(maxWidth, name.length * 8 + 24),
+  0,
+);
+
+const PRODUCTS_SERVICES_PAGE_SIZE = 20;
+const PRODUCTS_SERVICES_CANVAS_BOTTOM_INSET = 20;
+
+function buildProductsServicesMock() {
+  const salesPrices = [
+    18500, 2500, 285000, 4500, 198000, 6200, 12400, 9800, 8600, 14200,
+    15600, 7800, 9200, 35000, 11200, 68000, 5400,
+  ];
+  const descriptions = [
+    "Backyard accessory dwelling build",
+    "Approved scope change work",
+    "Full custom residential build",
+    "Architectural planning and design",
+    "Ground-up residential construction",
+    "Permits and site planning",
+    "Structural framing and sheathing",
+    "Rough electrical wiring install",
+    "Rough plumbing line install",
+    "Heating and cooling install",
+    "Roof deck and shingle install",
+    "Interior drywall hang finish",
+    "Hardwood and tile flooring",
+    "Scheduled progress billing milestone",
+    "Grading and excavation prep",
+    "Concrete footing and foundation",
+    "Trim doors and cabinetry",
+  ];
+  return INVOICE_LINE_ITEM_NAMES.map((name, index) => ({
+    id: "ps-" + (index + 1),
+    name,
+    description: descriptions[index] || "",
+    type: "Service",
+    sku: "NM-" + String(1001 + index),
+    salesPrice: salesPrices[index] || (8000 + index * 1200),
+    taxable: index % 3 !== 0,
+  }));
+}
+
+const PRODUCTS_SERVICES_MOCK = buildProductsServicesMock();
+
+const PRODUCTS_SERVICES_BY_NAME = PRODUCTS_SERVICES_MOCK.reduce((lookup, item) => {
+  lookup[item.name.toLowerCase()] = item;
+  return lookup;
+}, {});
+
+function findProductServiceByName(name) {
+  return PRODUCTS_SERVICES_BY_NAME[String(name || "").trim().toLowerCase()] || null;
+}
+
+function applyProductServiceToLineItem(line, productName) {
+  const product = findProductServiceByName(productName);
+  if (!product) return { ...line, product: productName };
+  const rate = product.salesPrice;
+  return {
+    ...line,
+    product: product.name,
+    description: product.description || "",
+    rate: rate.toFixed(2),
+    qty: "1",
+    amount: rate.toFixed(2),
+  };
+}
 
 function buildInvoiceLineItems(invoice) {
   const seed = Number(String(invoice.id).replace(/\D/g, "")) || 1;
@@ -11952,6 +12762,583 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
   return panel;
 }
 
+let newInvoiceLineIdCounter = 0;
+
+function createEmptyInvoiceLineItem() {
+  newInvoiceLineIdCounter += 1;
+  return {
+    id: "new-inv-line-" + newInvoiceLineIdCounter,
+    product: "",
+    description: "",
+    rate: "",
+    qty: "",
+    amount: "",
+  };
+}
+
+function parseInvoiceFieldNumber(value) {
+  const parsed = parseFloat(String(value).replace(/[^0-9.-]/g, ""));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatInvoiceMoney(value) {
+  return "$" + (Number(value) || 0).toFixed(2);
+}
+
+function invoicePayloadHasCustomer(payload) {
+  return Boolean(String(payload?.customerName || "").trim());
+}
+
+function invoicePayloadHasProductOrService(payload) {
+  return (payload?.lineItems || []).some((line) => Boolean(String(line.product || "").trim()));
+}
+
+function getNewInvoiceSendValidationMessage(payload) {
+  const hasCustomer = invoicePayloadHasCustomer(payload);
+  const hasProductOrService = invoicePayloadHasProductOrService(payload);
+  if (hasCustomer && hasProductOrService) return null;
+  if (!hasCustomer && !hasProductOrService) {
+    return "Add at least one product or service and a customer to save and send.";
+  }
+  if (hasCustomer) {
+    return "Add one product or service to save or send.";
+  }
+  return "Add a customer to save and send.";
+}
+
+function addSentInvoiceFromForm(payload) {
+  const amount = (payload?.lineItems || []).reduce(
+    (sum, line) => sum + parseInvoiceFieldNumber(line.amount),
+    0,
+  );
+  const customer = String(payload?.customerName || "").trim() || "—";
+  const sentDate = PROTOTYPE_TODAY;
+  const invoice = {
+    id: "inv-sent-" + Date.now(),
+    date: formatInvoiceListDate(sentDate),
+    invoiceNo: getNextInvoiceNumber(),
+    customer,
+    amount: Math.max(amount, 0),
+    dueDate: String(payload?.dueBy || "").trim() || getDefaultNewInvoiceDueDate(),
+    status: "open",
+  };
+  INVOICES_MOCK.unshift(invoice);
+  return invoice;
+}
+
+function filterInvoiceTypeaheadSuggestions(items, query, getLabel) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return [];
+  return items.filter((item) => getLabel(item).toLowerCase().includes(normalized)).slice(0, 8);
+}
+
+function NewInvoiceTypeahead({
+  id,
+  value,
+  onChange,
+  onSelect,
+  suggestions,
+  getSuggestionLabel,
+  inputClassName = "new-invoice-field-input",
+  placeholder,
+  ariaLabel,
+  portalMenu = false,
+  menuMinWidth = 0,
+  onInputBlur,
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const [menuPosition, setMenuPosition] = useState(null);
+  const rootRef = useRef(null);
+  const inputRef = useRef(null);
+  const menuRef = useRef(null);
+  const getLabel = getSuggestionLabel || ((item) => String(item));
+  const filtered = React.useMemo(
+    () => filterInvoiceTypeaheadSuggestions(suggestions, value, getLabel),
+    [suggestions, value, getLabel]
+  );
+  const listId = id ? id + "-list" : undefined;
+
+  const updateMenuPosition = React.useCallback(() => {
+    if (!portalMenu || !inputRef.current) return;
+    const rect = inputRef.current.getBoundingClientRect();
+    setMenuPosition({
+      top: rect.bottom + 4,
+      left: rect.left,
+      width: Math.max(rect.width, menuMinWidth),
+    });
+  }, [portalMenu, menuMinWidth]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && rootRef.current.contains(event.target)) return;
+      if (menuRef.current && menuRef.current.contains(event.target)) return;
+      setOpen(false);
+      setActiveIdx(-1);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !portalMenu || !filtered.length) {
+      setMenuPosition(null);
+      return undefined;
+    }
+    updateMenuPosition();
+    const onReposition = () => updateMenuPosition();
+    window.addEventListener("scroll", onReposition, true);
+    window.addEventListener("resize", onReposition);
+    return () => {
+      window.removeEventListener("scroll", onReposition, true);
+      window.removeEventListener("resize", onReposition);
+    };
+  }, [open, portalMenu, filtered.length, value, updateMenuPosition]);
+
+  const commitSuggestion = (item) => {
+    onChange(getLabel(item));
+    if (typeof onSelect === "function") onSelect(item);
+    setOpen(false);
+    setActiveIdx(-1);
+  };
+
+  const showMenu = open && filtered.length > 0;
+
+  const menu = showMenu ? (
+    <ul
+      ref={menuRef}
+      id={listId}
+      className={"new-invoice-typeahead-menu" + (portalMenu ? " new-invoice-typeahead-menu--portal" : "") + (menuMinWidth ? " new-invoice-typeahead-menu--wide" : "")}
+      role="listbox"
+      style={portalMenu && menuPosition ? {
+        top: menuPosition.top,
+        left: menuPosition.left,
+        width: menuPosition.width,
+      } : (portalMenu ? { visibility: "hidden" } : undefined)}
+    >
+      {filtered.map((item, index) => (
+        <li key={getLabel(item) + ":" + index} role="presentation">
+          <button
+            type="button"
+            role="option"
+            aria-selected={index === activeIdx}
+            className={"new-invoice-typeahead-option" + (index === activeIdx ? " is-active" : "")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => commitSuggestion(item)}
+          >
+            {getLabel(item)}
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+  return (
+    <div ref={rootRef} className="new-invoice-typeahead">
+      <input
+        ref={inputRef}
+        id={id}
+        className={inputClassName}
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        role="combobox"
+        aria-expanded={showMenu}
+        aria-controls={showMenu ? listId : undefined}
+        aria-autocomplete="list"
+        autoComplete="off"
+        onChange={(event) => {
+          onChange(event.target.value);
+          setOpen(true);
+          setActiveIdx(-1);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={(event) => {
+          if (typeof onInputBlur === "function") onInputBlur(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (!open) {
+              setOpen(true);
+              return;
+            }
+            setActiveIdx((index) => Math.min(index + 1, filtered.length - 1));
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActiveIdx((index) => Math.max(index - 1, 0));
+          } else if (event.key === "Enter" && open && activeIdx >= 0 && filtered[activeIdx]) {
+            event.preventDefault();
+            commitSuggestion(filtered[activeIdx]);
+          } else if (event.key === "Escape") {
+            setOpen(false);
+            setActiveIdx(-1);
+          }
+        }}
+      />
+      {portalMenu && menu && typeof ReactDOM.createPortal === "function"
+        ? ReactDOM.createPortal(menu, document.body)
+        : menu}
+    </div>
+  );
+}
+
+function NewInvoiceForm({ customerPrefill = null }, ref) {
+  const [customerName, setCustomerName] = useState(customerPrefill?.name || "");
+  const [customerEmail, setCustomerEmail] = useState(customerPrefill?.email || "");
+  const [customerAddress, setCustomerAddress] = useState(customerPrefill?.address || "");
+  const [dueBy, setDueBy] = useState(getDefaultNewInvoiceDueDate);
+  const [lineItems, setLineItems] = useState(() => [createEmptyInvoiceLineItem()]);
+
+  const handleCustomerSelect = (customer) => {
+    setCustomerName(customer.name);
+    setCustomerEmail(customer.email);
+    setCustomerAddress(customer.address);
+  };
+
+  const updateLineItem = (lineId, field, nextValue) => {
+    setLineItems((prev) => prev.map((line) => {
+      if (line.id !== lineId) return line;
+      const next = { ...line, [field]: nextValue };
+      if (field === "rate" || field === "qty") {
+        const rate = parseInvoiceFieldNumber(field === "rate" ? nextValue : line.rate);
+        const qty = parseInvoiceFieldNumber(field === "qty" ? nextValue : line.qty);
+        next.amount = rate > 0 && qty > 0 ? String(Math.round(rate * qty * 100) / 100) : "";
+      }
+      return next;
+    }));
+  };
+
+  const handleLineItemProductSelect = (lineId, productName) => {
+    setLineItems((prev) => prev.map((line) => (
+      line.id === lineId ? applyProductServiceToLineItem(line, productName) : line
+    )));
+  };
+
+  const addLineItem = () => {
+    setLineItems((prev) => [...prev, createEmptyInvoiceLineItem()]);
+  };
+
+  const removeLineItem = (lineId) => {
+    setLineItems((prev) => (prev.length <= 1 ? prev : prev.filter((line) => line.id !== lineId)));
+  };
+
+  const subtotal = lineItems.reduce((sum, line) => sum + parseInvoiceFieldNumber(line.amount), 0);
+
+  React.useImperativeHandle(ref, () => ({
+    getPayload() {
+      return {
+        customerName,
+        customerEmail,
+        customerAddress,
+        dueBy,
+        lineItems,
+        subtotal,
+      };
+    },
+  }), [customerName, customerEmail, customerAddress, dueBy, lineItems, subtotal]);
+
+  return (
+    <form className="new-invoice-form" aria-label="New invoice form" onSubmit={(event) => event.preventDefault()}>
+      <section className="new-invoice-section new-invoice-section--header" aria-labelledby="new-invoice-company-heading">
+        <h2 id="new-invoice-company-heading" className="visually-hidden">Company</h2>
+        <div className="new-invoice-header-content">
+          <img className="new-invoice-logo" src={NEW_INVOICE_LOGO_SRC} alt="North &amp; Main" />
+          <address className="new-invoice-company-info">
+            <p className="new-invoice-company-name">North &amp; Main</p>
+            <p className="new-invoice-company-detail">Palo Alto, CA. 94306</p>
+            <p className="new-invoice-company-link">www.northandmain.com</p>
+            <p className="new-invoice-company-link">info@northandmain.com</p>
+            <p className="new-invoice-company-detail">(555) 555-5555</p>
+          </address>
+        </div>
+      </section>
+      <section className="new-invoice-section new-invoice-section--payment" aria-labelledby="new-invoice-payment-heading">
+        <h2 id="new-invoice-payment-heading" className="visually-hidden">Payment options</h2>
+        <div className="new-invoice-payment-title-row">
+          <div className="new-invoice-segmented" role="img" aria-label="Payment mode segmented control">
+            <img src={NEW_INVOICE_SEGMENTED_SRC} alt="" />
+          </div>
+          <div className="new-invoice-online-payments">
+            <p className="new-invoice-online-payments-label">Online payments</p>
+            <span className="new-invoice-badge-on">On</span>
+          </div>
+        </div>
+        <div className="new-invoice-payment-card">
+          <div className="new-invoice-accepted-methods">
+            <p className="new-invoice-accepted-methods-label">Accepted methods</p>
+            <div className="new-invoice-payment-logos" aria-label="Accepted payment method logos">
+              <img src={NEW_INVOICE_PAYMENT_LOGOS_SRC} alt="" width="339" height="28" />
+            </div>
+          </div>
+          <div className="new-invoice-field-row">
+            <div className="new-invoice-field">
+              <label className="new-invoice-field-label" htmlFor="new-invoice-due-by">Due by</label>
+              <input className="new-invoice-field-input new-invoice-field-input--with-icon" id="new-invoice-due-by" type="text" value={dueBy} onChange={(event) => setDueBy(event.target.value)} placeholder="Due date" />
+            </div>
+            <div className="new-invoice-field">
+              <label className="new-invoice-field-label" htmlFor="new-invoice-payment-instructions">Payment instructions</label>
+              <input className="new-invoice-field-input" id="new-invoice-payment-instructions" type="text" defaultValue="" placeholder="How to pay" />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="new-invoice-section new-invoice-section--customer" aria-labelledby="new-invoice-customer-heading">
+        <h2 id="new-invoice-customer-heading" className="new-invoice-section-heading">Customer</h2>
+        <div className="new-invoice-customer-fields">
+          <div className="new-invoice-field">
+            <label className="new-invoice-field-label" htmlFor="new-invoice-customer-name">Name</label>
+            <NewInvoiceTypeahead
+              id="new-invoice-customer-name"
+              value={customerName}
+              onChange={setCustomerName}
+              onSelect={handleCustomerSelect}
+              suggestions={UNIQUE_INVOICE_CUSTOMERS}
+              getSuggestionLabel={(customer) => customer.name}
+              placeholder="Customer name"
+              ariaLabel="Customer name"
+              portalMenu
+            />
+          </div>
+          <div className="new-invoice-field">
+            <label className="new-invoice-field-label" htmlFor="new-invoice-customer-email">Email</label>
+            <input className="new-invoice-field-input" id="new-invoice-customer-email" type="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="Email address" />
+          </div>
+          <div className="new-invoice-field">
+            <label className="new-invoice-field-label" htmlFor="new-invoice-customer-address">Address</label>
+            <input className="new-invoice-field-input" id="new-invoice-customer-address" type="text" value={customerAddress} onChange={(event) => setCustomerAddress(event.target.value)} placeholder="Billing address" />
+          </div>
+        </div>
+      </section>
+      <section className="new-invoice-section new-invoice-section--lines" aria-labelledby="new-invoice-lines-heading">
+        <h2 id="new-invoice-lines-heading" className="visually-hidden">Products and services</h2>
+        <div className="new-invoice-lines-card">
+          <div className="new-invoice-lines-card__scroll">
+            <table className="new-invoice-table">
+              <thead>
+                <tr>
+                  <th scope="col" aria-hidden="true" />
+                  <th scope="col">Product/service</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Rate/price</th>
+                  <th scope="col">Qty</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lineItems.map((line) => (
+                  <tr key={line.id}>
+                    <td aria-hidden="true" />
+                    <td>
+                      <NewInvoiceTypeahead
+                        value={line.product}
+                        onChange={(nextValue) => updateLineItem(line.id, "product", nextValue)}
+                        onSelect={(item) => handleLineItemProductSelect(line.id, item)}
+                        onInputBlur={(value) => {
+                          if (findProductServiceByName(value)) handleLineItemProductSelect(line.id, value);
+                        }}
+                        suggestions={INVOICE_LINE_ITEM_NAMES}
+                        inputClassName="new-invoice-table-input"
+                        placeholder="Product or service"
+                        ariaLabel="Product or service"
+                        portalMenu
+                        menuMinWidth={INVOICE_LINE_ITEM_MENU_MIN_WIDTH}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="new-invoice-table-input new-invoice-table-input--truncate"
+                        type="text"
+                        value={line.description}
+                        onChange={(event) => updateLineItem(line.id, "description", event.target.value)}
+                        placeholder="Description"
+                        aria-label="Description"
+                        title={line.description || undefined}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="new-invoice-table-input"
+                        type="text"
+                        inputMode="decimal"
+                        value={line.rate}
+                        onChange={(event) => updateLineItem(line.id, "rate", event.target.value)}
+                        placeholder="0.00"
+                        aria-label="Rate or price"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="new-invoice-table-input"
+                        type="text"
+                        inputMode="decimal"
+                        value={line.qty}
+                        onChange={(event) => updateLineItem(line.id, "qty", event.target.value)}
+                        placeholder="0"
+                        aria-label="Quantity"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="new-invoice-table-input"
+                        type="text"
+                        inputMode="decimal"
+                        value={line.amount}
+                        onChange={(event) => updateLineItem(line.id, "amount", event.target.value)}
+                        placeholder="0.00"
+                        aria-label="Amount"
+                      />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="new-invoice-table-action-btn"
+                        onClick={() => removeLineItem(line.id)}
+                        aria-label="Remove line"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="new-invoice-lines-card__divider" aria-hidden="true" />
+          <div className="new-invoice-lines-card__footer">
+            <button type="button" className="new-invoice-trowser-btn" onClick={addLineItem}>Add product or service</button>
+          </div>
+        </div>
+        <div className="new-invoice-totals" aria-label="Invoice totals">
+          <div className="new-invoice-totals-panel">
+            <div className="new-invoice-totals-row">
+              <button type="button" className="new-invoice-totals-split-btn">Sales tax location</button>
+              <p className="new-invoice-totals-value">$0.00</p>
+            </div>
+            <div className="new-invoice-totals-row">
+              <button type="button" className="new-invoice-totals-split-btn">Discount: $</button>
+              <p className="new-invoice-totals-value">$0.00</p>
+            </div>
+            <div className="new-invoice-totals-divider">
+              <div className="new-invoice-totals-row">
+                <button type="button" className="new-invoice-totals-split-btn">Subtotal</button>
+                <p className="new-invoice-totals-value">{formatInvoiceMoney(subtotal)}</p>
+              </div>
+            </div>
+            <div className="new-invoice-totals-grand">
+              <span>Invoice total</span>
+              <span>{formatInvoiceMoney(subtotal)}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="new-invoice-section new-invoice-section--actions" aria-label="Additional invoice actions">
+        <button type="button" className="new-invoice-secondary-action">Add attachments</button>
+        <button type="button" className="new-invoice-secondary-action">Add memo</button>
+      </section>
+    </form>
+  );
+}
+
+const NewInvoiceFormWithRef = React.forwardRef(NewInvoiceForm);
+
+function NewInvoiceTrowser({ open, active, onClose, onSend, customerPrefill = null }) {
+  const formRef = useRef(null);
+  const [sendError, setSendError] = useState("");
+  const handleSend = () => {
+    const payload = formRef.current ? formRef.current.getPayload() : null;
+    const errorMessage = getNewInvoiceSendValidationMessage(payload);
+    if (errorMessage) {
+      setSendError(errorMessage);
+      return;
+    }
+    setSendError("");
+    if (typeof onSend === "function") {
+      onSend(payload);
+      return;
+    }
+    onClose();
+  };
+  React.useEffect(() => {
+    if (!open) setSendError("");
+  }, [open]);
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  React.useEffect(() => {
+    if (!active) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [active, onClose]);
+
+  if (!open) return null;
+
+  const panel = (
+    <React.Fragment>
+      <div
+        className={"new-invoice-trowser-scrim" + (active ? " is-open" : "")}
+        onMouseDown={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className={"new-invoice-trowser" + (active ? " is-open" : "")}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-invoice-trowser-title"
+        style={{ transition: "transform " + NEW_INVOICE_TROUSER_MOTION }}
+      >
+        <div className="new-invoice-trowser-inner">
+          <header className="new-invoice-trowser-header">
+            <h2 className="new-invoice-trowser-title" id="new-invoice-trowser-title">New invoice</h2>
+            <button type="button" className="new-invoice-trowser-close" aria-label="Close" onClick={onClose}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M8.414 7.001L13.707 1.708A1 1 0 0 0 12.293.294L7 5.587 1.707.294A1 1 0 0 0 .293 1.708L5.586 7.001.293 12.294a1 1 0 1 0 1.414 1.414L7 8.415l5.293 5.293a1 1 0 0 0 1.414-1.414L8.414 7Z" fill="currentColor" />
+              </svg>
+            </button>
+          </header>
+          <div className="new-invoice-trowser-body">
+            <div className="new-invoice-trowser-canvas">
+              {sendError ? (
+                <div className="new-invoice-send-error" role="alert">
+                  {sendError}
+                </div>
+              ) : null}
+              <NewInvoiceFormWithRef
+                ref={formRef}
+                key={customerPrefill ? "customer:" + customerPrefill.name : "blank"}
+                customerPrefill={customerPrefill}
+              />
+            </div>
+          </div>
+          <footer className="new-invoice-trowser-footer">
+            <div className="new-invoice-trowser-footer-actions">
+              <button type="button" className="new-invoice-trowser-btn" onClick={onClose}>Close</button>
+              <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={handleSend}>Save and send</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </React.Fragment>
+  );
+
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
 function CustomersPage() {
   const shell = useShell();
   const [page, setPage] = useState(1);
@@ -11990,9 +13377,9 @@ function CustomersPage() {
     window.setTimeout(() => openCustomerDetail(customer), 80);
   }, []);
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
-  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const thStyleActions = { ...thStyle, textAlign: "right", width: 96, paddingRight: 16 };
   const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
-  const tdStyleLast = { ...tdStyle, textAlign: "right" };
+  const tdStyleActions = { ...tdStyle, textAlign: "right", width: 96, paddingRight: 16 };
   return (
     <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: CUSTOMER_CANVAS_BOTTOM_INSET }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
@@ -12015,7 +13402,7 @@ function CustomersPage() {
       </div>
       <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
         <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 1020, tableLayout: "auto" }}>
             <thead>
               <tr>
                 <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
@@ -12023,7 +13410,8 @@ function CustomersPage() {
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Email</th>
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Phone</th>
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Open balance</th>
-                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Last activity</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Last activity</th>
+                <th style={{ ...thStyleActions, position: "sticky", top: 0, zIndex: 1 }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -12044,7 +13432,10 @@ function CustomersPage() {
                   <td style={tdStyle}>{customer.email}</td>
                   <td style={tdStyle}>{customer.phone}</td>
                   <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(getCustomerOpenBalance(customer.name))}</td>
-                  <td style={tdStyleLast}>{customer.lastActivity}</td>
+                  <td style={tdStyle}>{customer.lastActivity}</td>
+                  <td style={tdStyleActions}>
+                    <CustomerNewMenu customer={customer} variant="split" />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -12068,6 +13459,100 @@ function CustomersPage() {
           onCustomerChange={updateDetailCustomer}
         />
       ) : null}
+    </div>
+  );
+}
+
+function ProductsAndServicesPage() {
+  const shell = useShell();
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredRows = normalizedSearch
+    ? PRODUCTS_SERVICES_MOCK.filter((item) => (
+      item.name.toLowerCase().includes(normalizedSearch)
+      || item.description.toLowerCase().includes(normalizedSearch)
+      || item.sku.toLowerCase().includes(normalizedSearch)
+      || item.type.toLowerCase().includes(normalizedSearch)
+    ))
+    : PRODUCTS_SERVICES_MOCK;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PRODUCTS_SERVICES_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * PRODUCTS_SERVICES_PAGE_SIZE;
+  const pageRows = React.useMemo(
+    () => filteredRows.slice(pageStart, pageStart + PRODUCTS_SERVICES_PAGE_SIZE),
+    [filteredRows, pageStart]
+  );
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+  const handlePageChange = (nextPage) => {
+    setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const tdStyleLast = { ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+  return (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: PRODUCTS_SERVICES_CANVAS_BOTTOM_INSET }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
+        <div style={{ marginLeft: "auto", width: 260, minWidth: 180, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search products and services"
+              aria-label="Search products and services"
+              style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}
+            />
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 980, tableLayout: "auto" }}>
+            <thead>
+              <tr>
+                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Name</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Description</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>SKU</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Type</th>
+                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Sales price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.map((item) => (
+                <tr key={item.id}>
+                  <td style={{ ...tdStyle, width: 36 }}>
+                    <DataTableCheckbox ariaLabel={"Select " + item.name} />
+                  </td>
+                  <td style={{ ...tdStyle, color: "#393A3D", fontWeight: 500 }}>{item.name}</td>
+                  <td style={{ ...tdStyle, maxWidth: 220, fontSize: 12, lineHeight: "18px", color: "#859299", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={item.description}>{item.description}</td>
+                  <td style={tdStyle}>{item.sku}</td>
+                  <td style={tdStyle}>{item.type}</td>
+                  <td style={tdStyleLast}>{formatBankAmount(item.salesPrice)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <BankTransactionsPagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          pageStart={pageStart}
+          pageSize={PRODUCTS_SERVICES_PAGE_SIZE}
+          onPageChange={handlePageChange}
+          dividerColor={shell.canvasDivider}
+        />
+      </div>
     </div>
   );
 }
@@ -12118,6 +13603,17 @@ function formatPnlPeriodLabel(fromDate, toDate) {
     return monthNames[fromDate.getMonth()] + " " + fromDate.getDate() + "-" + monthNames[toDate.getMonth()] + " " + toDate.getDate() + ", " + toDate.getFullYear();
   }
   return monthNames[fromDate.getMonth()] + " " + fromDate.getDate() + ", " + fromDate.getFullYear() + "-" + monthNames[toDate.getMonth()] + " " + toDate.getDate() + ", " + toDate.getFullYear();
+}
+
+function formatPnlCompactColumnLabel(fromDate, toDate, suffix = "") {
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const label = monthNames[fromDate.getMonth()] + " " + fromDate.getDate() + " - " + monthNames[toDate.getMonth()] + " " + toDate.getDate() + " " + toDate.getFullYear();
+  return suffix ? label + " " + suffix : label;
+}
+
+function parsePnlInputDate(value) {
+  const [month, day, year] = value.split("/").map(Number);
+  return new Date(year, month - 1, day);
 }
 
 function daysInclusive(fromDate, toDate) {
@@ -12194,6 +13690,139 @@ function scaleProfitAndLossReportData(baseData, period) {
   };
 }
 
+function scaleProfitAndLossAmount(value, ratio) {
+  return Math.round(value * ratio * 100) / 100;
+}
+
+function scaleProfitAndLossReportDataByRatio(baseData, ratio) {
+  const scaleSection = (section) => {
+    const items = section.items.map((item) => ({ ...item, amount: scaleProfitAndLossAmount(item.amount, ratio) }));
+    const total = Math.round(items.reduce((sum, item) => sum + item.amount, 0) * 100) / 100;
+    return { items, total };
+  };
+  const income = scaleSection(baseData.income);
+  const cogs = scaleSection(baseData.cogs);
+  const expenses = scaleSection(baseData.expenses);
+  const otherIncome = scaleSection(baseData.otherIncome);
+  const grossProfit = Math.round((income.total - cogs.total) * 100) / 100;
+  const netOperatingIncome = Math.round((grossProfit - expenses.total) * 100) / 100;
+  const netIncome = Math.round((netOperatingIncome + otherIncome.total) * 100) / 100;
+  return {
+    income,
+    cogs,
+    grossProfit,
+    expenses,
+    netOperatingIncome,
+    otherIncome,
+    netIncome,
+  };
+}
+
+const PROFIT_AND_LOSS_COMPARE_TIME_PERIOD_IDS = new Set(["py", "pp", "ytd", "py-ytd", "cp"]);
+const PROFIT_AND_LOSS_COMPARE_VARIANCE_IDS = new Set(["dollar-change", "percent-change", "percent-row", "percent-column", "percent-expense", "percent-income"]);
+const PROFIT_AND_LOSS_COMPARE_VARIANCE_LABELS = {
+  "dollar-change": "$ change",
+  "percent-change": "% change",
+  "percent-row": "% of Row",
+  "percent-column": "% of Column",
+  "percent-expense": "% of Expense",
+  "percent-income": "% of Income",
+};
+
+function buildProfitAndLossComparePeriodMeta(compareId, selectedPeriod) {
+  const from = parsePnlInputDate(selectedPeriod.fromValue);
+  const to = parsePnlInputDate(selectedPeriod.toValue);
+  const periodDays = daysInclusive(from, to);
+  if (compareId === "py" || compareId === "py-ytd") {
+    return {
+      from: new Date(from.getFullYear() - 1, from.getMonth(), from.getDate()),
+      to: new Date(to.getFullYear() - 1, to.getMonth(), to.getDate()),
+      suffix: compareId === "py-ytd" ? "(PY YTD)" : "(PY)",
+      amountRatio: 0.8938,
+    };
+  }
+  if (compareId === "pp") {
+    const previousEnd = addDays(from, -1);
+    const previousStart = addDays(previousEnd, -(periodDays - 1));
+    return { from: previousStart, to: previousEnd, suffix: "(PP)", amountRatio: 0.912 };
+  }
+  if (compareId === "ytd") {
+    const yearStart = new Date(to.getFullYear(), 0, 1);
+    return { from: yearStart, to, suffix: "(YTD)", amountRatio: 1 };
+  }
+  if (compareId === "cp") {
+    return { from: addDays(from, -14), to: addDays(to, -14), suffix: "(CP)", amountRatio: 0.875 };
+  }
+  return { from, to, suffix: "", amountRatio: 1 };
+}
+
+function buildProfitAndLossComparisonView(selectedPeriod, compareToSelection, currentData) {
+  const selectedTimePeriods = compareToSelection.filter((id) => PROFIT_AND_LOSS_COMPARE_TIME_PERIOD_IDS.has(id));
+  const selectedVariances = compareToSelection.filter((id) => PROFIT_AND_LOSS_COMPARE_VARIANCE_IDS.has(id));
+  if (selectedTimePeriods.length === 0 && selectedVariances.length === 0) {
+    return { compareMode: false, periodColumns: [], varianceColumns: [] };
+  }
+
+  const comparisonPeriodIds = selectedTimePeriods.length > 0 ? selectedTimePeriods : ["py"];
+  const from = parsePnlInputDate(selectedPeriod.fromValue);
+  const to = parsePnlInputDate(selectedPeriod.toValue);
+  const periodColumns = [
+    {
+      id: "current",
+      header: formatPnlCompactColumnLabel(from, to),
+      data: currentData,
+    },
+  ];
+
+  comparisonPeriodIds.forEach((compareId) => {
+    const meta = buildProfitAndLossComparePeriodMeta(compareId, selectedPeriod);
+    const scaledBase = scaleProfitAndLossReportData(PROFIT_AND_LOSS_REPORT_DATA, selectedPeriod);
+    periodColumns.push({
+      id: compareId,
+      header: formatPnlCompactColumnLabel(meta.from, meta.to, meta.suffix),
+      data: scaleProfitAndLossReportDataByRatio(scaledBase, meta.amountRatio),
+    });
+  });
+
+  const varianceColumns = selectedVariances.map((varianceId) => ({
+    id: varianceId,
+    header: PROFIT_AND_LOSS_COMPARE_VARIANCE_LABELS[varianceId],
+    varianceId,
+  }));
+
+  return { compareMode: true, periodColumns, varianceColumns };
+}
+
+function formatProfitAndLossVarianceValue(varianceId, currentValue, compareValue, context = {}) {
+  if (varianceId === "dollar-change") return formatReportCurrency(currentValue - compareValue);
+  if (varianceId === "percent-change") {
+    if (!compareValue) return "—";
+    const pct = ((currentValue - compareValue) / Math.abs(compareValue)) * 100;
+    return pct.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  }
+  if (varianceId === "percent-row") {
+    const base = context.rowTotal || 0;
+    if (!base) return "—";
+    return ((currentValue / base) * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  }
+  if (varianceId === "percent-column") {
+    const base = context.columnTotal || 0;
+    if (!base) return "—";
+    return ((currentValue / base) * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  }
+  if (varianceId === "percent-expense") {
+    const base = context.expenseTotal || 0;
+    if (!base) return "—";
+    return ((currentValue / base) * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  }
+  if (varianceId === "percent-income") {
+    const base = context.incomeTotal || 0;
+    if (!base) return "—";
+    return ((currentValue / base) * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  }
+  return "—";
+}
+
 const PROFIT_AND_LOSS_REPORT_DATA = {
   periodLabel: "January 1-July 28, 2026",
   income: {
@@ -12258,6 +13887,194 @@ const PROFIT_AND_LOSS_REPORT_DATA = {
   },
   netIncome: 2800442.76,
 };
+
+const PROFIT_AND_LOSS_COMPARE_TO_GROUPS = [
+  {
+    id: "time-periods",
+    label: "Time Periods",
+    options: [
+      { id: "py", label: "Previous year (PY)" },
+      { id: "pp", label: "Previous Period (PP)" },
+      { id: "ytd", label: "Year-to-date (YTD)" },
+      { id: "py-ytd", label: "Previous year-to-date (PY YTD)" },
+      { id: "cp", label: "Custom period (CP)" },
+    ],
+  },
+  {
+    id: "variances",
+    label: "Variances",
+    options: [
+      { id: "dollar-change", label: "$ change" },
+      { id: "percent-change", label: "% change" },
+      { id: "percent-row", label: "% of Row" },
+      { id: "percent-column", label: "% of Column" },
+      { id: "percent-expense", label: "% of Expense" },
+      { id: "percent-income", label: "% of Income" },
+    ],
+  },
+];
+const PROFIT_AND_LOSS_COMPARE_TO_OPTIONS = PROFIT_AND_LOSS_COMPARE_TO_GROUPS.flatMap((group) => group.options);
+
+function ProfitAndLossCompareCheckbox({ checked, label, onToggle }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onMouseDown={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      style={{
+        width: "100%",
+        boxSizing: "border-box",
+        border: "none",
+        background: "transparent",
+        padding: "8px 14px",
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        cursor: "pointer",
+        textAlign: "left",
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: 16,
+          height: 16,
+          boxSizing: "border-box",
+          borderRadius: 3,
+          border: "1px solid " + (checked ? "#003E31" : "#8D9096"),
+          background: checked ? "#003E31" : "#FFFFFF",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        {checked ? (
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+            <path d="M1.25 4.25L3.75 6.75L8.75 1.25" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : null}
+      </span>
+      <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#2B3135", whiteSpace: "nowrap" }}>{label}</span>
+    </button>
+  );
+}
+
+function ProfitAndLossCompareToSelect({ selectedIds = [], onChange, width = 140 }) {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const selectedSet = React.useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedLabels = PROFIT_AND_LOSS_COMPARE_TO_OPTIONS.filter((option) => selectedSet.has(option.id)).map((option) => option.label);
+  const displayValue = selectedLabels.length === 0 ? "Select Period" : selectedLabels.join(", ");
+
+  const toggleOption = (optionId) => {
+    const next = selectedSet.has(optionId)
+      ? selectedIds.filter((id) => id !== optionId)
+      : [...selectedIds, optionId];
+    onChange(next);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+      <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>Compare to</span>
+      <div ref={rootRef} style={{ position: "relative", minWidth: width }}>
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          style={{
+            width: "100%",
+            minWidth: width,
+            height: 32,
+            boxSizing: "border-box",
+            padding: "0 10px",
+            border: "1px solid " + (open ? "#003E31" : "#D5DEE3"),
+            borderRadius: 6,
+            background: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            cursor: "pointer",
+            fontFamily: FONT,
+            textAlign: "left",
+          }}
+        >
+          <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: selectedLabels.length === 0 ? "#859299" : "#2B3135", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayValue}</span>
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms ease" }}>
+            <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open ? (
+          <div
+            role="listbox"
+            aria-label="Compare to options"
+            aria-multiselectable="true"
+            className="dropdown-scroll"
+            style={{
+              position: "absolute",
+              top: "calc(100% + 4px)",
+              left: 0,
+              minWidth: "max-content",
+              width: "max-content",
+              maxHeight: 360,
+              overflowY: "auto",
+              zIndex: 300,
+              backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+              border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+              borderRadius: 6,
+              boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+              padding: "8px 0 10px",
+            }}
+          >
+            {PROFIT_AND_LOSS_COMPARE_TO_GROUPS.map((group, groupIndex) => (
+              <div key={group.id} style={{ paddingTop: groupIndex === 0 ? 0 : 8 }}>
+                <div style={{ padding: "4px 14px 6px", fontFamily: FONT, fontSize: 12, fontWeight: 600, lineHeight: "16px", color: "#859299", whiteSpace: "nowrap" }}>
+                  {group.label}
+                </div>
+                {group.options.map((option) => (
+                  <ProfitAndLossCompareCheckbox
+                    key={option.id}
+                    label={option.label}
+                    checked={selectedSet.has(option.id)}
+                    onToggle={() => toggleOption(option.id)}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, onChange = null }) {
   const shell = useShell();
@@ -12385,11 +14202,115 @@ function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, 
   );
 }
 
-function ProfitAndLossReportSection({ title, items, total, expanded, onToggle }) {
+function ProfitAndLossReportTableHeader({ periodColumns, varianceColumns, headerRowRef = null, hideDateRow = false }) {
+  const totalColumns = 1 + periodColumns.length + varianceColumns.length;
+  const headerCellStyle = {
+    padding: "12px 16px",
+    fontFamily: FONT,
+    fontSize: 12,
+    fontWeight: 600,
+    lineHeight: "16px",
+    color: "#425B68",
+    borderBottom: "1px solid #E2E9ED",
+    backgroundColor: "#FAFBFC",
+    verticalAlign: "middle",
+  };
+  const amountHeaderStyle = { ...headerCellStyle, textAlign: "right", whiteSpace: "nowrap" };
+  const dateHeaderRow = (
+    <tr ref={headerRowRef} style={hideDateRow ? { visibility: "hidden" } : undefined}>
+      <td style={headerCellStyle} />
+      {periodColumns.map((column) => (
+        <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+      ))}
+      {varianceColumns.map((column) => (
+        <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+      ))}
+    </tr>
+  );
+  return (
+    <React.Fragment>
+      <tr aria-hidden="true">
+        <td colSpan={totalColumns} style={{ padding: 0, borderTop: "1px solid #E2E9ED", height: 0, lineHeight: 0, fontSize: 0 }} />
+      </tr>
+      {dateHeaderRow}
+    </React.Fragment>
+  );
+}
+
+function ProfitAndLossReportTableHeaderOverlay({ periodColumns, varianceColumns, bounds }) {
+  if (!bounds) return null;
+  const headerCellStyle = {
+    padding: "12px 16px",
+    fontFamily: FONT,
+    fontSize: 12,
+    fontWeight: 600,
+    lineHeight: "16px",
+    color: "#425B68",
+    borderBottom: "1px solid #E2E9ED",
+    backgroundColor: "#FAFBFC",
+    verticalAlign: "middle",
+  };
+  const amountHeaderStyle = { ...headerCellStyle, textAlign: "right", whiteSpace: "nowrap" };
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        top: bounds.top,
+        left: bounds.left,
+        width: bounds.width,
+        zIndex: 50,
+        backgroundColor: "#FAFBFC",
+        borderBottom: "1px solid #E2E9ED",
+        boxShadow: "0 1px 0 #E2E9ED",
+        pointerEvents: "none",
+      }}
+    >
+      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+        <colgroup>
+          <col style={{ width: "38%" }} />
+          {Array.from({ length: periodColumns.length + varianceColumns.length }).map((_, index) => (
+            <col key={"overlay-col-" + index} style={{ width: (62 / (periodColumns.length + varianceColumns.length)) + "%" }} />
+          ))}
+        </colgroup>
+        <tbody>
+          <tr>
+            <td style={headerCellStyle} />
+            {periodColumns.map((column) => (
+              <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+            ))}
+            {varianceColumns.map((column) => (
+              <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ProfitAndLossAmountCell({ children, emphasized = false, style = {} }) {
+  return (
+    <td style={{ padding: emphasized ? "10px 16px" : "6px 16px", fontFamily: FONT, fontSize: 13, fontWeight: emphasized ? 600 : 400, lineHeight: "20px", color: emphasized ? "#2B3135" : "#425B68", textAlign: "right", borderBottom: emphasized ? "1px solid #E2E9ED" : "1px solid #F3F5F7", backgroundColor: emphasized ? "#FAFBFC" : "transparent", whiteSpace: "nowrap", ...style }}>
+      {children}
+    </td>
+  );
+}
+
+function ProfitAndLossReportSection({ title, columnData, varianceColumns = [], varianceContext = {}, expanded, onToggle }) {
+  const primaryColumn = columnData[0];
+  const compareColumn = columnData[1];
+  const amountColumnCount = columnData.length + varianceColumns.length;
+  const renderVarianceCells = (currentValue, compareValue, extraContext = {}) => varianceColumns.map((column) => (
+    <ProfitAndLossAmountCell key={title + ":" + column.id}>
+      {formatProfitAndLossVarianceValue(column.varianceId, currentValue, compareValue, { ...varianceContext, ...extraContext })}
+    </ProfitAndLossAmountCell>
+  ));
+
   return (
     <React.Fragment>
       <tr>
-        <td colSpan={2} style={{ padding: 0 }}>
+        <td colSpan={1 + amountColumnCount} style={{ padding: 0 }}>
           <button
             type="button"
             onClick={onToggle}
@@ -12404,25 +14325,59 @@ function ProfitAndLossReportSection({ title, items, total, expanded, onToggle })
           </button>
         </td>
       </tr>
-      {expanded ? items.map((item) => (
-        <tr key={title + ":" + item.label}>
-          <td style={{ padding: "6px 16px 6px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", borderBottom: "1px solid #F3F5F7" }}>{item.label}</td>
-          <td style={{ padding: "6px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", textAlign: "right", borderBottom: "1px solid #F3F5F7", whiteSpace: "nowrap" }}>{formatReportCurrency(item.amount)}</td>
-        </tr>
-      )) : null}
+      {expanded ? primaryColumn.items.map((item, itemIndex) => {
+        const currentValue = item.amount;
+        const compareValue = compareColumn ? compareColumn.items[itemIndex].amount : 0;
+        return (
+          <tr key={title + ":" + item.label}>
+            <td style={{ padding: "6px 16px 6px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", borderBottom: "1px solid #F3F5F7" }}>{item.label}</td>
+            {columnData.map((column) => (
+              <ProfitAndLossAmountCell key={title + ":" + item.label + ":" + column.id}>
+                {formatReportCurrency(column.items[itemIndex].amount)}
+              </ProfitAndLossAmountCell>
+            ))}
+            {renderVarianceCells(currentValue, compareValue, { rowTotal: primaryColumn.total })}
+          </tr>
+        );
+      }) : null}
       <tr>
         <td style={{ padding: "8px 16px 8px 34px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", backgroundColor: "#FAFBFC" }}>{"Total for " + title}</td>
-        <td style={{ padding: "8px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", backgroundColor: "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(total)}</td>
+        {columnData.map((column) => (
+          <ProfitAndLossAmountCell key={title + ":total:" + column.id} emphasized>
+            {formatReportCurrency(column.total)}
+          </ProfitAndLossAmountCell>
+        ))}
+        {renderVarianceCells(primaryColumn.total, compareColumn ? compareColumn.total : 0, { rowTotal: primaryColumn.total })}
       </tr>
     </React.Fragment>
   );
 }
 
-function ProfitAndLossSummaryRow({ label, amount, emphasized = false }) {
+function ProfitAndLossReportSectionSimple({ title, items, total, expanded, onToggle }) {
+  return (
+    <ProfitAndLossReportSection
+      title={title}
+      columnData={[{ id: "current", items, total }]}
+      expanded={expanded}
+      onToggle={onToggle}
+    />
+  );
+}
+
+function ProfitAndLossSummaryRow({ label, amounts, emphasized = false, varianceColumns = [], compareAmount = 0, varianceContext = {} }) {
+  const backgroundColor = emphasized ? "#F0F2F5" : "#FAFBFC";
+  const cellStyle = { padding: "10px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", borderBottom: "1px solid #E2E9ED", backgroundColor, whiteSpace: "nowrap" };
   return (
     <tr>
-      <td style={{ padding: "10px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", borderBottom: "1px solid #E2E9ED", backgroundColor: emphasized ? "#F0F2F5" : "#FAFBFC" }}>{label}</td>
-      <td style={{ padding: "10px 16px", fontFamily: FONT, fontSize: 13, fontWeight: 600, lineHeight: "20px", color: "#2B3135", textAlign: "right", borderBottom: "1px solid #E2E9ED", backgroundColor: emphasized ? "#F0F2F5" : "#FAFBFC", whiteSpace: "nowrap" }}>{formatReportCurrency(amount)}</td>
+      <td style={{ ...cellStyle, textAlign: "left" }}>{label}</td>
+      {amounts.map((amount, index) => (
+        <td key={label + ":" + index} style={{ ...cellStyle, textAlign: "right" }}>{formatReportCurrency(amount)}</td>
+      ))}
+      {varianceColumns.map((column) => (
+        <td key={label + ":" + column.id} style={{ ...cellStyle, textAlign: "right" }}>
+          {formatProfitAndLossVarianceValue(column.varianceId, amounts[0], compareAmount, varianceContext)}
+        </td>
+      ))}
     </tr>
   );
 }
@@ -12587,8 +14542,14 @@ function ProfitAndLossReportSecondaryButton({ children, onClick = null }) {
 
 function ProfitAndLossReportPage({ onBack }) {
   const shell = useShell();
+  const layout = React.useContext(CustomerPanelLayoutContext);
+  const reportScrollRef = useRef(null);
+  const compareHeaderRowRef = useRef(null);
+  const compareTableRef = useRef(null);
+  const [fixedCompareHeaderBounds, setFixedCompareHeaderBounds] = useState(null);
   const [accountingMethod, setAccountingMethod] = useState("accrual");
   const [reportPeriodId, setReportPeriodId] = useState("ytd");
+  const [compareToSelection, setCompareToSelection] = useState([]);
   const [expandedSections, setExpandedSections] = useState({ income: true, cogs: true, expenses: true, otherIncome: true });
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const selectedPeriod = PROFIT_AND_LOSS_REPORT_PERIODS.find((period) => period.id === reportPeriodId) || PROFIT_AND_LOSS_REPORT_PERIODS[0];
@@ -12596,12 +14557,73 @@ function ProfitAndLossReportPage({ onBack }) {
     () => scaleProfitAndLossReportData(PROFIT_AND_LOSS_REPORT_DATA, selectedPeriod),
     [selectedPeriod]
   );
+  const comparisonView = React.useMemo(
+    () => buildProfitAndLossComparisonView(selectedPeriod, compareToSelection, data),
+    [selectedPeriod, compareToSelection, data]
+  );
+  const compareMode = comparisonView.compareMode;
+  const periodColumns = comparisonView.periodColumns;
+  const varianceColumns = comparisonView.varianceColumns;
+  const primaryCompareData = periodColumns[1] ? periodColumns[1].data : null;
+  const varianceContext = React.useMemo(() => ({
+    incomeTotal: data.income.total,
+    expenseTotal: data.expenses.total,
+    columnTotal: data.income.total,
+  }), [data]);
+  const sectionColumnData = (sectionKey) => periodColumns.map((column) => ({
+    id: column.id,
+    items: column.data[sectionKey].items,
+    total: column.data[sectionKey].total,
+  }));
+  const summaryAmounts = (valueKey) => periodColumns.map((column) => column.data[valueKey]);
+  const compareSummaryAmount = (valueKey) => (primaryCompareData ? primaryCompareData[valueKey] : 0);
   const reportPeriodOptions = React.useMemo(
     () => PROFIT_AND_LOSS_REPORT_PERIODS.map((period) => ({ value: period.id, label: period.label })),
     []
   );
   const toggleSection = (key) => setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const filterFieldStyle = { height: 32, boxSizing: "border-box", padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#2B3135", minWidth: 0 };
+  const measureFixedCompareHeader = useCallback(() => {
+    if (!compareMode) {
+      setFixedCompareHeaderBounds(null);
+      return;
+    }
+    const rowEl = compareHeaderRowRef.current;
+    const tableEl = compareTableRef.current;
+    const headerEl = layout?.headerRef?.current;
+    if (!rowEl || !tableEl || !headerEl) {
+      setFixedCompareHeaderBounds(null);
+      return;
+    }
+    const headerBottom = headerEl.getBoundingClientRect().bottom;
+    const rowRect = rowEl.getBoundingClientRect();
+    const tableRect = tableEl.getBoundingClientRect();
+    if (rowRect.top <= headerBottom + 0.5) {
+      setFixedCompareHeaderBounds({
+        top: headerBottom,
+        left: tableRect.left,
+        width: tableRect.width,
+      });
+    } else {
+      setFixedCompareHeaderBounds(null);
+    }
+  }, [compareMode, layout]);
+  useLayoutEffect(() => {
+    measureFixedCompareHeader();
+    window.addEventListener("resize", measureFixedCompareHeader);
+    const scrollEl = reportScrollRef.current;
+    scrollEl?.addEventListener("scroll", measureFixedCompareHeader, { passive: true });
+    const headerEl = layout?.headerRef?.current;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureFixedCompareHeader) : null;
+    if (scrollEl) ro?.observe(scrollEl);
+    if (headerEl) ro?.observe(headerEl);
+    if (compareTableRef.current) ro?.observe(compareTableRef.current);
+    return () => {
+      window.removeEventListener("resize", measureFixedCompareHeader);
+      scrollEl?.removeEventListener("scroll", measureFixedCompareHeader);
+      ro?.disconnect();
+    };
+  }, [measureFixedCompareHeader, compareMode]);
   return (
     <React.Fragment>
       <PrototypeConfirmationModal
@@ -12611,8 +14633,8 @@ function ProfitAndLossReportPage({ onBack }) {
         centered
         headerIcon={<ProfitAndLossPrintIcon size={40} />}
       />
-      <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", paddingBottom: 24 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 24, flexWrap: "nowrap", minWidth: 0 }}>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 24, flexWrap: "nowrap", minWidth: 0, flexShrink: 0 }}>
         <button
           type="button"
           onClick={onBack}
@@ -12631,7 +14653,7 @@ function ProfitAndLossReportPage({ onBack }) {
           ))}
         </div>
       </div>
-      <div style={{ background: shell.isNazgul ? shell.canvasBg : "#FFFFFF", padding: "0 0 12px", marginBottom: 12 }}>
+      <div style={{ background: shell.isNazgul ? shell.canvasBg : "#FFFFFF", padding: "0 0 12px", marginBottom: 12, flexShrink: 0 }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
           <ProfitAndLossFilterSelect
             label="Report period"
@@ -12669,7 +14691,7 @@ function ProfitAndLossReportPage({ onBack }) {
             </div>
           </div>
           <ProfitAndLossFilterSelect label="Display columns by" value="Total" width={120} />
-          <ProfitAndLossFilterSelect label="Compare to" value="Select Period" width={140} />
+          <ProfitAndLossCompareToSelect selectedIds={compareToSelection} onChange={setCompareToSelection} width={140} />
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <ProfitAndLossReportSecondaryButton>
               Customize
@@ -12680,7 +14702,15 @@ function ProfitAndLossReportPage({ onBack }) {
           </div>
         </div>
       </div>
-      <div style={{ border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
+      <div ref={reportScrollRef} className="canvas-widget-scroll pnl-report-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", paddingBottom: 24 }}>
+      {compareMode ? (
+        <ProfitAndLossReportTableHeaderOverlay
+          periodColumns={periodColumns}
+          varianceColumns={varianceColumns}
+          bounds={fixedCompareHeaderBounds}
+        />
+      ) : null}
+      <div className="pnl-report-card" style={{ border: "1px solid #E2E9ED", borderRadius: 8, backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
         <div style={{ padding: "8px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid #E2E9ED" }}>
           <ProfitAndLossFilterSelect label="" value="Compact | 100%" width={130} />
           <div style={{ display: "flex", alignItems: "center", gap: 2, marginLeft: "auto" }}>
@@ -12702,19 +14732,51 @@ function ProfitAndLossReportPage({ onBack }) {
             <ProfitAndLossOverflowMenu />
           </div>
         </div>
-        <div style={{ padding: "20px 16px 12px", textAlign: "center", borderBottom: "1px solid #E2E9ED" }}>
+        <div style={{ padding: "20px 16px 12px", textAlign: "center", borderBottom: compareMode ? "none" : "1px solid #E2E9ED" }}>
           <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 600, lineHeight: "28px", color: "#2B3135" }}>Profit and Loss</div>
           <div style={{ marginTop: 4, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#607280" }}>{data.periodLabel}</div>
         </div>
-        <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+        <table ref={compareTableRef} style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+          <colgroup>
+            <col style={{ width: compareMode ? "38%" : "72%" }} />
+            {compareMode ? (
+              Array.from({ length: periodColumns.length + varianceColumns.length }).map((_, index) => (
+                <col key={"amount-col-" + index} style={{ width: (62 / (periodColumns.length + varianceColumns.length)) + "%" }} />
+              ))
+            ) : (
+              <col style={{ width: "28%" }} />
+            )}
+          </colgroup>
           <tbody>
-            <ProfitAndLossReportSection title="Income" items={data.income.items} total={data.income.total} expanded={expandedSections.income} onToggle={() => toggleSection("income")} />
-            <ProfitAndLossReportSection title="Cost of Goods Sold" items={data.cogs.items} total={data.cogs.total} expanded={expandedSections.cogs} onToggle={() => toggleSection("cogs")} />
-            <ProfitAndLossSummaryRow label="Gross Profit" amount={data.grossProfit} />
-            <ProfitAndLossReportSection title="Expenses" items={data.expenses.items} total={data.expenses.total} expanded={expandedSections.expenses} onToggle={() => toggleSection("expenses")} />
-            <ProfitAndLossSummaryRow label="Net Operating Income" amount={data.netOperatingIncome} />
-            <ProfitAndLossReportSection title="Other Income" items={data.otherIncome.items} total={data.otherIncome.total} expanded={expandedSections.otherIncome} onToggle={() => toggleSection("otherIncome")} />
-            <ProfitAndLossSummaryRow label="Net Income" amount={data.netIncome} emphasized />
+            {compareMode ? (
+              <ProfitAndLossReportTableHeader
+                periodColumns={periodColumns}
+                varianceColumns={varianceColumns}
+                headerRowRef={compareHeaderRowRef}
+                hideDateRow={!!fixedCompareHeaderBounds}
+              />
+            ) : null}
+            {compareMode ? (
+              <React.Fragment>
+                <ProfitAndLossReportSection title="Income" columnData={sectionColumnData("income")} varianceColumns={varianceColumns} varianceContext={varianceContext} expanded={expandedSections.income} onToggle={() => toggleSection("income")} />
+                <ProfitAndLossReportSection title="Cost of Goods Sold" columnData={sectionColumnData("cogs")} varianceColumns={varianceColumns} varianceContext={varianceContext} expanded={expandedSections.cogs} onToggle={() => toggleSection("cogs")} />
+                <ProfitAndLossSummaryRow label="Gross Profit" amounts={summaryAmounts("grossProfit")} varianceColumns={varianceColumns} compareAmount={compareSummaryAmount("grossProfit")} varianceContext={varianceContext} />
+                <ProfitAndLossReportSection title="Expenses" columnData={sectionColumnData("expenses")} varianceColumns={varianceColumns} varianceContext={varianceContext} expanded={expandedSections.expenses} onToggle={() => toggleSection("expenses")} />
+                <ProfitAndLossSummaryRow label="Net Operating Income" amounts={summaryAmounts("netOperatingIncome")} varianceColumns={varianceColumns} compareAmount={compareSummaryAmount("netOperatingIncome")} varianceContext={varianceContext} />
+                <ProfitAndLossReportSection title="Other Income" columnData={sectionColumnData("otherIncome")} varianceColumns={varianceColumns} varianceContext={varianceContext} expanded={expandedSections.otherIncome} onToggle={() => toggleSection("otherIncome")} />
+                <ProfitAndLossSummaryRow label="Net Income" amounts={summaryAmounts("netIncome")} emphasized varianceColumns={varianceColumns} compareAmount={compareSummaryAmount("netIncome")} varianceContext={varianceContext} />
+              </React.Fragment>
+            ) : (
+              <React.Fragment>
+                <ProfitAndLossReportSectionSimple title="Income" items={data.income.items} total={data.income.total} expanded={expandedSections.income} onToggle={() => toggleSection("income")} />
+                <ProfitAndLossReportSectionSimple title="Cost of Goods Sold" items={data.cogs.items} total={data.cogs.total} expanded={expandedSections.cogs} onToggle={() => toggleSection("cogs")} />
+                <ProfitAndLossSummaryRow label="Gross Profit" amounts={[data.grossProfit]} />
+                <ProfitAndLossReportSectionSimple title="Expenses" items={data.expenses.items} total={data.expenses.total} expanded={expandedSections.expenses} onToggle={() => toggleSection("expenses")} />
+                <ProfitAndLossSummaryRow label="Net Operating Income" amounts={[data.netOperatingIncome]} />
+                <ProfitAndLossReportSectionSimple title="Other Income" items={data.otherIncome.items} total={data.otherIncome.total} expanded={expandedSections.otherIncome} onToggle={() => toggleSection("otherIncome")} />
+                <ProfitAndLossSummaryRow label="Net Income" amounts={[data.netIncome]} emphasized />
+              </React.Fragment>
+            )}
           </tbody>
         </table>
         <div style={{ padding: "12px 16px", borderTop: "1px solid #E2E9ED", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -12728,6 +14790,7 @@ function ProfitAndLossReportPage({ onBack }) {
             Tuesday, July 28, 2026 04:29 PM GMT-07:00
           </span>
         </div>
+      </div>
       </div>
     </div>
     </React.Fragment>
@@ -13727,8 +15790,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.8.2",
-  b: "1.9.2",
+  a: "1.9.0",
+  b: "1.10.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -13934,7 +15997,7 @@ function App({ conceptId = "a" }) {
   // Drop indicator: { bucket: "main"|"overflow", index: number } where the line shows.
   const [appDropTarget, setAppDropTarget] = useState(null);
   const [activeSubItems, setActiveSubItems] = useState({});
-  const [activeCompany, setActiveCompany] = useState("Acme Corporation");
+  const [activeCompany, setActiveCompany] = useState("North & Main");
   const [collapsed, setCollapsed] = useState(isVariantC ? true : false);
   const [flyoutApp, setFlyoutApp] = useState(null);
   const [openReports, setOpenReports] = useState(false);
@@ -13976,6 +16039,11 @@ function App({ conceptId = "a" }) {
   const [createFlyoutOpen, setCreateFlyoutOpen] = useState(false);
   const [createHoverSuspended, setCreateHoverSuspended] = useState(false);
   const [createMenuExpanded, setCreateMenuExpanded] = useState(false);
+  const [newInvoiceTrowserOpen, setNewInvoiceTrowserOpen] = useState(false);
+  const [newInvoiceTrowserActive, setNewInvoiceTrowserActive] = useState(false);
+  const [newInvoiceCustomerPrefill, setNewInvoiceCustomerPrefill] = useState(null);
+  const [invoiceSentModalOpen, setInvoiceSentModalOpen] = useState(false);
+  const [invoiceListRevision, setInvoiceListRevision] = useState(0);
   const [activePanelL0, setActivePanelL0] = useState(null);
   const [panelSelectionByL0, setPanelSelectionByL0] = useState({});
   const [l1PanelWidth, setL1PanelWidth] = useState(L1_PANEL_DEFAULT_WIDTH);
@@ -14069,6 +16137,29 @@ function App({ conceptId = "a" }) {
     setGlobalNavSearchOpen(false);
     setAppSearchQuery("");
     setAppSearchFocusedResultIndex(-1);
+  }, []);
+  const openNewInvoiceTrowser = React.useCallback((customer = null) => {
+    setCreateFlyoutOpen(false);
+    setCreateMenuExpanded(false);
+    setGlobalNavSearchOpen(false);
+    setAppSearchQuery("");
+    setAppSearchFocusedResultIndex(-1);
+    setNewInvoiceCustomerPrefill(customer ? {
+      name: customer.name || "",
+      email: customer.email || "",
+      address: customer.address || "",
+    } : null);
+    setNewInvoiceTrowserOpen(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setNewInvoiceTrowserActive(true));
+    });
+  }, []);
+  const closeNewInvoiceTrowser = React.useCallback(() => {
+    setNewInvoiceTrowserActive(false);
+    window.setTimeout(() => {
+      setNewInvoiceTrowserOpen(false);
+      setNewInvoiceCustomerPrefill(null);
+    }, 400);
   }, []);
   useEffect(() => {
     if (globalNavSearchOpen) setAppSearchFocusedResultIndex(-1);
@@ -14480,6 +16571,29 @@ function App({ conceptId = "a" }) {
     setProfileSettingsFlyout(false);
     setCreateFlyoutOpen(false);
     setHoverFlyoutNavName(null);
+  };
+  const handleSendInvoice = (payload) => {
+    if (getNewInvoiceSendValidationMessage(payload)) return;
+    const invoice = addSentInvoiceFromForm(payload);
+    closeNewInvoiceTrowser();
+    setOmniAiPanelOpen(false);
+    setAppChatSheetOpen(false);
+    setAppChatSheetClosing(false);
+    setAppChatSheetExpanded(false);
+    closeGlobalNavSearch();
+    setSettingsPanelOpen(false);
+    setAppPageIntentWidget(null);
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    setInvoicesPagePendingIntent({
+      filter: "open",
+      page: 1,
+      highlightInvoiceId: invoice.id,
+      closeDetailPanels: true,
+    });
+    setInvoiceListRevision((revision) => revision + 1);
+    handleSubItemClick("Sales & Get Paid", "Invoices");
+    window.setTimeout(() => setInvoiceSentModalOpen(true), 450);
   };
   const handleReportClick = (l1, l2) => {
     setSettingsPanelOpen(false);
@@ -16243,6 +18357,11 @@ function App({ conceptId = "a" }) {
   };
   const activateAppSearchResult = (result) => {
     if (!result) return;
+    if (result.key === "action:new-invoice") {
+      openNewInvoiceTrowser();
+      closeGlobalNavSearch();
+      return;
+    }
     if (result.type === "settings") {
       openSettingsFromSearch(result);
       closeGlobalNavSearch();
@@ -17367,6 +19486,7 @@ function App({ conceptId = "a" }) {
 
   return (
     <ShellContext.Provider value={shell}>
+    <NewInvoiceTrowserContext.Provider value={{ openNewInvoice: openNewInvoiceTrowser, closeNewInvoice: closeNewInvoiceTrowser }}>
     <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
     <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
       <CustomizeModal
@@ -19715,6 +21835,7 @@ function App({ conceptId = "a" }) {
                         </button>
                         <button
                           type="button"
+                          onClick={openNewInvoiceTrowser}
                           style={{
                             height: 32,
                             padding: "0 12px",
@@ -19772,6 +21893,47 @@ function App({ conceptId = "a" }) {
                           }}
                         >
                           New customer
+                        </button>
+                      </>
+                    ) : pageHeaderContext.title === "Products & services" ? (
+                      <>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "1px solid " + PRIMARY_BTN_BG,
+                            background: "#FFFFFF",
+                            color: PRIMARY_BTN_BG,
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          Import
+                        </button>
+                        <button
+                          type="button"
+                          style={{
+                            height: 32,
+                            padding: "0 12px",
+                            borderRadius: 4,
+                            border: "none",
+                            background: PRIMARY_BTN_BG,
+                            color: "#FFFFFF",
+                            fontFamily: FONT,
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          New product/service
                         </button>
                       </>
                     ) : (
@@ -19897,11 +22059,15 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : pageHeaderContext.title === "Invoices" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-                  <InvoicesPage />
+                  <InvoicesPage listRevision={invoiceListRevision} invoiceSentModalOpen={invoiceSentModalOpen} />
                 </div>
               ) : pageHeaderContext.title === "Customers" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <CustomersPage />
+                </div>
+              ) : pageHeaderContext.title === "Products & services" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <ProductsAndServicesPage />
                 </div>
               ) : pageHeaderContext.title === "Standard reports" || standardReportDetailTitle ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
@@ -20074,7 +22240,23 @@ function App({ conceptId = "a" }) {
       </div>,
       document.body
     ) : null}
+    <NewInvoiceTrowser
+      open={newInvoiceTrowserOpen}
+      active={newInvoiceTrowserActive}
+      onClose={closeNewInvoiceTrowser}
+      onSend={handleSendInvoice}
+      customerPrefill={newInvoiceCustomerPrefill}
+    />
+    <InvoiceSentModal
+      open={invoiceSentModalOpen}
+      onGotIt={() => setInvoiceSentModalOpen(false)}
+      onSendAnother={() => {
+        setInvoiceSentModalOpen(false);
+        openNewInvoiceTrowser();
+      }}
+    />
     </CustomerPanelLayoutContext.Provider>
+    </NewInvoiceTrowserContext.Provider>
     </ShellContext.Provider>
   );
 }
