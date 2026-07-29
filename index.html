@@ -189,7 +189,7 @@
     will-change: opacity, transform;
   }
   .nav-item-chevron-action.is-hovered {
-    background: color-mix(in srgb, #16587A 10%, #F0F4F6);
+    background: color-mix(in srgb, #16587A 6%, #F0F4F6);
   }
   .more-apps-flyout-chevron {
     display: flex;
@@ -513,30 +513,6 @@
   .nav-pinned-bottom-row{overflow:hidden}
   .nav-pinned-bottom-row-inner{will-change:transform,opacity}
   /* ── Omni AI side panel (accountant-nav-testing parity) ── */
-  @property --omni-bg-angle {
-    inherits: false;
-    initial-value: 0deg;
-    syntax: "<angle>";
-  }
-  .agent-gradient {
-    position: relative;
-    background: #fff;
-    outline: 2px solid transparent !important;
-    z-index: 0;
-  }
-  .agent-gradient::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 2px;
-    border-radius: inherit;
-    background: conic-gradient(from var(--omni-bg-angle), #00d0e0, #c5ef71, #00a63b, #009eac, #00d0e0, #236cff, #00d0e0);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 1;
-  }
   .omni-panel-dock-resize {
     background: transparent;
     z-index: 2;
@@ -713,7 +689,6 @@
     margin: 0;
   }
   .omni-panel-input {
-    box-shadow: 0 2px 8px 0 #7cbcff;
     border-radius: 100vw;
     border: 1px solid #d5dee3;
     background: #fff;
@@ -727,7 +702,6 @@
   }
   .omni-panel-input > * {
     position: relative;
-    z-index: 2;
   }
   .omni-panel-root.loaded .omni-panel-input {
     transform: translateY(0);
@@ -786,6 +760,12 @@
     font-size: 11px;
     line-height: 16px;
     color: #6b6c72;
+  }
+  .bank-tx-category-select:focus,
+  .bank-tx-category-select:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border-color: #D5DEE3;
   }
 
   .concept-cover {
@@ -968,10 +948,10 @@
     box-sizing: border-box;
   }
   .concept-b-spoke-page-btn:hover {
-    background: color-mix(in srgb, #16587A 10%, #F0F4F6);
+    background: color-mix(in srgb, #16587A 6%, #F0F4F6);
   }
   .concept-b-spoke-page-btn.is-active {
-    background: color-mix(in srgb, #16587A 18%, #F0F4F6);
+    background: color-mix(in srgb, #16587A 12%, #F0F4F6);
     font-weight: 500;
   }
   .concept-b-spoke-panel-track {
@@ -1023,6 +1003,18 @@
 const { useState, useRef, useEffect, useCallback, useLayoutEffect, createContext } = React;
 const ShellContext = createContext(null);
 const CustomerPanelLayoutContext = createContext({ canvasSurfaceRef: null, headerRef: null });
+const globalSearchPendingTargetRef = { current: null };
+
+function setGlobalSearchPendingTarget(target) {
+  globalSearchPendingTargetRef.current = target;
+}
+
+function consumeGlobalSearchPendingTarget(expectedKind) {
+  const target = globalSearchPendingTargetRef.current;
+  if (!target || (expectedKind && target.kind !== expectedKind)) return null;
+  globalSearchPendingTargetRef.current = null;
+  return target;
+}
 const VARIANT_MODE = "b";
 const IS_VARIANT_C = false;
 document.title = "Hybrid nav concept";
@@ -1275,8 +1267,8 @@ const BOOKMARK_FILLED_COLOR = "rgba(22, 88, 122, 0.5)";
 const PRIMARY_BTN_BG = BRAND_PRIMARY;
 const PRIMARY_BTN_BG_HOVER = "color-mix(in srgb, " + BRAND_PRIMARY + " 88%, #000000)";
 const NAV_BG = "#F0F4F6";
-const HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 10%, " + NAV_BG + ")";
-const ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 18%, " + NAV_BG + ")";
+const HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 6%, " + NAV_BG + ")";
+const ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 12%, " + NAV_BG + ")";
 const FLYOUT_HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 8%, #FFFFFF)";
 const FLYOUT_ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 12%, #FFFFFF)";
 const CONTENT_BG = "#ffffff";
@@ -2328,9 +2320,8 @@ function OmniAiChatBar({ enabled, promptValue, onPromptChange, onSubmitPrompt })
         style={{
           height: 96,
           borderRadius: 8,
-          border: "1px solid #d6dde2",
+          border: "1px solid #d5dee3",
           background: "#ffffff",
-          boxShadow: "0 8px 22px rgba(0, 0, 0, 0.14)",
           overflow: "hidden",
         }}
       >
@@ -2722,7 +2713,7 @@ function OmniAiSidePanelDock({
           </div>
           <div className="omni-panel-input-wrap">
             <form className="omni-panel-ask-form" onSubmit={(event) => { event.preventDefault(); submitPrompt(); }}>
-              <div className="omni-panel-input agent-gradient">
+              <div className="omni-panel-input">
                 <div className="omni-panel-input-leading">
                   <button type="button" className="omni-panel-context-btn" aria-label="Add context">
                     <OmniPanelPlusIcon />
@@ -6140,17 +6131,21 @@ function GlobalNavSearchModal({
             (() => {
               let lastSection = null;
               return resultEntries.map((entry, index) => {
-                const section = entry.type === "settings" ? "settings" : "pages";
+                const section = typeof getGlobalSearchResultSection === "function"
+                  ? getGlobalSearchResultSection(entry)
+                  : (entry.type === "settings" ? "settings" : "pages");
                 const showHeader = section !== lastSection;
                 lastSection = section;
                 const display = getEntryDisplay(entry);
                 const highlightQuery = trimmedQuery ? query : "";
                 const isFocused = index === focusedIndex;
+                const sectionTitle = GLOBAL_SEARCH_SECTION_LABELS[section] || "Pages";
+                const indentSection = section === "pages" || section === "reports";
                 return (
                   <React.Fragment key={entry.key}>
                     {showHeader ? (
                       <GlobalSearchQuerySectionHeader
-                        title={section === "settings" ? "Account and settings" : "Pages"}
+                        title={sectionTitle}
                         sectionIcon={section === "settings" ? null : <GlobalSearchPagesSectionIcon shell={shell} />}
                         shell={shell}
                       />
@@ -6166,7 +6161,7 @@ function GlobalNavSearchModal({
                       style={{
                         width: "calc(100% - 8px)",
                         margin: "2px 4px",
-                        marginLeft: section === "pages" ? GLOBAL_SEARCH_SECTION_ROW_INDENT + 4 : 4,
+                        marginLeft: indentSection ? GLOBAL_SEARCH_SECTION_ROW_INDENT + 4 : 4,
                         textAlign: "left",
                       }}
                     >
@@ -9648,8 +9643,12 @@ function BankTransactionCategoryCell({ value, onChange }) {
         </span>
       ) : null}
       <select
+        className="bank-tx-category-select"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          onChange(e.target.value);
+          e.target.blur();
+        }}
         aria-label="Select category"
         style={{
           width: BANK_TX_CATEGORY_SELECT_WIDTH,
@@ -9962,6 +9961,15 @@ function InvoicesPage() {
     { id: "overdue", label: "Overdue", count: filterCounts.overdue },
     { id: "paid", label: "Paid", count: filterCounts.paid },
   ];
+  React.useEffect(() => {
+    const pending = consumeGlobalSearchPendingTarget("invoice");
+    if (!pending || !pending.invoiceId) return;
+    const invoice = INVOICES_MOCK.find((row) => row.id === pending.invoiceId);
+    if (!invoice) return;
+    setFilter(invoice.status);
+    setPage(1);
+    window.setTimeout(() => openInvoiceDetail(invoice), 80);
+  }, []);
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
   const thStyleLast = { ...thStyle, textAlign: "right" };
   const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
@@ -10137,6 +10145,117 @@ function buildCustomersMock() {
 }
 
 const CUSTOMERS_MOCK = buildCustomersMock();
+
+const GLOBAL_SEARCH_INVOICES_APP = "Sales & Get Paid";
+const GLOBAL_SEARCH_INVOICES_SUB_ITEM = "Invoices";
+const GLOBAL_SEARCH_CUSTOMERS_APP = "Customer Hub";
+const GLOBAL_SEARCH_CUSTOMERS_SUB_ITEM = "Customers";
+
+function isInvoiceOpenStatus(status) {
+  return status === "open" || status === "dueSoon" || status === "overdue";
+}
+
+function getCustomerOpenInvoices(customerName) {
+  return getCustomerInvoices(customerName).filter((invoice) => isInvoiceOpenStatus(invoice.status));
+}
+
+function buildInvoiceAmountSearchTerms(amount) {
+  const value = Number(amount) || 0;
+  const abs = Math.abs(value);
+  const fixed = abs.toFixed(2);
+  const intPart = Math.floor(abs).toString();
+  const cents = Math.round((abs % 1) * 100).toString().padStart(2, "0");
+  const formatted = formatBankAmount(value);
+  return [fixed, intPart, cents, formatted, value.toString(), String(Math.round(abs))].join(" ");
+}
+
+function buildGlobalNavSearchEntityIndex() {
+  const entries = [];
+  const seenCustomerNames = new Set();
+
+  CUSTOMERS_MOCK.forEach((customer) => {
+    if (seenCustomerNames.has(customer.name)) return;
+    seenCustomerNames.add(customer.name);
+    const openInvoices = getCustomerOpenInvoices(customer.name);
+    const openInvoiceLabels = openInvoices.map((invoice) => invoice.invoiceNo + " (" + formatBankAmount(invoice.amount) + ")");
+    entries.push({
+      key: "customer:" + slugifyCustomerName(customer.name),
+      type: "customer",
+      searchGroup: "customers",
+      title: customer.name,
+      customerName: customer.name,
+      customerId: customer.id,
+      section: GLOBAL_SEARCH_CUSTOMERS_APP,
+      subItem: GLOBAL_SEARCH_CUSTOMERS_SUB_ITEM,
+      openInvoices,
+      openInvoiceLabels,
+      searchTerms: [customer.name, customer.contactName, customer.email, customer.phone, openInvoiceLabels.join(" ")].join(" "),
+    });
+  });
+
+  INVOICES_MOCK.forEach((invoice) => {
+    entries.push({
+      key: "invoice:" + invoice.id,
+      type: "invoice",
+      searchGroup: "invoices",
+      title: invoice.invoiceNo,
+      invoiceId: invoice.id,
+      invoiceNo: invoice.invoiceNo,
+      customerName: invoice.customer,
+      amount: invoice.amount,
+      amountLabel: formatBankAmount(invoice.amount),
+      status: invoice.status,
+      section: GLOBAL_SEARCH_INVOICES_APP,
+      subItem: GLOBAL_SEARCH_INVOICES_SUB_ITEM,
+      appName: GLOBAL_SEARCH_INVOICES_APP,
+      searchTerms: [
+        invoice.invoiceNo,
+        invoice.invoiceNo.replace(/^INV-?/i, ""),
+        invoice.customer,
+        buildInvoiceAmountSearchTerms(invoice.amount),
+      ].join(" "),
+    });
+  });
+
+  return entries;
+}
+
+const GLOBAL_NAV_SEARCH_ENTITY_INDEX = buildGlobalNavSearchEntityIndex();
+
+function globalNavSearchEntryHaystack(entry) {
+  return normalizeGlobalSearchText([
+    entry.title,
+    entry.section,
+    entry.subItem,
+    entry.searchTerms,
+    entry.amountLabel,
+    entry.customerName,
+    entry.openInvoiceLabels ? entry.openInvoiceLabels.join(" ") : "",
+  ].filter(Boolean).join(" "));
+}
+
+function filterGlobalNavSearchEntities(queryNorm, searchGroup) {
+  if (!queryNorm) return [];
+  return GLOBAL_NAV_SEARCH_ENTITY_INDEX.filter((entry) => {
+    if (searchGroup && entry.searchGroup !== searchGroup) return false;
+    return globalNavSearchEntryHaystack(entry).includes(queryNorm);
+  });
+}
+
+function getGlobalSearchResultSection(entry) {
+  if (entry.searchGroup) return entry.searchGroup;
+  if (entry.type === "settings") return "settings";
+  if (entry.type === "report" || entry.type === "standard-report") return "reports";
+  return "pages";
+}
+
+const GLOBAL_SEARCH_SECTION_LABELS = {
+  customers: "Customers",
+  invoices: "Invoices",
+  reports: "Reports",
+  pages: "Pages",
+  settings: "Account and settings",
+};
 
 function findCustomerByName(customerName) {
   return CUSTOMERS_MOCK.find((customer) => customer.name === customerName) || null;
@@ -11027,6 +11146,15 @@ function CustomersPage() {
   const handlePageChange = (nextPage) => {
     setPage(Math.min(totalPages, Math.max(1, nextPage)));
   };
+  React.useEffect(() => {
+    const pending = consumeGlobalSearchPendingTarget("customer");
+    if (!pending) return;
+    const customer = pending.customerId
+      ? CUSTOMERS_MOCK.find((row) => row.id === pending.customerId)
+      : findCustomerByName(pending.customerName);
+    if (!customer) return;
+    window.setTimeout(() => openCustomerDetail(customer), 80);
+  }, []);
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
   const thStyleLast = { ...thStyle, textAlign: "right" };
   const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
@@ -11305,17 +11433,29 @@ function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, 
   const selectedOption = interactive ? options.find((option) => option.value === value) : null;
   const displayValue = selectedOption ? selectedOption.label : value;
 
+  const handleSelectOption = (optionValue) => {
+    setOpen(false);
+    onChange(optionValue);
+  };
+
   useEffect(() => {
     if (!open || !interactive) return undefined;
     const onDocDown = (event) => {
       if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
     };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onDocDown);
-    return () => document.removeEventListener("mousedown", onDocDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open, interactive]);
 
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: label ? 4 : 0, minWidth: 0 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: label ? 4 : 0, minWidth: 0 }}>
       {label ? <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 400, lineHeight: "14px", color: "#425B68" }}>{label}</span> : null}
       <div ref={rootRef} style={{ position: "relative", minWidth: width }}>
         <button
@@ -11374,9 +11514,13 @@ function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, 
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  onClick={() => {
-                    onChange(option.value);
-                    setOpen(false);
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                  }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleSelectOption(option.value);
                   }}
                   className="profile-flyout-row-btn"
                   style={{
@@ -11403,7 +11547,7 @@ function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, 
           </div>
         ) : null}
       </div>
-    </label>
+    </div>
   );
 }
 
@@ -12755,8 +12899,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.7.0",
-  b: "1.8.0",
+  a: "1.8.0",
+  b: "1.9.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -15184,10 +15328,18 @@ function App({ conceptId = "a" }) {
     window.addEventListener("pointerup", handleL1PointerUp);
   };
   const appSearchResultEntries = globalSearchQueryNorm
-    ? [
-        ...filterGlobalNavSearchPages(globalSearchQueryNorm),
-        ...filterAccountSettingsSearchEntries(normalizeAccountSettingsSearchText(appSearchQuery)),
-      ]
+    ? (() => {
+        const pageMatches = filterGlobalNavSearchPages(globalSearchQueryNorm);
+        const reportMatches = pageMatches.filter((entry) => entry.type === "report" || entry.type === "standard-report");
+        const otherPageMatches = pageMatches.filter((entry) => entry.type !== "report" && entry.type !== "standard-report");
+        return [
+          ...filterGlobalNavSearchEntities(globalSearchQueryNorm, "customers"),
+          ...filterGlobalNavSearchEntities(globalSearchQueryNorm, "invoices"),
+          ...reportMatches,
+          ...otherPageMatches,
+          ...filterAccountSettingsSearchEntries(normalizeAccountSettingsSearchText(appSearchQuery)),
+        ];
+      })()
     : [];
   const activeAppSearchResult = (appSearchFocusedResultIndex >= 0 && appSearchFocusedResultIndex < appSearchResultEntries.length)
     ? appSearchResultEntries[appSearchFocusedResultIndex]
@@ -15201,6 +15353,22 @@ function App({ conceptId = "a" }) {
       return {
         title: entry.title,
         subtitle: entry.spoke ? ("Account and settings · " + entry.spoke) : "Account and settings",
+      };
+    }
+    if (entry.type === "customer") {
+      const location = GLOBAL_SEARCH_CUSTOMERS_APP + " · " + GLOBAL_SEARCH_CUSTOMERS_SUB_ITEM;
+      const openSummary = entry.openInvoiceLabels && entry.openInvoiceLabels.length
+        ? ("Open invoices: " + entry.openInvoiceLabels.join(", "))
+        : "No open invoices";
+      return {
+        title: entry.title,
+        subtitle: location + " · " + openSummary,
+      };
+    }
+    if (entry.type === "invoice") {
+      return {
+        title: entry.title,
+        subtitle: GLOBAL_SEARCH_INVOICES_APP + " · " + GLOBAL_SEARCH_INVOICES_SUB_ITEM + " · " + entry.customerName + " · " + entry.amountLabel,
       };
     }
     return {
@@ -15260,6 +15428,25 @@ function App({ conceptId = "a" }) {
     if (result.type === "standard-report") {
       handleReportClick("Standard reports");
       setStandardReportDetailTitle(result.hasDetail ? result.standardReportTitle : null);
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "customer") {
+      setGlobalSearchPendingTarget({
+        kind: "customer",
+        customerName: result.customerName,
+        customerId: result.customerId,
+      });
+      handleSubItemClick(GLOBAL_SEARCH_CUSTOMERS_APP, GLOBAL_SEARCH_CUSTOMERS_SUB_ITEM);
+      closeGlobalNavSearch();
+      return;
+    }
+    if (result.type === "invoice") {
+      setGlobalSearchPendingTarget({
+        kind: "invoice",
+        invoiceId: result.invoiceId,
+      });
+      handleSubItemClick(GLOBAL_SEARCH_INVOICES_APP, GLOBAL_SEARCH_INVOICES_SUB_ITEM);
       closeGlobalNavSearch();
       return;
     }
@@ -18804,7 +18991,6 @@ function App({ conceptId = "a" }) {
                     border: "1px solid #E2E9ED",
                     borderRadius: 6,
                     background: "#FFFFFF",
-                    boxShadow: "0 10px 24px rgba(0,0,0,0.08)",
                     pointerEvents: "auto",
                     display: "flex",
                     flexDirection: "column",
