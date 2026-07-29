@@ -60,6 +60,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.7.0 / 1.8.0 | *`9d0988a`* | Invoice detail panel, flyout hover polish, P&L report period dropdown, bank card badge contrast |
 | 1.8.0 / 1.9.0 | *`89820dd`* | Global search for customers and invoices, softer nav hover/active states, P&L period dropdown dismiss |
 | 1.8.1 / 1.9.1 | *`ecfb4d5`* | IDS notification-thin header icon, home widgets and hero polish, P&L table cleanup, nav interaction fixes |
-| 1.8.2 / 1.9.2 | *pending deploy* | Concept A inline expand scroll keeps L1s above Customize, synced with open animation |
+| 1.8.2 / 1.9.2 | *`9b521c7`* | Concept A inline expand scroll keeps L1s above Customize, synced with open animation |
 
 *Next version-badge commit: patch as needed.*
