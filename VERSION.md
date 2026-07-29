@@ -29,6 +29,7 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.9.1 / 1.10.1 | *`cb2bd0a`* | Home bank accounts widget logos from Figma, circular white badges, add-another-bank row |
 | 1.9.0 / 1.10.0 | *`5770b77`* | New invoice trowser with catalog typeahead, products & services page, send flow with confirmation modal, customer actions and panel polish |
 | 1.0.0 / 1.0.0 | `fe13fa4` | Initial hybrid nav export |
 | 1.0.1 / 1.0.1 | `e9d8a51` | Dark mode, bookmarks, platform flows |
