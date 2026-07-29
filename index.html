@@ -189,7 +189,7 @@
     will-change: opacity, transform;
   }
   .nav-item-chevron-action.is-hovered {
-    background: color-mix(in srgb, #16587A 8%, #FFFFFF);
+    background: color-mix(in srgb, #16587A 10%, #F0F4F6);
   }
   .more-apps-flyout-chevron {
     display: flex;
@@ -282,8 +282,8 @@
   .modal-mid{display:flex;gap:24px;flex:1;overflow:hidden;padding:24px;min-height:0;align-items:stretch}
   .modal-sidebar{display:flex;flex-direction:column;gap:4px;flex-shrink:0;width:200px;position:sticky;top:0}
   .sidebar-item{height:36px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:400;color:#2B3135;cursor:pointer;line-height:1.3;border:none;background:transparent;width:100%;text-align:left;font-family:inherit}
-  .sidebar-item.act{font-weight:500;background:color-mix(in srgb, #16587A 12%, #FFFFFF)}
-  .sidebar-item:hover:not(.act){background:color-mix(in srgb, #16587A 8%, #FFFFFF)}
+  .sidebar-item.act{font-weight:500;background:color-mix(in srgb, #16587A 18%, #F0F4F6)}
+  .sidebar-item:hover:not(.act){background:color-mix(in srgb, #16587A 10%, #F0F4F6)}
   .sidebar-item-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#2B3135}
   .modal-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:1px 30px 1px 1px;min-height:0;scrollbar-width:thin;scrollbar-color:transparent transparent}
   .modal-content:hover,.modal-content:focus-within{scrollbar-color:#c3ced5 transparent}
@@ -968,10 +968,10 @@
     box-sizing: border-box;
   }
   .concept-b-spoke-page-btn:hover {
-    background: color-mix(in srgb, #16587A 8%, #FFFFFF);
+    background: color-mix(in srgb, #16587A 10%, #F0F4F6);
   }
   .concept-b-spoke-page-btn.is-active {
-    background: color-mix(in srgb, #16587A 12%, #FFFFFF);
+    background: color-mix(in srgb, #16587A 18%, #F0F4F6);
     font-weight: 500;
   }
   .concept-b-spoke-panel-track {
@@ -1274,9 +1274,9 @@ const BRAND_PRIMARY = "#16587A";
 const BOOKMARK_FILLED_COLOR = "rgba(22, 88, 122, 0.5)";
 const PRIMARY_BTN_BG = BRAND_PRIMARY;
 const PRIMARY_BTN_BG_HOVER = "color-mix(in srgb, " + BRAND_PRIMARY + " 88%, #000000)";
-const NAV_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 4%, #FFFFFF)";
-const HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 8%, #FFFFFF)";
-const ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 12%, #FFFFFF)";
+const NAV_BG = "#F0F4F6";
+const HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 10%, " + NAV_BG + ")";
+const ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 18%, " + NAV_BG + ")";
 const CONTENT_BG = "#ffffff";
 const INFO_BG = "#d9effb";
 const INFO_BORDER = "#0097e6";
@@ -11960,8 +11960,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.6.0",
-  b: "1.7.0",
+  a: "1.6.1",
+  b: "1.7.1",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 

@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.6.0** | *`bce3104`* |
-| B | **1.7.0** | *`bce3104`* |
+| A | **1.6.1** | *pending* |
+| B | **1.7.1** | *pending* |
 
 ## Release history
 
@@ -56,5 +56,6 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | 1.4.14 / 1.5.9 | *`4a105c4`* | Bank transactions categorize table; nav polish (app icons, collapse toggle) |
 | 1.5.0 / 1.6.0 | *`03a2aa2`* | Invoices and customers tables, customer flyout with edit mode, bank tx polish |
 | 1.6.0 / 1.7.0 | *`bce3104`* | Standard reports and P&L drill-in, global search page navigation, toolbar and search polish |
+| 1.6.1 / 1.7.1 | *pending* | Page surface #F0F4F6 with stronger nav hover and active states |
 
 *Next version-badge commit: patch as needed.*
