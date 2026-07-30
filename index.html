@@ -14,6 +14,55 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --field-active-border: #16587A;
+    --tab-focus-outline: #FF9500;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only),
+  textarea:not(:read-only),
+  select {
+    outline: none;
+    box-shadow: none;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):focus,
+  textarea:not(:read-only):focus,
+  select:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):focus:not(.is-keyboard-focused),
+  textarea:not(:read-only):focus:not(.is-keyboard-focused),
+  select:focus:not(.is-keyboard-focused) {
+    border: 1px solid var(--field-active-border) !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):focus.is-keyboard-focused,
+  textarea:not(:read-only):focus.is-keyboard-focused,
+  select:focus.is-keyboard-focused {
+    outline: 2px solid var(--tab-focus-outline);
+    outline-offset: 1px;
+  }
+  .prototype-field-shell {
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .prototype-field-shell:has(input:focus:not(.is-keyboard-focused)),
+  .prototype-field-shell:has(textarea:focus:not(.is-keyboard-focused)),
+  .prototype-field-shell:has(select:focus:not(.is-keyboard-focused)) {
+    border: 1px solid var(--field-active-border) !important;
+    outline: none;
+    box-shadow: none;
+  }
+  .prototype-field-shell:has(input:focus.is-keyboard-focused),
+  .prototype-field-shell:has(textarea:focus.is-keyboard-focused),
+  .prototype-field-shell:has(select:focus.is-keyboard-focused) {
+    outline: 2px solid var(--tab-focus-outline);
+    outline-offset: 1px;
+  }
+  .prototype-field-shell input:focus,
+  .prototype-field-shell textarea:focus,
+  .prototype-field-shell select:focus {
+    outline: none;
+    box-shadow: none;
+  }
   html, body, #root { width: 100%; height: 100%; overflow: hidden; }
   body.app-dragging,
   body.app-dragging * {
@@ -190,7 +239,7 @@
     background-color: var(--nav-menu-toggle-hover-bg);
   }
   .nav-menu-toggle-btn:focus-visible {
-    outline: 2px solid rgba(22, 88, 122, 0.8);
+    outline: 2px solid var(--tab-focus-outline);
     outline-offset: 1px;
   }
   .a-company-switcher-slot {
@@ -353,7 +402,7 @@
   .section-behavior-radio-row .section-behavior-info-btn{margin-left:8px;flex-shrink:0}
   .section-behavior-info-btn{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;margin-top:0;border:none;background:transparent;border-radius:4px;color:#6A737A;cursor:pointer;padding:0}
   .section-behavior-info-btn:hover{background:rgba(22,88,122,0.08);color:#2B3135}
-  .section-behavior-info-btn:focus-visible{outline:2px solid rgba(22,88,122,0.80);outline-offset:1px}
+  .section-behavior-info-btn:focus-visible{outline:2px solid var(--tab-focus-outline);outline-offset:1px}
   .radio-indent{padding-left:34px;display:none;align-items:center;gap:8px;cursor:pointer;margin-top:-4px;border:none;background:transparent;width:100%;text-align:left;font:inherit}
   .radio-indent.vis{display:flex}
   .checkbox-box{width:20px;height:20px;border-radius:4px;border:2px solid #8a9499;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -362,7 +411,8 @@
   .checkbox-label{font-size:16px;font-weight:400;color:#2B3135;line-height:1.3}
   .customer-detail-field-input{width:100%;box-sizing:border-box;min-height:32px;border:1px solid #D5DEE3;border-radius:4px;background:#FFFFFF;color:#425B68;font-family:"Avenir Next for INTUIT","Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:400;line-height:20px;padding:6px 8px;outline:none;transition:border-color 120ms ease,background-color 120ms ease}
   .customer-detail-field-input:hover{border-color:#8D9096;background:#F8FAFB}
-  .customer-detail-field-input:focus,.customer-detail-field-input:focus-visible{border-color:#16587A;background:#FFFFFF}
+  .customer-detail-field-input:focus:not(.is-keyboard-focused){border:1px solid var(--field-active-border);background:#FFFFFF}
+  .customer-detail-field-input:focus.is-keyboard-focused{border-color:#D5DEE3;background:#FFFFFF}
   .customer-detail-field-input--title{font-size:16px;font-weight:500;height:32px;min-height:32px;padding:0 8px}
   .app-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .app-list-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:transparent;transition:background-color .1s ease}
@@ -417,7 +467,9 @@
   /* —— Keyboard shortcuts pane (customize modal) —— */
   .kb-intro{font-size:14px;font-weight:400;color:#6b7280;line-height:1.4;margin:0}
   .kb-search{display:flex;align-items:center;gap:8px;height:36px;border:1px solid #c3ced5;border-radius:8px;padding:0 12px;background:#fff;box-sizing:border-box}
-  .kb-search:focus-within{border-color:rgba(22,88,122,0.80)}
+  .kb-search:has(input:focus:not(.is-keyboard-focused)){border:1px solid rgba(22,88,122,0.80)}
+  .kb-search:has(input:focus.is-keyboard-focused){outline:2px solid var(--tab-focus-outline);outline-offset:1px}
+  .kb-search input:focus{outline:none;box-shadow:none}
   .kb-search svg{width:14px;height:14px;flex-shrink:0;color:#6b7280}
   .kb-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#2B3135}
   .kb-scroll{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;padding:1px 4px 1px 1px}
@@ -781,11 +833,16 @@
     line-height: 16px;
     color: #6b6c72;
   }
-  .bank-tx-category-select:focus,
-  .bank-tx-category-select:focus-visible {
+  .bank-tx-category-select:focus:not(.is-keyboard-focused) {
     outline: none;
     box-shadow: none;
-    border-color: #D5DEE3;
+    border: 1px solid var(--field-active-border) !important;
+  }
+  .bank-tx-category-select:focus.is-keyboard-focused {
+    outline: 2px solid var(--tab-focus-outline);
+    outline-offset: 1px;
+    box-shadow: none;
+    border-color: #D5DEE3 !important;
   }
 
   .concept-cover {
@@ -839,7 +896,7 @@
     transform: translateY(-2px);
   }
   .concept-cover-card:focus-visible {
-    outline: 2px solid #16587A;
+    outline: 2px solid var(--tab-focus-outline);
     outline-offset: 2px;
   }
   .concept-cover-card-badge {
@@ -1232,6 +1289,10 @@
   .new-invoice-field-input::placeholder,
   .new-invoice-table-input::placeholder {
     color: var(--inv-text-muted);
+  }
+  .new-invoice-field-input:focus:not(.is-keyboard-focused),
+  .new-invoice-table-input:focus:not(.is-keyboard-focused) {
+    border: 1px solid var(--field-active-border);
   }
   .new-invoice-table-input--truncate {
     text-overflow: ellipsis;
@@ -11619,7 +11680,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
           })}
         </div>
         <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+          <div className="prototype-field-shell" style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
               <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
               <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -13080,10 +13141,10 @@ function addSentInvoiceFromForm(payload) {
   return invoice;
 }
 
-function filterInvoiceTypeaheadSuggestions(items, query, getLabel) {
+function filterInvoiceTypeaheadSuggestions(items, query, getLabel, showAllWhenEmpty = false) {
   const normalized = query.trim().toLowerCase();
-  if (!normalized) return [];
-  return items.filter((item) => getLabel(item).toLowerCase().includes(normalized)).slice(0, 8);
+  if (!normalized) return showAllWhenEmpty ? items : [];
+  return items.filter((item) => getLabel(item).toLowerCase().includes(normalized));
 }
 
 function NewInvoiceTypeahead({
@@ -13098,6 +13159,7 @@ function NewInvoiceTypeahead({
   ariaLabel,
   portalMenu = false,
   menuMinWidth = 0,
+  showAllWhenEmpty = false,
   onInputBlur,
 }) {
   const [open, setOpen] = useState(false);
@@ -13108,8 +13170,8 @@ function NewInvoiceTypeahead({
   const menuRef = useRef(null);
   const getLabel = getSuggestionLabel || ((item) => String(item));
   const filtered = React.useMemo(
-    () => filterInvoiceTypeaheadSuggestions(suggestions, value, getLabel),
-    [suggestions, value, getLabel]
+    () => filterInvoiceTypeaheadSuggestions(suggestions, value, getLabel, showAllWhenEmpty),
+    [suggestions, value, getLabel, showAllWhenEmpty]
   );
   const listId = id ? id + "-list" : undefined;
 
@@ -13208,7 +13270,11 @@ function NewInvoiceTypeahead({
           setOpen(true);
           setActiveIdx(-1);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          setActiveIdx(-1);
+        }}
+        onClick={() => setOpen(true)}
         onBlur={(event) => {
           if (typeof onInputBlur === "function") onInputBlur(event.target.value);
         }}
@@ -13400,6 +13466,7 @@ function NewInvoiceForm({ customerPrefill = null }, ref) {
                         ariaLabel="Product or service"
                         portalMenu
                         menuMinWidth={INVOICE_LINE_ITEM_MENU_MIN_WIDTH}
+                        showAllWhenEmpty
                       />
                     </td>
                     <td>
@@ -13638,7 +13705,7 @@ function CustomersPage() {
     <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: CUSTOMER_CANVAS_BOTTOM_INSET }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
         <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+          <div className="prototype-field-shell" style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
               <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
               <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -13752,7 +13819,7 @@ function ProductsAndServicesPage() {
     <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: PRODUCTS_SERVICES_CANVAS_BOTTOM_INSET }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
         <div style={{ marginLeft: "auto", width: 260, minWidth: 180, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+          <div className="prototype-field-shell" style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
               <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
               <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -15640,7 +15707,7 @@ function BankTransactionsPage() {
           })}
         </div>
         <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+          <div className="prototype-field-shell" style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
               <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
               <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -16131,8 +16198,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.5",
-  b: "1.10.5",
+  a: "1.9.6",
+  b: "1.10.6",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -22601,6 +22668,27 @@ function App({ conceptId = "a" }) {
     </ShellContext.Provider>
   );
 }
+
+(function initPrototypeFieldFocus() {
+  const FIELD_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([read-only]), textarea:not([read-only]), select';
+  let keyboardFocusNext = false;
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") keyboardFocusNext = true;
+  }, true);
+  window.addEventListener("mousedown", () => {
+    keyboardFocusNext = false;
+  }, true);
+  window.addEventListener("focusin", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.matches(FIELD_SELECTOR)) return;
+    target.classList.toggle("is-keyboard-focused", keyboardFocusNext);
+    keyboardFocusNext = false;
+  }, true);
+  window.addEventListener("focusout", (event) => {
+    const target = event.target;
+    if (target instanceof Element) target.classList.remove("is-keyboard-focused");
+  }, true);
+})();
 
 ReactDOM.createRoot(document.getElementById("root")).render(<PrototypeRoot />);
 </script>
