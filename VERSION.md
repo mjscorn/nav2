@@ -22,14 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.9.7** | *pending deploy* |
-| B | **1.10.7** | *pending deploy* |
+| A | **1.9.7** | *`7819dd0`* |
+| B | **1.10.7** | *`7819dd0`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.9.7 / 1.10.7 | *pending* | Bank transaction cards equal height with shared edit action; P&L comparison column headers stick below filters on scroll |
+| 1.9.7 / 1.10.7 | *`7819dd0`* | Bank transaction cards equal height with shared edit action; P&L comparison column headers stick below filters on scroll |
 | 1.9.6 / 1.10.6 | *`4b0bb43`* | Invoice product typeahead opens full catalog on focus; prototype field focus uses primary blue active stroke with orange reserved for keyboard tab |
 | 1.9.5 / 1.10.5 | *`56405c2`* | Sales funnel invoice mock totals with abbreviated amounts; cash flow bar gradients |
 | 1.9.4 / 1.10.4 | *`0cec5df`* | Equalize home widget row heights; cash flow chart fills stretched card |
