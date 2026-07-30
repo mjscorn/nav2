@@ -15064,6 +15064,106 @@ function InvoiceActivityTimeline({ steps }) {
   );
 }
 
+const INVOICE_DETAIL_MORE_ACTIONS = [
+  { id: "print", label: "Print invoice" },
+  { id: "share", label: "Share invoice" },
+  { id: "archive", label: "Archive invoice" },
+];
+
+function InvoiceDetailMoreActionsMenu({ buttonStyle, alignEnd = false }) {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, [open]);
+
+  const menuDropdown = open ? (
+    <div
+      role="menu"
+      style={{
+        position: "absolute",
+        bottom: "100%",
+        right: 0,
+        left: alignEnd ? undefined : 0,
+        marginBottom: 4,
+        minWidth: 196,
+        zIndex: 200,
+        backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+        border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+        borderRadius: 6,
+        boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+        padding: "6px 0",
+        overflow: "hidden",
+      }}
+    >
+      {INVOICE_DETAIL_MORE_ACTIONS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          onClick={() => setOpen(false)}
+          className="profile-flyout-row-btn"
+          style={{
+            display: "block",
+            width: "100%",
+            boxSizing: "border-box",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: shell.textPrimary,
+            padding: "8px 14px",
+            textAlign: "left",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  return (
+    <div
+      ref={rootRef}
+      style={{
+        position: "relative",
+        display: alignEnd ? "inline-flex" : "flex",
+        flex: alignEnd ? "none" : 1,
+        minWidth: alignEnd ? undefined : 0,
+        flexShrink: alignEnd ? 0 : undefined,
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((prev) => !prev)}
+        style={{
+          ...buttonStyle,
+          width: alignEnd ? undefined : "100%",
+        }}
+      >
+        More actions
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {menuDropdown}
+    </div>
+  );
+}
+
 function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
@@ -15115,6 +15215,10 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
     flex: 1,
     minWidth: 0,
   };
+  const footerButtonSecondaryCompactStyle = {
+    ...footerButtonSecondaryStyle,
+    flex: "none",
+  };
   const footerButtonPrimaryStyle = {
     ...footerButtonSecondaryStyle,
     border: "none",
@@ -15123,6 +15227,10 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
     fontWeight: 500,
     flex: 1.2,
   };
+  const isDraftInvoice = invoice.status === "draft";
+  const isPaidInvoice = invoice.status === "paid";
+  const showSendReminder = invoice.status === "open" || invoice.status === "dueSoon" || invoice.status === "overdue";
+  const primaryActionLabel = isDraftInvoice ? "Edit invoice" : (showSendReminder ? "Send reminder" : "Edit invoice");
 
   const panel = (
     <aside
@@ -15239,16 +15347,16 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
           </section>
         </div>
       </div>
-      <div style={{ flexShrink: 0, borderTop: "1px solid #E2E9ED", padding: "12px 20px 16px", display: "flex", alignItems: "center", gap: 8, background: "#FFFFFF" }}>
-        <button type="button" style={footerButtonSecondaryStyle}>
-          More actions
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <button type="button" style={footerButtonPrimaryStyle}>
-          Edit invoice
-        </button>
+      <div style={{ flexShrink: 0, borderTop: "1px solid #E2E9ED", padding: "12px 20px 16px", display: "flex", alignItems: "center", justifyContent: isPaidInvoice ? "flex-end" : "stretch", gap: 8, background: "#FFFFFF" }}>
+        <InvoiceDetailMoreActionsMenu
+          buttonStyle={isPaidInvoice ? footerButtonSecondaryCompactStyle : footerButtonSecondaryStyle}
+          alignEnd={isPaidInvoice}
+        />
+        {!isPaidInvoice ? (
+          <button type="button" style={footerButtonPrimaryStyle}>
+            {primaryActionLabel}
+          </button>
+        ) : null}
       </div>
     </aside>
   );
@@ -18459,8 +18567,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.11.1",
-  b: "1.13.1",
+  a: "1.11.2",
+  b: "1.13.2",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
