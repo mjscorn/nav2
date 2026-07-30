@@ -1568,6 +1568,82 @@
     color: #FFFFFF;
     font-weight: 500;
   }
+  .payroll-run-trowser-body {
+    padding: 40px 20px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .payroll-run-trowser-canvas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .payroll-run-card {
+    width: 100%;
+    max-width: min(1000px, 100%);
+    margin: 0 auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(43, 49, 53, 0.08);
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  .payroll-run-card--fill {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+  .payroll-run-card__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .payroll-run-card__total-bar {
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border-top: 1px solid #E2E9ED;
+    background: #F8FAFB;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #393A3D;
+  }
+  .payroll-run-hours-input {
+    width: 72px;
+    height: 32px;
+    box-sizing: border-box;
+    border: 1px solid #D5DEE3;
+    border-radius: 6px;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #425B68;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .payroll-run-hours-input:focus {
+    outline: none;
+    border-color: #16587A;
+    box-shadow: 0 0 0 1px #16587A;
+  }
+  .payroll-run-hours-input::placeholder {
+    color: #859299;
+  }
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -1593,6 +1669,10 @@ const NewInvoiceTrowserContext = createContext({
   openNewInvoice: (_customer) => {},
   closeNewInvoice: () => {},
 });
+const PayrollRunContext = createContext({
+  openPayrollRun: () => {},
+  closePayrollRun: () => {},
+});
 const NEW_INVOICE_SEGMENTED_SRC = "Assets/invoice/invoice-segmented-control.svg";
 const NEW_INVOICE_PAYMENT_LOGOS_SRC = "Assets/invoice/invoice-payment-logos.svg";
 const NEW_INVOICE_LOGO_SRC = "Assets/logo.svg";
@@ -1601,6 +1681,10 @@ const NEW_INVOICE_TROUSER_Z_INDEX = 3500;
 
 function useNewInvoiceTrowser() {
   return React.useContext(NewInvoiceTrowserContext);
+}
+
+function usePayrollRun() {
+  return React.useContext(PayrollRunContext);
 }
 const globalSearchPendingTargetRef = { current: null };
 
@@ -9094,7 +9178,7 @@ function CreateNavMarkIcon() {
   );
 }
 
-const CREATE_FLYOUT_RECENT = ["Invoice", "Bill", "Expense", "Journal entry", "Pay bills", "Receive payment", "Print checks"];
+const CREATE_FLYOUT_RECENT = ["Invoice", "Bill", "Expense", "Journal entry", "Pay bills", "Run payroll", "Print checks"];
 
 const CREATE_FLYOUT_CATEGORIES = [
   { title: "Customers", actions: ["Add customer", "New estimate", "Receive payment", "Sales receipt"] },
@@ -9121,6 +9205,7 @@ const CREATE_FLYOUT_LABEL_ALIASES = {
   "write check": "Check",
   "create invoice": "Invoice",
   "new invoice": "Invoice",
+  payroll: "Run payroll",
 };
 
 // Full QBO "Create" mega-menu (reflects QBO today): 5 columns of grouped actions.
@@ -9145,7 +9230,7 @@ const CREATE_LARGE_COLUMNS = [
   {
     title: "Team",
     actions: [
-      "Payroll",
+      "Run payroll",
       "Single time activity",
       "Weekly timesheet",
       "Add contractor",
@@ -9327,6 +9412,7 @@ function CreateFlyoutActionRow({
 function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerEnter, onMenuPointerLeave, launcherModalOpen, setLauncherModalOpen, expanded, onToggleExpanded, onActionTaken }) {
   const shell = useShell();
   const { openNewInvoice } = useNewInvoiceTrowser();
+  const { openPayrollRun } = usePayrollRun();
   const menuRef = useRef(null);
   const [createActionTakenLabel, setCreateActionTakenLabel] = useState(null);
   const runCreateAction = (label) => {
@@ -9334,6 +9420,12 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
     const canonical = resolveCanonicalCreateActionLabel(label);
     if (canonical === "Invoice") {
       openNewInvoice();
+      if (typeof onActionTaken === "function") onActionTaken();
+      if (typeof onClose === "function") onClose();
+      return;
+    }
+    if (canonical === "Run payroll") {
+      openPayrollRun();
       if (typeof onActionTaken === "function") onActionTaken();
       if (typeof onClose === "function") onClose();
       return;
@@ -12450,6 +12542,42 @@ function InvoiceSentModal({ open, onGotIt, onSendAnother }) {
   return panel;
 }
 
+function PayrollPayStubsPrintedModal({ open, onGotIt }) {
+  if (!open) return null;
+  const panel = (
+    <div
+      className="modal-overlay open"
+      onClick={(event) => { if (event.target === event.currentTarget) onGotIt(); }}
+      role="presentation"
+    >
+      <div
+        className="modal"
+        style={{ maxWidth: 480 }}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pay-stubs-printed-modal-title"
+      >
+        <div style={{ padding: "24px 24px 0" }}>
+          <span className="modal-title" id="pay-stubs-printed-modal-title" style={{ fontSize: 24, display: "block" }}>Pay stubs sent to printer</span>
+          <p style={{ margin: "12px 0 0", fontFamily: FONT, fontSize: 14, lineHeight: "22px", color: "#425B68" }}>
+            Your selected pay stubs have been sent to the printer for pay date {PAYROLL_UPCOMING.payday}.
+          </p>
+        </div>
+        <div className="modal-footer" style={{ justifyContent: "flex-end", borderTop: "none" }}>
+          <div className="modal-footer-right">
+            <button type="button" className="btn-modal-primary" onClick={onGotIt}>Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
 function InvoiceStatusBadge({ status }) {
   const meta = INVOICE_STATUS_META[status] || INVOICE_STATUS_META.open;
   return (
@@ -12723,6 +12851,138 @@ function buildCustomersMock() {
 
 const CUSTOMERS_MOCK = buildCustomersMock();
 
+const PAYROLL_EMPLOYEE_PAGE_SIZE = 20;
+const PAYROLL_EMPLOYEE_TOTAL = 24;
+const PAYROLL_CANVAS_BOTTOM_INSET = 20;
+const PAYROLL_DETAIL_PANEL_WIDTH = 420;
+const PAYROLL_DETAIL_PANEL_MOTION = "300ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+const PAYROLL_UPCOMING = {
+  schedule: "Every 2 weeks",
+  payPeriodStart: "07/14/26",
+  payPeriodEnd: "07/27/26",
+  payday: "08/01/26",
+  debitDate: "07/31/26",
+  daysUntilDue: 2,
+};
+
+function getPayrollRunEmployees() {
+  return PAYROLL_EMPLOYEES_MOCK.filter((employee) => employee.status === "active");
+}
+
+function buildDefaultPayrollRunHours() {
+  const hours = {};
+  getPayrollRunEmployees().forEach((employee, index) => {
+    if (index < 3) return;
+    hours[employee.id] = {
+      regular: "80",
+      overtime: index % 4 === 0 ? "4" : "",
+    };
+  });
+  return hours;
+}
+
+function parsePayrollHours(value) {
+  if (value === "" || value == null) return 0;
+  const parsed = parseFloat(String(value).replace(/,/g, ""));
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+}
+
+function getEmployeeHourlyEquivalent(employee) {
+  if (employee.payType === "Hourly") return employee.payRate;
+  return employee.payRate / 2080;
+}
+
+function calculateEmployeeGrossPay(employee, regularHours, overtimeHours) {
+  if (employee.payType === "Salary") {
+    const periodBase = employee.payRate / 26;
+    const overtimePay = overtimeHours * getEmployeeHourlyEquivalent(employee) * 1.5;
+    return periodBase + overtimePay;
+  }
+  const rate = employee.payRate;
+  return (regularHours * rate) + (overtimeHours * rate * 1.5);
+}
+
+function calculateEmployeePayrollBreakdown(employee, regularHours, overtimeHours) {
+  const gross = calculateEmployeeGrossPay(employee, regularHours, overtimeHours);
+  const taxes = gross * 0.15;
+  const deductions = gross * 0.07;
+  const net = gross * 0.78;
+  return { gross, taxes, deductions, net };
+}
+
+function buildPayrollRunLineItems(employees, hoursByEmployeeId) {
+  return employees.map((employee) => {
+    const entry = hoursByEmployeeId[employee.id] || { regular: "", overtime: "" };
+    const regularHours = parsePayrollHours(entry.regular);
+    const overtimeHours = parsePayrollHours(entry.overtime);
+    const breakdown = calculateEmployeePayrollBreakdown(employee, regularHours, overtimeHours);
+    return {
+      employee,
+      regularHours,
+      overtimeHours,
+      regularInput: entry.regular,
+      overtimeInput: entry.overtime,
+      ...breakdown,
+    };
+  });
+}
+
+function sumPayrollLineItems(lineItems, key) {
+  return lineItems.reduce((sum, item) => sum + item[key], 0);
+}
+
+const EMPLOYEE_FIRST = ["Jordan", "Alex", "Sam", "Taylor", "Morgan", "Casey", "Riley", "Avery", "Quinn", "Jamie", "Drew", "Blake"];
+const EMPLOYEE_LAST = ["Lee", "Kim", "Patel", "Nguyen", "Garcia", "Brooks", "Chen", "Martinez", "Wilson", "Singh", "Johnson", "Davis"];
+const EMPLOYEE_PAY_TYPES = ["Salary", "Hourly"];
+const EMPLOYEE_PAY_METHODS = ["Direct deposit", "Paper check"];
+const EMPLOYEE_STATUS_CYCLE = ["active", "active", "active", "active", "onLeave", "terminated"];
+
+const EMPLOYEE_STATUS_META = {
+  active: { label: "Active", bg: "#E5F4D9", color: "#425B68" },
+  onLeave: { label: "On leave", bg: "#FFF4D9", color: "#425B68" },
+  terminated: { label: "Terminated", bg: "#EEEEEF", color: "#425B68" },
+};
+
+function formatEmployeePayRate(employee) {
+  if (employee.payType === "Hourly") {
+    return "$" + employee.payRate.toFixed(2) + "/hr";
+  }
+  return "$" + employee.payRate.toLocaleString("en-US") + "/yr";
+}
+
+function formatEmployeePayTypeRate(employee) {
+  return employee.payType + " · " + formatEmployeePayRate(employee);
+}
+
+function buildPayrollEmployeesMock() {
+  const rows = [];
+  for (let i = 1; i <= PAYROLL_EMPLOYEE_TOTAL; i += 1) {
+    const first = EMPLOYEE_FIRST[(i - 1) % EMPLOYEE_FIRST.length];
+    const last = EMPLOYEE_LAST[(i - 1) % EMPLOYEE_LAST.length];
+    const payType = EMPLOYEE_PAY_TYPES[i % EMPLOYEE_PAY_TYPES.length];
+    const payRate = payType === "Hourly" ? 18 + (i % 28) + (i % 3) * 0.5 : 52000 + (i % 12) * 3500;
+    rows.push({
+      id: "emp-" + i,
+      name: first + " " + last,
+      email: first.toLowerCase() + "." + last.toLowerCase() + "@example.com",
+      phone: "(" + String(415 + (i % 50)).padStart(3, "0") + ") " + String(200 + (i % 800)).padStart(3, "0") + "-" + String(1000 + (i % 9000)).padStart(4, "0"),
+      payType,
+      payRate,
+      payMethod: EMPLOYEE_PAY_METHODS[i % EMPLOYEE_PAY_METHODS.length],
+      status: EMPLOYEE_STATUS_CYCLE[(i - 1) % EMPLOYEE_STATUS_CYCLE.length],
+      department: i % 3 === 0 ? "Operations" : (i % 3 === 1 ? "Sales" : "Admin"),
+    });
+  }
+  return rows;
+}
+
+const PAYROLL_EMPLOYEES_MOCK = buildPayrollEmployeesMock();
+
+function findEmployeeById(employeeId) {
+  return PAYROLL_EMPLOYEES_MOCK.find((employee) => employee.id === employeeId) || null;
+}
+
 const UNIQUE_INVOICE_CUSTOMERS = (() => {
   const seen = new Set();
   const list = [];
@@ -12947,6 +13207,946 @@ function CustomerNameLink({ children, onClick }) {
       {children}
     </button>
   );
+}
+
+const EMPLOYEE_ROW_MENU_ITEMS = [
+  { id: "edit", label: "Edit" },
+  { id: "editPay", label: "Edit pay/pay method" },
+  { id: "printCheck", label: "Print check" },
+  { id: "changeStatus", label: "Change status" },
+  { id: "terminate", label: "Terminate" },
+];
+
+function EmployeeStatusBadge({ status }) {
+  const meta = EMPLOYEE_STATUS_META[status] || EMPLOYEE_STATUS_META.active;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, whiteSpace: "nowrap", textTransform: "none" }}>
+      {meta.label}
+    </span>
+  );
+}
+
+function EmployeeRowMenu({ employee, onEditEmployee }) {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [employee?.id]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, [open]);
+
+  const handleSelect = (itemId) => {
+    setOpen(false);
+    if (itemId === "edit" && onEditEmployee) onEditEmployee(employee);
+  };
+
+  const menuDropdown = open ? (
+    <div
+      role="menu"
+      style={{
+        position: "absolute",
+        top: "100%",
+        right: 0,
+        marginTop: 4,
+        minWidth: 196,
+        zIndex: 200,
+        backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+        border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+        borderRadius: 6,
+        boxShadow: "6px 8px 24px rgba(0,0,0,0.12), 2px 2px 4px rgba(0,0,0,0.06)",
+        padding: "6px 0",
+        overflow: "hidden",
+      }}
+    >
+      {EMPLOYEE_ROW_MENU_ITEMS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="menuitem"
+          onClick={() => handleSelect(item.id)}
+          className="profile-flyout-row-btn"
+          style={{
+            display: "block",
+            width: "100%",
+            boxSizing: "border-box",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: item.id === "terminate" ? "#B42318" : shell.textPrimary,
+            padding: "8px 14px",
+            textAlign: "left",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  const splitSecondaryStyle = {
+    height: 28,
+    boxSizing: "border-box",
+    border: "none",
+    background: "#FFFFFF",
+    color: PRIMARY_BTN_BG,
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontFamily: FONT,
+    fontSize: 12,
+    fontWeight: 500,
+    lineHeight: "18px",
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      style={{ position: "relative", flexShrink: 0, display: "inline-flex" }}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <div style={{ display: "inline-flex", alignItems: "stretch", height: 28, borderRadius: 4, overflow: "hidden", border: "1px solid rgba(22, 88, 122, 0.8)" }}>
+        <button
+          type="button"
+          onClick={() => handleSelect("edit")}
+          style={{
+            ...splitSecondaryStyle,
+            padding: "0 8px",
+            borderTopLeftRadius: 4,
+            borderBottomLeftRadius: 4,
+          }}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          aria-label={"More actions for " + employee.name}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          onClick={() => setOpen((prev) => !prev)}
+          style={{
+            ...splitSecondaryStyle,
+            width: 28,
+            padding: 0,
+            borderLeft: "1px solid rgba(22, 88, 122, 0.8)",
+            borderTopRightRadius: 4,
+            borderBottomRightRadius: 4,
+          }}
+        >
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+      {menuDropdown}
+    </div>
+  );
+}
+
+function useEmployeeDetailPanel() {
+  const [detailEmployee, setDetailEmployee] = useState(null);
+  const [detailPanelActive, setDetailPanelActive] = useState(false);
+  const [employeeRevision, setEmployeeRevision] = useState(0);
+  const openEmployeeDetail = (employee) => {
+    if (!employee) return;
+    setDetailEmployee(employee);
+    setDetailPanelActive(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setDetailPanelActive(true));
+    });
+  };
+  const closeEmployeeDetail = () => {
+    setDetailPanelActive(false);
+    window.setTimeout(() => setDetailEmployee(null), 300);
+  };
+  const updateDetailEmployee = (employeeId, updates) => {
+    const index = PAYROLL_EMPLOYEES_MOCK.findIndex((employee) => employee.id === employeeId);
+    if (index < 0) return;
+    PAYROLL_EMPLOYEES_MOCK[index] = { ...PAYROLL_EMPLOYEES_MOCK[index], ...updates };
+    const updated = PAYROLL_EMPLOYEES_MOCK[index];
+    setEmployeeRevision((value) => value + 1);
+    setDetailEmployee((current) => (current && current.id === employeeId ? updated : current));
+  };
+  return {
+    detailEmployee,
+    detailPanelActive,
+    employeeRevision,
+    openEmployeeDetail,
+    closeEmployeeDetail,
+    updateDetailEmployee,
+  };
+}
+
+function EmployeeDetailPanel({ employee, active, onClose }) {
+  const shell = useShell();
+  const layout = React.useContext(CustomerPanelLayoutContext);
+  const [panelBounds, setPanelBounds] = useState(null);
+
+  const measurePanelBounds = React.useCallback(() => {
+    const surface = layout?.canvasSurfaceRef?.current;
+    if (!surface) return;
+    const surfaceRect = surface.getBoundingClientRect();
+    const headerEl = layout?.headerRef?.current;
+    const top = headerEl
+      ? headerEl.getBoundingClientRect().bottom
+      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
+    setPanelBounds({
+      top,
+      right: Math.max(0, window.innerWidth - surfaceRect.right),
+      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
+    });
+  }, [layout]);
+
+  React.useLayoutEffect(() => {
+    if (!employee) {
+      setPanelBounds(null);
+      return undefined;
+    }
+    measurePanelBounds();
+    window.addEventListener("resize", measurePanelBounds);
+    return () => window.removeEventListener("resize", measurePanelBounds);
+  }, [employee, active, measurePanelBounds]);
+
+  if (!employee || !panelBounds) return null;
+
+  const sectionLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" };
+  const fieldLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#859299" };
+  const fieldValueStyle = { fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" };
+  const headerActionButtonStyle = {
+    height: 32,
+    boxSizing: "border-box",
+    border: "1px solid #D5DEE3",
+    borderRadius: 4,
+    background: "#FFFFFF",
+    color: "#425B68",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    padding: "0 12px",
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: "20px",
+  };
+
+  return (
+    <aside
+      aria-label={"Employee details for " + employee.name}
+      style={{
+        position: "fixed",
+        top: panelBounds.top,
+        right: panelBounds.right,
+        bottom: panelBounds.bottom,
+        width: PAYROLL_DETAIL_PANEL_WIDTH,
+        maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+        zIndex: 125,
+        background: "#FFFFFF",
+        borderLeft: "1px solid " + shell.canvasDivider,
+        display: "flex",
+        flexDirection: "column",
+        transform: active ? "translateX(0)" : "translateX(100%)",
+        transition: "transform " + PAYROLL_DETAIL_PANEL_MOTION,
+        pointerEvents: "auto",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: -10,
+          width: 10,
+          pointerEvents: "none",
+          background: "linear-gradient(to right, rgba(43, 49, 53, 0.1), rgba(43, 49, 53, 0))",
+        }}
+      />
+      <div style={{ padding: "16px 20px", borderBottom: "1px solid #E2E9ED", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 500, lineHeight: "32px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {employee.name}
+            </div>
+            <div style={{ alignSelf: "flex-start" }}>
+              <EmployeeStatusBadge status={employee.status} />
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, height: 32 }}>
+            <button type="button" aria-label="Edit employee" style={headerActionButtonStyle}>Edit</button>
+            <button type="button" aria-label="Close" onClick={onClose} style={{ ...headerActionButtonStyle, width: 32, padding: 0 }}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "20px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={sectionLabelStyle}>Pay details</div>
+            <div style={{ display: "grid", gridTemplateColumns: "112px 1fr", rowGap: 10, columnGap: 12, alignItems: "center" }}>
+              <div style={fieldLabelStyle}>Pay type</div>
+              <div style={fieldValueStyle}>{employee.payType}</div>
+              <div style={fieldLabelStyle}>Pay rate</div>
+              <div style={fieldValueStyle}>{formatEmployeePayRate(employee)}</div>
+              <div style={fieldLabelStyle}>Pay method</div>
+              <div style={fieldValueStyle}>{employee.payMethod}</div>
+              <div style={fieldLabelStyle}>Department</div>
+              <div style={fieldValueStyle}>{employee.department}</div>
+            </div>
+          </section>
+          <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={sectionLabelStyle}>Contact</div>
+            <div style={{ display: "grid", gridTemplateColumns: "112px 1fr", rowGap: 10, columnGap: 12, alignItems: "center" }}>
+              <div style={fieldLabelStyle}>Email</div>
+              <div style={fieldValueStyle}>{employee.email}</div>
+              <div style={fieldLabelStyle}>Phone</div>
+              <div style={fieldValueStyle}>{employee.phone}</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function PayrollUpcomingCard({ onRunPayroll }) {
+  const dueLabel = PAYROLL_UPCOMING.daysUntilDue === 1
+    ? "Payroll due tomorrow"
+    : "Payroll due in " + PAYROLL_UPCOMING.daysUntilDue + " days";
+  return (
+    <div
+      style={{
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        gap: 16,
+        padding: "16px 20px",
+        borderRadius: 8,
+        border: "1px solid #C3D9E6",
+        background: "linear-gradient(90deg, #E8F4FA 0%, #F8FAFB 100%)",
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 120 }}>
+          <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+            Pay schedule
+          </div>
+          <div style={{ fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D" }}>
+            {PAYROLL_UPCOMING.schedule}
+          </div>
+        </div>
+        <div style={{ width: 1, alignSelf: "stretch", background: "#D5DEE3", flexShrink: 0 }} aria-hidden="true" />
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 180 }}>
+          <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+            Pay period
+          </div>
+          <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+            {PAYROLL_UPCOMING.payPeriodStart} – {PAYROLL_UPCOMING.payPeriodEnd}
+          </div>
+        </div>
+        <div style={{ width: 1, alignSelf: "stretch", background: "#D5DEE3", flexShrink: 0 }} aria-hidden="true" />
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 120 }}>
+          <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+            Payday
+          </div>
+          <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: "#393A3D" }}>
+            {PAYROLL_UPCOMING.payday}
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", color: "#16587A", whiteSpace: "nowrap" }}>
+          {dueLabel}
+        </div>
+        <button
+          type="button"
+          onClick={onRunPayroll}
+          style={{
+            height: 32,
+            padding: "0 12px",
+            borderRadius: 4,
+            border: "1px solid " + PRIMARY_BTN_BG,
+            background: "#FFFFFF",
+            color: PRIMARY_BTN_BG,
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 500,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Run payroll
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PayrollEmployeesTable({ showSectionTitle = false }) {
+  const shell = useShell();
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [hoveredEmployeeId, setHoveredEmployeeId] = useState(null);
+  const { detailEmployee, detailPanelActive, employeeRevision, openEmployeeDetail, closeEmployeeDetail } = useEmployeeDetailPanel();
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredRows = normalizedSearch
+    ? PAYROLL_EMPLOYEES_MOCK.filter((employee) => (
+      employee.name.toLowerCase().includes(normalizedSearch)
+      || employee.email.toLowerCase().includes(normalizedSearch)
+      || employee.payType.toLowerCase().includes(normalizedSearch)
+      || employee.payMethod.toLowerCase().includes(normalizedSearch)
+      || EMPLOYEE_STATUS_META[employee.status].label.toLowerCase().includes(normalizedSearch)
+    ))
+    : PAYROLL_EMPLOYEES_MOCK;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAYROLL_EMPLOYEE_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * PAYROLL_EMPLOYEE_PAGE_SIZE;
+  const pageRows = React.useMemo(
+    () => filteredRows.slice(pageStart, pageStart + PAYROLL_EMPLOYEE_PAGE_SIZE),
+    [filteredRows, pageStart, employeeRevision]
+  );
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+  const handlePageChange = (nextPage) => {
+    setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleActions = { ...thStyle, textAlign: "right", width: 96, paddingRight: 16 };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const tdStyleActions = { ...tdStyle, textAlign: "right", width: 96, paddingRight: 16 };
+  return (
+    <React.Fragment>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
+        {showSectionTitle ? (
+          <div style={{ fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D" }}>
+            Employees
+          </div>
+        ) : null}
+        <div style={{ marginLeft: "auto", width: 220, minWidth: 160, flexShrink: 0 }}>
+          <div className="prototype-field-shell" style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", boxSizing: "border-box" }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299" }}>
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M11 11L14 14" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search employees"
+              aria-label="Search employees"
+              style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}
+            />
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
+            <thead>
+              <tr>
+                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Name</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Pay type/rate</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Pay method</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Status</th>
+                <th style={{ ...thStyleActions, position: "sticky", top: 0, zIndex: 1 }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.map((employee) => {
+                const isSelected = detailEmployee && detailEmployee.id === employee.id && detailPanelActive;
+                const isHovered = hoveredEmployeeId === employee.id;
+                const rowBg = isSelected ? "#E8F4FA" : (isHovered ? shell.flyoutHoverBg : "#FFFFFF");
+                const rowTdStyle = { ...tdStyle, backgroundColor: rowBg, transition: "background-color 120ms ease" };
+                const rowTdStyleActions = { ...tdStyleActions, backgroundColor: rowBg, transition: "background-color 120ms ease" };
+                return (
+                  <tr
+                    key={employee.id}
+                    onClick={() => openEmployeeDetail(employee)}
+                    onMouseEnter={() => setHoveredEmployeeId(employee.id)}
+                    onMouseLeave={() => setHoveredEmployeeId(null)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <td style={{ ...rowTdStyle, width: 36 }} onClick={(e) => e.stopPropagation()}>
+                      <DataTableCheckbox ariaLabel={"Select " + employee.name} />
+                    </td>
+                    <td style={rowTdStyle}>
+                      <CustomerNameLink onClick={() => openEmployeeDetail(employee)}>
+                        {employee.name}
+                      </CustomerNameLink>
+                    </td>
+                    <td style={rowTdStyle}>{formatEmployeePayTypeRate(employee)}</td>
+                    <td style={rowTdStyle}>{employee.payMethod}</td>
+                    <td style={rowTdStyle}>
+                      <EmployeeStatusBadge status={employee.status} />
+                    </td>
+                    <td style={rowTdStyleActions}>
+                      <EmployeeRowMenu employee={employee} onEditEmployee={openEmployeeDetail} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <BankTransactionsPagination
+          page={safePage}
+          totalPages={totalPages}
+          totalItems={filteredRows.length}
+          pageStart={pageStart}
+          pageSize={PAYROLL_EMPLOYEE_PAGE_SIZE}
+          onPageChange={handlePageChange}
+          dividerColor={shell.canvasDivider}
+        />
+      </div>
+      {detailEmployee ? (
+        <EmployeeDetailPanel
+          employee={detailEmployee}
+          active={detailPanelActive}
+          onClose={closeEmployeeDetail}
+        />
+      ) : null}
+    </React.Fragment>
+  );
+}
+
+function PayrollOverviewPage() {
+  const { openPayrollRun } = usePayrollRun();
+  return (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: PAYROLL_CANVAS_BOTTOM_INSET }}>
+      <PayrollUpcomingCard onRunPayroll={openPayrollRun} />
+      <PayrollEmployeesTable showSectionTitle />
+    </div>
+  );
+}
+
+function PayrollEmployeesPage() {
+  return (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: PAYROLL_CANVAS_BOTTOM_INSET }}>
+      <PayrollEmployeesTable />
+    </div>
+  );
+}
+
+function PayrollRunPeriodBanner() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 20,
+        flexWrap: "wrap",
+        padding: "24px 20px 14px",
+        borderBottom: "1px solid #E2E9ED",
+        background: "#F8FAFB",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72" }}>
+          Pay period
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: "#393A3D" }}>
+          {PAYROLL_UPCOMING.payPeriodStart} – {PAYROLL_UPCOMING.payPeriodEnd}
+        </div>
+      </div>
+      <div style={{ width: 1, height: 20, background: "#D5DEE3", flexShrink: 0 }} aria-hidden="true" />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72" }}>
+          Pay date
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: "#393A3D" }}>
+          {PAYROLL_UPCOMING.payday}
+        </div>
+      </div>
+      <div style={{ marginLeft: "auto", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+        {PAYROLL_UPCOMING.schedule} pay schedule
+      </div>
+    </div>
+  );
+}
+
+function PayrollRunTrowser({ open, active, onClose }) {
+  const runEmployees = React.useMemo(() => getPayrollRunEmployees(), []);
+  const [step, setStep] = useState("enter-hours");
+  const [hoursByEmployeeId, setHoursByEmployeeId] = useState({});
+  const [submittedSnapshot, setSubmittedSnapshot] = useState(null);
+  const [printConfirmOpen, setPrintConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setStep("enter-hours");
+    setHoursByEmployeeId(buildDefaultPayrollRunHours());
+    setSubmittedSnapshot(null);
+    setPrintConfirmOpen(false);
+  }, [open]);
+
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [active, onClose]);
+
+  const lineItems = React.useMemo(
+    () => buildPayrollRunLineItems(runEmployees, hoursByEmployeeId),
+    [runEmployees, hoursByEmployeeId]
+  );
+  const displayLineItems = submittedSnapshot ? submittedSnapshot.lineItems : lineItems;
+  const totalGross = sumPayrollLineItems(displayLineItems, "gross");
+  const totalTaxes = sumPayrollLineItems(displayLineItems, "taxes");
+  const totalDeductions = sumPayrollLineItems(displayLineItems, "deductions");
+  const totalNet = sumPayrollLineItems(displayLineItems, "net");
+  const debitAmount = totalGross;
+
+  const updateHours = (employeeId, field, value) => {
+    if (!/^\d*\.?\d*$/.test(value)) return;
+    setHoursByEmployeeId((current) => ({
+      ...current,
+      [employeeId]: {
+        regular: field === "regular" ? value : (current[employeeId]?.regular || ""),
+        overtime: field === "overtime" ? value : (current[employeeId]?.overtime || ""),
+      },
+    }));
+  };
+
+  const handleSubmitPayroll = () => {
+    setSubmittedSnapshot({
+      lineItems: lineItems.map((item) => ({ ...item })),
+      totalGross,
+      totalTaxes,
+      totalDeductions,
+      totalNet,
+      debitAmount,
+    });
+    setStep("confirmation");
+  };
+
+  const stepTitle = {
+    "enter-hours": "Enter hours",
+    preview: "Preview payroll",
+    confirmation: "You're all set",
+    paychecks: "Paychecks",
+    "pay-stubs": "Print pay stubs",
+  }[step] || "Run payroll";
+
+  const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap" };
+  const thStyleRight = { ...thStyle, textAlign: "right" };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap" };
+  const tdStyleRight = { ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+
+  const renderEnterHours = () => (
+    <div className="payroll-run-card payroll-run-card--fill">
+      <PayrollRunPeriodBanner />
+      <div className="payroll-run-card__scroll canvas-widget-scroll">
+        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 760 }}>
+          <thead>
+            <tr>
+              <th style={thStyle}>Employee</th>
+              <th style={thStyle}>Pay rate</th>
+              <th style={thStyleRight}>Regular hours</th>
+              <th style={thStyleRight}>Overtime hours</th>
+              <th style={thStyleRight}>Total pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lineItems.map((item) => (
+              <tr key={item.employee.id}>
+                <td style={tdStyle}>{item.employee.name}</td>
+                <td style={tdStyle}>{formatEmployeePayTypeRate(item.employee)}</td>
+                <td style={tdStyleRight}>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className="payroll-run-hours-input prototype-field-shell"
+                    value={item.regularInput}
+                    placeholder="—"
+                    aria-label={"Regular hours for " + item.employee.name}
+                    onChange={(event) => updateHours(item.employee.id, "regular", event.target.value)}
+                  />
+                </td>
+                <td style={tdStyleRight}>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className="payroll-run-hours-input prototype-field-shell"
+                    value={item.overtimeInput}
+                    placeholder="—"
+                    aria-label={"Overtime hours for " + item.employee.name}
+                    onChange={(event) => updateHours(item.employee.id, "overtime", event.target.value)}
+                  />
+                </td>
+                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.gross)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="payroll-run-card__total-bar">
+        <span>Total payroll cost</span>
+        <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalGross)}</span>
+      </div>
+    </div>
+  );
+
+  const renderPreview = () => (
+    <div className="payroll-run-card payroll-run-card--fill">
+      <PayrollRunPeriodBanner />
+      <div className="payroll-run-card__scroll canvas-widget-scroll">
+        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 860 }}>
+          <thead>
+            <tr>
+              <th style={thStyle}>Employee</th>
+              <th style={thStyleRight}>Gross pay</th>
+              <th style={thStyleRight}>Taxes</th>
+              <th style={thStyleRight}>Deductions</th>
+              <th style={thStyleRight}>Net pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lineItems.map((item) => (
+              <tr key={item.employee.id}>
+                <td style={tdStyle}>{item.employee.name}</td>
+                <td style={tdStyleRight}>{formatBankAmount(item.gross)}</td>
+                <td style={tdStyleRight}>{formatBankAmount(item.taxes)}</td>
+                <td style={tdStyleRight}>{formatBankAmount(item.deductions)}</td>
+                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ padding: "16px 20px", borderTop: "1px solid #E2E9ED", background: "#F8FAFB", display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 16, fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: "#393A3D" }}>
+          <span>Total payroll cost</span>
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalGross)}</span>
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+          {"We'll debit " + formatBankAmount(debitAmount) + " on " + PAYROLL_UPCOMING.debitDate + "."}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderConfirmation = () => (
+    <div className="payroll-run-card" style={{ padding: "32px 24px 28px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
+      <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#E5F4D9", display: "flex", alignItems: "center", justifyContent: "center", color: "#2CA01C" }}>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 12.5L10 16L17.5 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 480 }}>
+        <div style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#393A3D" }}>
+          You're all set
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "22px", color: "#425B68" }}>
+          {"Payroll submitted for " + formatBankAmount(totalGross) + ". Employees will be paid on " + PAYROLL_UPCOMING.payday + "."}
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#859299" }}>
+          {"Direct deposits will arrive by Friday, Aug 1, 2026. Paper checks are ready to print."}
+        </div>
+      </div>
+      <div style={{ width: "100%", maxWidth: 360, marginTop: 8, padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB", display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+          <span>Total payroll</span>
+          <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalGross)}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+          <span>Pay date</span>
+          <span style={{ fontWeight: 500, color: "#393A3D" }}>{PAYROLL_UPCOMING.payday}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+          <span>Net pay to employees</span>
+          <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalNet)}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderPaychecks = () => (
+    <div className="payroll-run-card">
+      <PayrollRunPeriodBanner />
+      <div className="canvas-widget-scroll" style={{ overflow: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 720 }}>
+          <thead>
+            <tr>
+              <th style={thStyle}>Employee</th>
+              <th style={thStyle}>Pay method</th>
+              <th style={thStyleRight}>Net pay</th>
+              <th style={thStyle}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayLineItems.map((item) => (
+              <tr key={item.employee.id}>
+                <td style={tdStyle}>{item.employee.name}</td>
+                <td style={tdStyle}>{item.employee.payMethod}</td>
+                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.net)}</td>
+                <td style={tdStyle}>
+                  <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: "#E5F4D9", color: "#425B68" }}>
+                    {item.employee.payMethod === "Direct deposit" ? "Scheduled" : "Ready to print"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const renderPayStubs = () => (
+    <div className="payroll-run-card">
+      <PayrollRunPeriodBanner />
+      <div style={{ padding: "16px 20px", borderBottom: "1px solid #E2E9ED", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+        Select employees to print pay stubs for pay date {PAYROLL_UPCOMING.payday}.
+      </div>
+      <div className="canvas-widget-scroll" style={{ overflow: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 720 }}>
+          <thead>
+            <tr>
+              <th style={{ ...thStyle, width: 36 }} aria-label="Select" />
+              <th style={thStyle}>Employee</th>
+              <th style={thStyleRight}>Gross pay</th>
+              <th style={thStyleRight}>Net pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayLineItems.map((item) => (
+              <tr key={item.employee.id}>
+                <td style={{ ...tdStyle, width: 36 }}>
+                  <DataTableCheckbox ariaLabel={"Select " + item.employee.name} />
+                </td>
+                <td style={tdStyle}>{item.employee.name}</td>
+                <td style={tdStyleRight}>{formatBankAmount(item.gross)}</td>
+                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const renderStepContent = () => {
+    if (step === "enter-hours") return renderEnterHours();
+    if (step === "preview") return renderPreview();
+    if (step === "confirmation") return renderConfirmation();
+    if (step === "paychecks") return renderPaychecks();
+    if (step === "pay-stubs") return renderPayStubs();
+    return null;
+  };
+
+  const renderFooter = () => {
+    if (step === "enter-hours") {
+      return (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%" }}>
+          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={() => setStep("preview")}>
+            Preview payroll
+          </button>
+        </div>
+      );
+    }
+    if (step === "preview") {
+      return (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%" }}>
+          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("enter-hours")}>Back</button>
+          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={handleSubmitPayroll}>
+            Submit payroll
+          </button>
+        </div>
+      );
+    }
+    if (step === "confirmation") {
+      return (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%", flexWrap: "wrap" }}>
+          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("pay-stubs")}>Print pay stubs</button>
+          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={onClose}>Done</button>
+        </div>
+      );
+    }
+    if (step === "paychecks" || step === "pay-stubs") {
+      return (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%" }}>
+          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("confirmation")}>Back</button>
+          {step === "pay-stubs" ? (
+            <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={() => setPrintConfirmOpen(true)}>Print selected</button>
+          ) : null}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  if (!open) return null;
+
+  const panel = (
+    <React.Fragment>
+      <PayrollPayStubsPrintedModal open={printConfirmOpen} onGotIt={() => setPrintConfirmOpen(false)} />
+      <div
+        className={"new-invoice-trowser-scrim" + (active ? " is-open" : "")}
+        onMouseDown={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className={"new-invoice-trowser" + (active ? " is-open" : "")}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payroll-run-trowser-title"
+        style={{ transition: "transform " + NEW_INVOICE_TROUSER_MOTION }}
+      >
+        <div className="new-invoice-trowser-inner">
+          <header className="new-invoice-trowser-header">
+            <h2 className="new-invoice-trowser-title" id="payroll-run-trowser-title">{stepTitle}</h2>
+            <button type="button" className="new-invoice-trowser-close" aria-label="Close" onClick={onClose}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M8.414 7.001L13.707 1.708A1 1 0 0 0 12.293.294L7 5.587 1.707.294A1 1 0 0 0 .293 1.708L5.586 7.001.293 12.294a1 1 0 1 0 1.414 1.414L7 8.415l5.293 5.293a1 1 0 0 0 1.414-1.414L8.414 7Z" fill="currentColor" />
+              </svg>
+            </button>
+          </header>
+          <div className="new-invoice-trowser-body payroll-run-trowser-body">
+            <div className="payroll-run-trowser-canvas">
+              {renderStepContent()}
+            </div>
+          </div>
+          <footer className="new-invoice-trowser-footer">
+            <div className="new-invoice-trowser-footer-actions" style={{ width: "100%" }}>
+              {renderFooter()}
+            </div>
+          </footer>
+        </div>
+      </div>
+    </React.Fragment>
+  );
+
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
 }
 
 function CustomerDetailFieldInput({ value, onChange, ariaLabel, style, titleField = false }) {
@@ -17178,8 +18378,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.9",
-  b: "1.11.3",
+  a: "1.10.0",
+  b: "1.12.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -17429,6 +18629,8 @@ function App({ conceptId = "a" }) {
   const [createMenuExpanded, setCreateMenuExpanded] = useState(false);
   const [newInvoiceTrowserOpen, setNewInvoiceTrowserOpen] = useState(false);
   const [newInvoiceTrowserActive, setNewInvoiceTrowserActive] = useState(false);
+  const [payrollRunOpen, setPayrollRunOpen] = useState(false);
+  const [payrollRunActive, setPayrollRunActive] = useState(false);
   const [newInvoiceCustomerPrefill, setNewInvoiceCustomerPrefill] = useState(null);
   const [invoiceSentModalOpen, setInvoiceSentModalOpen] = useState(false);
   const [invoiceListRevision, setInvoiceListRevision] = useState(0);
@@ -17547,6 +18749,18 @@ function App({ conceptId = "a" }) {
     window.setTimeout(() => {
       setNewInvoiceTrowserOpen(false);
       setNewInvoiceCustomerPrefill(null);
+    }, 400);
+  }, []);
+  const openPayrollRun = React.useCallback(() => {
+    setPayrollRunOpen(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setPayrollRunActive(true));
+    });
+  }, []);
+  const closePayrollRun = React.useCallback(() => {
+    setPayrollRunActive(false);
+    window.setTimeout(() => {
+      setPayrollRunOpen(false);
     }, 400);
   }, []);
   useEffect(() => {
@@ -20874,6 +22088,7 @@ function App({ conceptId = "a" }) {
 
   return (
     <ShellContext.Provider value={shell}>
+    <PayrollRunContext.Provider value={{ openPayrollRun, closePayrollRun }}>
     <NewInvoiceTrowserContext.Provider value={{ openNewInvoice: openNewInvoiceTrowser, closeNewInvoice: closeNewInvoiceTrowser }}>
     <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
     <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
@@ -23283,6 +24498,47 @@ function App({ conceptId = "a" }) {
                           New customer
                         </button>
                       </>
+                    ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Overview" ? (
+                      <button
+                        type="button"
+                        onClick={openPayrollRun}
+                        style={{
+                          height: 32,
+                          padding: "0 12px",
+                          borderRadius: 4,
+                          border: "none",
+                          background: PRIMARY_BTN_BG,
+                          color: "#FFFFFF",
+                          fontFamily: FONT,
+                          fontSize: 13,
+                          fontWeight: 500,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                        }}
+                      >
+                        Run payroll
+                      </button>
+                    ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Employees" ? (
+                      <button
+                        type="button"
+                        style={{
+                          height: 32,
+                          padding: "0 12px",
+                          borderRadius: 4,
+                          border: "none",
+                          background: PRIMARY_BTN_BG,
+                          color: "#FFFFFF",
+                          fontFamily: FONT,
+                          fontSize: 13,
+                          fontWeight: 500,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                        }}
+                      >
+                        New employee
+                      </button>
                     ) : pageHeaderContext.title === "Products & services" ? (
                       <>
                         <button
@@ -23466,6 +24722,14 @@ function App({ conceptId = "a" }) {
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <CustomersPage />
                 </div>
+              ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Overview" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <PayrollOverviewPage />
+                </div>
+              ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Employees" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <PayrollEmployeesPage />
+                </div>
               ) : pageHeaderContext.title === "Products & services" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <ProductsAndServicesPage />
@@ -23648,6 +24912,11 @@ function App({ conceptId = "a" }) {
       onSend={handleSendInvoice}
       customerPrefill={newInvoiceCustomerPrefill}
     />
+    <PayrollRunTrowser
+      open={payrollRunOpen}
+      active={payrollRunActive}
+      onClose={closePayrollRun}
+    />
     <InvoiceSentModal
       open={invoiceSentModalOpen}
       onGotIt={() => setInvoiceSentModalOpen(false)}
@@ -23658,6 +24927,7 @@ function App({ conceptId = "a" }) {
     />
     </CustomerPanelLayoutContext.Provider>
     </NewInvoiceTrowserContext.Provider>
+    </PayrollRunContext.Provider>
     </ShellContext.Provider>
   );
 }

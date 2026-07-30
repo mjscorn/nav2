@@ -22,14 +22,15 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.9.9** | *`d2a7f24`* |
-| B | **1.11.3** | *`d2a7f24`* |
+| A | **1.10.0** | *pending* |
+| B | **1.12.0** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.9.9 / 1.11.3 | *pending* | New invoice trowser canvas uses solid slate blue (#7A93A2) instead of semi-transparent primary |
+| 1.10.0 / 1.12.0 | *pending* | Payroll overview and employees pages, multi-step run payroll trowser, Create menu Run payroll action, biweekly pay period |
+| 1.9.9 / 1.11.3 | *`d2a7f24`* | New invoice trowser canvas uses solid slate blue (#7A93A2) instead of semi-transparent primary |
 | 1.9.8 / 1.11.2 | *`898d38c`* | Bank transactions match proof panel with record links, P&L-style category dropdown, fixed table columns, Stripe matches INV-1047 |
 | 1.9.7 / 1.10.7 | *`7819dd0`* | Bank transaction cards equal height with shared edit action; P&L comparison column headers stick below filters on scroll |
 | 1.9.6 / 1.10.6 | *`4b0bb43`* | Invoice product typeahead opens full catalog on focus; prototype field focus uses primary blue active stroke with orange reserved for keyboard tab |
