@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.11.0** | *`02ee028`* |
-| B | **1.13.0** | *`02ee028`* |
+| A | **1.11.1** | *pending* |
+| B | **1.13.1** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.11.1 / 1.13.1 | *pending* | Canvas detail panels clip inside main canvas when AI panel is open; payroll run uses zero overtime |
 | 1.11.0 / 1.13.0 | *`02ee028`* | Payroll step transitions, missing-hours modal, post-run overview banner, print confirmations, sales funnel sentence case |
 | 1.10.0 / 1.12.0 | *`148e9c9`* | Payroll overview and employees pages, multi-step run payroll trowser, Create menu Run payroll action, biweekly pay period |
 | 1.9.9 / 1.11.3 | *`d2a7f24`* | New invoice trowser canvas uses solid slate blue (#7A93A2) instead of semi-transparent primary |

@@ -1736,6 +1736,47 @@ function useNewInvoiceTrowser() {
 function usePayrollRun() {
   return React.useContext(PayrollRunContext);
 }
+
+function useCanvasDetailPanelTop(layout, entity) {
+  const [topOffset, setTopOffset] = useState(null);
+
+  const measure = React.useCallback(() => {
+    const surface = layout?.canvasSurfaceRef?.current;
+    if (!surface) return;
+    const headerEl = layout?.headerRef?.current;
+    setTopOffset(headerEl ? headerEl.offsetHeight : CANVAS_GLOBAL_HEADER_HEIGHT);
+  }, [layout]);
+
+  React.useLayoutEffect(() => {
+    if (!entity) {
+      setTopOffset(null);
+      return undefined;
+    }
+    measure();
+    const surface = layout?.canvasSurfaceRef?.current;
+    let resizeObserver = null;
+    if (surface && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => measure());
+      resizeObserver.observe(surface);
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [entity, measure, layout]);
+
+  return topOffset;
+}
+
+function renderCanvasDetailPanelPortal(panel, layout) {
+  const target = layout?.canvasSurfaceRef?.current;
+  if (!target) return null;
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, target);
+  }
+  return panel;
+}
 const globalSearchPendingTargetRef = { current: null };
 
 function setGlobalSearchPendingTarget(target) {
@@ -12038,38 +12079,14 @@ function BankTransactionDetailPanel({
 }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
-  const [panelBounds, setPanelBounds] = useState(null);
+  const topOffset = useCanvasDetailPanelTop(layout, tx);
+
   const isInteractive = !tx.reviewed && !tx.excluded;
   const activeMatch = getBankTxActiveMatch(tx);
   const hasSuggestedMatch = tx.state === "match" && Boolean(tx.suggestedMatch);
   const matchHeading = tx.reviewed && tx.resolvedMatch ? "Matched to" : "Suggested match";
 
-  const measurePanelBounds = React.useCallback(() => {
-    const surface = layout?.canvasSurfaceRef?.current;
-    if (!surface) return;
-    const surfaceRect = surface.getBoundingClientRect();
-    const headerEl = layout?.headerRef?.current;
-    const top = headerEl
-      ? headerEl.getBoundingClientRect().bottom
-      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
-    setPanelBounds({
-      top,
-      right: Math.max(0, window.innerWidth - surfaceRect.right),
-      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
-    });
-  }, [layout]);
-
-  React.useLayoutEffect(() => {
-    if (!tx) {
-      setPanelBounds(null);
-      return undefined;
-    }
-    measurePanelBounds();
-    window.addEventListener("resize", measurePanelBounds);
-    return () => window.removeEventListener("resize", measurePanelBounds);
-  }, [tx, active, measurePanelBounds]);
-
-  if (!tx || !panelBounds) return null;
+  if (!tx || topOffset == null) return null;
 
   const headerActionButtonStyle = {
     height: 32,
@@ -12108,12 +12125,12 @@ function BankTransactionDetailPanel({
     <aside
       aria-label={"Transaction details for " + tx.description}
       style={{
-        position: "fixed",
-        top: panelBounds.top,
-        right: panelBounds.right,
-        bottom: panelBounds.bottom,
+        position: "absolute",
+        top: topOffset,
+        right: 0,
+        bottom: 0,
         width: CUSTOMER_DETAIL_PANEL_WIDTH,
-        maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+        maxWidth: "100%",
         zIndex: 125,
         background: "#FFFFFF",
         borderLeft: "1px solid " + shell.canvasDivider,
@@ -12257,7 +12274,7 @@ function BankTransactionDetailPanel({
   );
 
   if (typeof ReactDOM.createPortal === "function") {
-    return ReactDOM.createPortal(panel, document.body);
+    return renderCanvasDetailPanelPortal(panel, layout);
   }
   return panel;
 }
@@ -12895,10 +12912,7 @@ function buildDefaultPayrollRunHours() {
   const hours = {};
   getPayrollRunEmployees().forEach((employee, index) => {
     if (index < 3) return;
-    hours[employee.id] = {
-      regular: "80",
-      overtime: index % 4 === 0 ? "4" : "",
-    };
+    hours[employee.id] = { regular: "80" };
   });
   return hours;
 }
@@ -12934,16 +12948,13 @@ function calculateEmployeePayrollBreakdown(employee, regularHours, overtimeHours
 
 function buildPayrollRunLineItems(employees, hoursByEmployeeId) {
   return employees.map((employee) => {
-    const entry = hoursByEmployeeId[employee.id] || { regular: "", overtime: "" };
+    const entry = hoursByEmployeeId[employee.id] || { regular: "" };
     const regularHours = parsePayrollHours(entry.regular);
-    const overtimeHours = parsePayrollHours(entry.overtime);
-    const breakdown = calculateEmployeePayrollBreakdown(employee, regularHours, overtimeHours);
+    const breakdown = calculateEmployeePayrollBreakdown(employee, regularHours, 0);
     return {
       employee,
       regularHours,
-      overtimeHours,
       regularInput: entry.regular,
-      overtimeInput: entry.overtime,
       ...breakdown,
     };
   });
@@ -13424,34 +13435,9 @@ function useEmployeeDetailPanel() {
 function EmployeeDetailPanel({ employee, active, onClose }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
-  const [panelBounds, setPanelBounds] = useState(null);
+  const topOffset = useCanvasDetailPanelTop(layout, employee);
 
-  const measurePanelBounds = React.useCallback(() => {
-    const surface = layout?.canvasSurfaceRef?.current;
-    if (!surface) return;
-    const surfaceRect = surface.getBoundingClientRect();
-    const headerEl = layout?.headerRef?.current;
-    const top = headerEl
-      ? headerEl.getBoundingClientRect().bottom
-      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
-    setPanelBounds({
-      top,
-      right: Math.max(0, window.innerWidth - surfaceRect.right),
-      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
-    });
-  }, [layout]);
-
-  React.useLayoutEffect(() => {
-    if (!employee) {
-      setPanelBounds(null);
-      return undefined;
-    }
-    measurePanelBounds();
-    window.addEventListener("resize", measurePanelBounds);
-    return () => window.removeEventListener("resize", measurePanelBounds);
-  }, [employee, active, measurePanelBounds]);
-
-  if (!employee || !panelBounds) return null;
+  if (!employee || topOffset == null) return null;
 
   const sectionLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" };
   const fieldLabelStyle = { fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#859299" };
@@ -13475,16 +13461,16 @@ function EmployeeDetailPanel({ employee, active, onClose }) {
     lineHeight: "20px",
   };
 
-  return (
+  const panel = (
     <aside
       aria-label={"Employee details for " + employee.name}
       style={{
-        position: "fixed",
-        top: panelBounds.top,
-        right: panelBounds.right,
-        bottom: panelBounds.bottom,
+        position: "absolute",
+        top: topOffset,
+        right: 0,
+        bottom: 0,
         width: PAYROLL_DETAIL_PANEL_WIDTH,
-        maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+        maxWidth: "100%",
         zIndex: 125,
         background: "#FFFFFF",
         borderLeft: "1px solid " + shell.canvasDivider,
@@ -13556,6 +13542,11 @@ function EmployeeDetailPanel({ employee, active, onClose }) {
       </div>
     </aside>
   );
+
+  if (typeof ReactDOM.createPortal === "function") {
+    return renderCanvasDetailPanelPortal(panel, layout);
+  }
+  return panel;
 }
 
 function PayrollUpcomingCard({ onRunPayroll }) {
@@ -13837,8 +13828,7 @@ function PayrollMissingHoursModal({ open, missingLineItems, onUpdateHours, onGoB
               <tr>
                 <th style={thStyleFirst}>Employee</th>
                 <th style={thStyle}>Pay rate</th>
-                <th style={thStyleRight}>Regular hours</th>
-                <th style={thStyleRightLast}>Overtime hours</th>
+                <th style={thStyleRightLast}>Regular hours</th>
               </tr>
             </thead>
             <tbody>
@@ -13855,17 +13845,6 @@ function PayrollMissingHoursModal({ open, missingLineItems, onUpdateHours, onGoB
                       placeholder="—"
                       aria-label={"Regular hours for " + item.employee.name}
                       onChange={(event) => onUpdateHours(item.employee.id, "regular", event.target.value)}
-                    />
-                  </td>
-                  <td style={tdStyleRight}>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className="payroll-run-hours-input prototype-field-shell"
-                      value={item.overtimeInput}
-                      placeholder="—"
-                      aria-label={"Overtime hours for " + item.employee.name}
-                      onChange={(event) => onUpdateHours(item.employee.id, "overtime", event.target.value)}
                     />
                   </td>
                 </tr>
@@ -14000,13 +13979,10 @@ function PayrollRunTrowser({ open, active, onClose }) {
   );
 
   const updateHours = (employeeId, field, value) => {
-    if (!/^\d*\.?\d*$/.test(value)) return;
+    if (field !== "regular" || !/^\d*\.?\d*$/.test(value)) return;
     setHoursByEmployeeId((current) => ({
       ...current,
-      [employeeId]: {
-        regular: field === "regular" ? value : (current[employeeId]?.regular || ""),
-        overtime: field === "overtime" ? value : (current[employeeId]?.overtime || ""),
-      },
+      [employeeId]: { regular: value },
     }));
   };
 
@@ -14055,13 +14031,12 @@ function PayrollRunTrowser({ open, active, onClose }) {
     <div className="payroll-run-card payroll-run-card--fill">
       <PayrollRunPeriodBanner />
       <div className="payroll-run-card__scroll canvas-widget-scroll">
-        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 760 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 640 }}>
           <thead>
             <tr>
               <th style={thStyle}>Employee</th>
               <th style={thStyle}>Pay rate</th>
               <th style={thStyleRight}>Regular hours</th>
-              <th style={thStyleRight}>Overtime hours</th>
               <th style={thStyleRight}>Total pay</th>
             </tr>
           </thead>
@@ -14079,17 +14054,6 @@ function PayrollRunTrowser({ open, active, onClose }) {
                     placeholder="—"
                     aria-label={"Regular hours for " + item.employee.name}
                     onChange={(event) => updateHours(item.employee.id, "regular", event.target.value)}
-                  />
-                </td>
-                <td style={tdStyleRight}>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    className="payroll-run-hours-input prototype-field-shell"
-                    value={item.overtimeInput}
-                    placeholder="—"
-                    aria-label={"Overtime hours for " + item.employee.name}
-                    onChange={(event) => updateHours(item.employee.id, "overtime", event.target.value)}
                   />
                 </td>
                 <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.gross)}</td>
@@ -14513,7 +14477,7 @@ function CustomerNewMenu({ customer, variant = "unified" }) {
 function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
-  const [panelBounds, setPanelBounds] = useState(null);
+  const topOffset = useCanvasDetailPanelTop(layout, customer);
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({
     name: "",
@@ -14522,31 +14486,6 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
     phone: "",
     address: "",
   });
-
-  const measurePanelBounds = React.useCallback(() => {
-    const surface = layout?.canvasSurfaceRef?.current;
-    if (!surface) return;
-    const surfaceRect = surface.getBoundingClientRect();
-    const headerEl = layout?.headerRef?.current;
-    const top = headerEl
-      ? headerEl.getBoundingClientRect().bottom
-      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
-    setPanelBounds({
-      top,
-      right: Math.max(0, window.innerWidth - surfaceRect.right),
-      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
-    });
-  }, [layout]);
-
-  React.useLayoutEffect(() => {
-    if (!customer) {
-      setPanelBounds(null);
-      return undefined;
-    }
-    measurePanelBounds();
-    window.addEventListener("resize", measurePanelBounds);
-    return () => window.removeEventListener("resize", measurePanelBounds);
-  }, [customer, active, measurePanelBounds]);
 
   React.useEffect(() => {
     if (!customer) {
@@ -14563,7 +14502,7 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
     setIsEditing(false);
   }, [customer]);
 
-  if (!customer || !panelBounds) return null;
+  if (!customer || topOffset == null) return null;
 
   const displayCustomer = isEditing ? draft : customer;
   const invoices = getCustomerInvoices(customer.name);
@@ -14616,12 +14555,12 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
       <aside
         aria-label={"Customer details for " + displayCustomer.name}
         style={{
-          position: "fixed",
-          top: panelBounds.top,
-          right: panelBounds.right,
-          bottom: panelBounds.bottom,
+          position: "absolute",
+          top: topOffset,
+          right: 0,
+          bottom: 0,
           width: CUSTOMER_DETAIL_PANEL_WIDTH,
-          maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+          maxWidth: "100%",
           zIndex: 125,
           background: "#FFFFFF",
           borderLeft: "1px solid " + shell.canvasDivider,
@@ -14794,7 +14733,7 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
   );
 
   if (typeof ReactDOM.createPortal === "function") {
-    return ReactDOM.createPortal(panel, document.body);
+    return renderCanvasDetailPanelPortal(panel, layout);
   }
   return panel;
 }
@@ -15128,39 +15067,14 @@ function InvoiceActivityTimeline({ steps }) {
 function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
-  const [panelBounds, setPanelBounds] = useState(null);
+  const topOffset = useCanvasDetailPanelTop(layout, invoice);
   const [activityExpanded, setActivityExpanded] = useState(true);
-
-  const measurePanelBounds = React.useCallback(() => {
-    const surface = layout?.canvasSurfaceRef?.current;
-    if (!surface) return;
-    const surfaceRect = surface.getBoundingClientRect();
-    const headerEl = layout?.headerRef?.current;
-    const top = headerEl
-      ? headerEl.getBoundingClientRect().bottom
-      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
-    setPanelBounds({
-      top,
-      right: Math.max(0, window.innerWidth - surfaceRect.right),
-      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
-    });
-  }, [layout]);
-
-  React.useLayoutEffect(() => {
-    if (!invoice) {
-      setPanelBounds(null);
-      return undefined;
-    }
-    measurePanelBounds();
-    window.addEventListener("resize", measurePanelBounds);
-    return () => window.removeEventListener("resize", measurePanelBounds);
-  }, [invoice, active, measurePanelBounds]);
 
   React.useEffect(() => {
     if (invoice) setActivityExpanded(true);
   }, [invoice]);
 
-  if (!invoice || !panelBounds) return null;
+  if (!invoice || topOffset == null) return null;
 
   const amountParts = formatInvoiceAmountParts(invoice.amount);
   const activitySteps = getInvoiceActivitySteps(invoice);
@@ -15214,12 +15128,12 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
     <aside
       aria-label={getInvoicePanelTitle(invoice.invoiceNo)}
       style={{
-        position: "fixed",
-        top: panelBounds.top,
-        right: panelBounds.right,
-        bottom: panelBounds.bottom,
+        position: "absolute",
+        top: topOffset,
+        right: 0,
+        bottom: 0,
         width: CUSTOMER_DETAIL_PANEL_WIDTH,
-        maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+        maxWidth: "100%",
         zIndex: 125,
         background: "#FFFFFF",
         borderLeft: "1px solid " + shell.canvasDivider,
@@ -15340,7 +15254,7 @@ function InvoiceDetailPanel({ invoice, active, onClose, onCustomerClick }) {
   );
 
   if (typeof ReactDOM.createPortal === "function") {
-    return ReactDOM.createPortal(panel, document.body);
+    return renderCanvasDetailPanelPortal(panel, layout);
   }
   return panel;
 }
@@ -18545,8 +18459,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.11.0",
-  b: "1.13.0",
+  a: "1.11.1",
+  b: "1.13.1",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
