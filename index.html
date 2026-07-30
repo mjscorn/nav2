@@ -855,6 +855,64 @@
     line-height: 16px;
     color: #6b6c72;
   }
+  .bank-tx-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .bank-tx-panel-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .bank-tx-panel-footer .btn-modal-primary,
+  .bank-tx-panel-footer .btn-modal-secondary-sm,
+  .bank-tx-panel-footer .btn-tertiary {
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  .bank-tx-panel-footer .btn-modal-primary {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  .bank-tx-panel-footer .btn-modal-secondary-sm {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+  }
+  .bank-tx-panel-footer .btn-tertiary {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .bank-tx-category-select {
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .bank-tx-category-select:hover:not(:disabled) {
+    background-color: #F8FAFB;
+  }
+  .bank-tx-category-select:hover:not(:disabled):not(.is-error) {
+    background-color: #F8FAFB;
+    border-color: var(--field-active-border) !important;
+  }
+  .bank-tx-category-select:hover:not(:disabled).is-error {
+    background-color: #FEF3F2;
+  }
+  .bank-tx-category-select:disabled {
+    cursor: not-allowed;
+  }
   .bank-tx-category-select:focus:not(.is-keyboard-focused) {
     outline: none;
     box-shadow: none;
@@ -11010,8 +11068,8 @@ function BankTransactionsPagination({ page, totalPages, totalItems, pageStart, p
 }
 
 const BANK_ACCOUNTS_MOCK = [
-  { id: "chase-checking", name: "Chase business checking", pendingCount: 2, messageCount: 2, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
-  { id: "amex-blue", name: "American Express", pendingCount: 101, messageCount: 123, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
+  { id: "chase-checking", name: "Chase business checking", messageCount: 2, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
+  { id: "amex-blue", name: "American Express", messageCount: 123, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
 ];
 
 function BankAccountMetaIcon({ children }) {
@@ -11022,8 +11080,7 @@ function BankAccountMetaIcon({ children }) {
   );
 }
 
-function BankAccountCard({ account, selected, onSelect }) {
-  const pendingLabel = typeof account.pendingCount === "number" ? String(account.pendingCount) : account.pendingCount;
+function BankAccountCard({ account, selected, onSelect, reviewCount = 0 }) {
   const messageLabel = typeof account.messageCount === "number" ? String(account.messageCount) : account.messageCount;
   return (
     <button
@@ -11037,8 +11094,11 @@ function BankAccountCard({ account, selected, onSelect }) {
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
             {account.name}
           </span>
-          <span style={{ height: 20, padding: "2px 6px", borderRadius: 6, backgroundColor: selected ? "#055393" : "#EEEEEF", fontSize: 12, fontWeight: 500, lineHeight: "16px", color: selected ? "#FFFFFF" : "#393A3D", whiteSpace: "nowrap", flexShrink: 0 }}>
-            {pendingLabel}
+          <span
+            aria-label={reviewCount + " to review"}
+            style={{ minWidth: 20, height: 20, padding: "2px 6px", borderRadius: 6, backgroundColor: selected ? "#055393" : "#EEEEEF", fontSize: 12, fontWeight: 500, lineHeight: "16px", color: selected ? "#FFFFFF" : "#393A3D", whiteSpace: "nowrap", flexShrink: 0, boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center", fontVariantNumeric: "tabular-nums" }}
+          >
+            {reviewCount}
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 24 }}>
@@ -11087,7 +11147,7 @@ function BankAccountCard({ account, selected, onSelect }) {
   );
 }
 
-function BankAccountCardsRow({ accounts, selectedId, onSelect }) {
+function BankAccountCardsRow({ accounts, selectedId, onSelect, reviewCountsByAccountId = {} }) {
   const scrollRef = React.useRef(null);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
   const updateScrollState = React.useCallback(() => {
@@ -11124,6 +11184,7 @@ function BankAccountCardsRow({ accounts, selectedId, onSelect }) {
             account={account}
             selected={account.id === selectedId}
             onSelect={() => onSelect(account.id)}
+            reviewCount={reviewCountsByAccountId[account.id] || 0}
           />
         ))}
       </div>
@@ -11146,162 +11207,638 @@ function BankAccountCardsRow({ accounts, selectedId, onSelect }) {
 }
 
 const BANK_TX_PAYEES = [
-  { payee: "Amazon web services", bankDetail: "Amazon web services", category: "Software & apps", spent: 89.42 },
-  { payee: "Office depot", bankDetail: "Check 1042", category: "Office supplies", spent: 342.18 },
-  { payee: "ADP", bankDetail: "Payroll ADP", category: "Payroll", spent: 8240.00 },
-  { payee: "Stripe", bankDetail: "POS deposit Stripe", category: "Sales", received: 2180.00 },
-  { payee: "PG&E", bankDetail: "Util PG&E auto pay", category: "Utilities", spent: 186.73 },
-  { payee: "Acme corp", bankDetail: "Wire in Acme corp", category: "Sales", received: 4500.00 },
-  { payee: "FedEx", bankDetail: "FedEx office #882", category: "Shipping", spent: 54.20 },
-  { payee: "Google", bankDetail: "Google workspace", category: "Software & apps", spent: 72.00 },
-  { payee: "Costco", bankDetail: "Costco wholesale", category: "Office supplies", spent: 241.67 },
-  { payee: "Square", bankDetail: "ACH deposit Square", category: "Sales", received: 980.00 },
+  { payee: "Amazon web services", description: "AMAZON WEB SERVICES", category: "Software & apps", spent: 89.42 },
+  { payee: "Office depot", description: "CHECK 1042", category: "Office supplies", spent: 342.18 },
+  { payee: "ADP", description: "PAYROLL ADP", category: "Payroll", spent: 8240.00 },
+  { payee: "Stripe", description: "POS DEPOSIT STRIPE", category: "Sales", received: 2180.00 },
+  { payee: "PG&E", description: "UTIL PG&E AUTO PAY", category: "Utilities", spent: 186.73 },
+  { payee: "Acme corp", description: "WIRE IN ACME CORP", category: "Sales", received: 4500.00 },
+  { payee: "FedEx", description: "FEDEX OFFICE #882", category: "Shipping", spent: 54.20 },
+  { payee: "Google", description: "GOOGLE WORKSPACE", category: "Software & apps", spent: 72.00 },
+  { payee: "Costco", description: "COSTCO WHOLESALE", category: "Office supplies", spent: 241.67 },
+  { payee: "Square", description: "ACH DEPOSIT SQUARE", category: "Sales", received: 980.00 },
 ];
 
+const BANK_TX_MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatBankTxPostingDate(monthIndex, day) {
+  return BANK_TX_MONTH_NAMES[monthIndex] + " " + day;
+}
+
 const BANK_TX_CATEGORY_OPTIONS = [
+  "Auto & fuel",
   "Office supplies",
   "Software & apps",
   "Payroll",
   "Sales",
   "Utilities",
   "Shipping",
-  "Meals & entertainment",
-  "Rent & lease",
-  "Insurance",
-  "Bank charges",
 ];
 
-const BANK_TX_CATEGORY_SELECT_WIDTH = 240;
+function buildBankTxBillMatch(billNo, vendor, amount) {
+  return {
+    type: "bill",
+    id: "bill-" + billNo.replace(/\D/g, ""),
+    billNo,
+    label: billNo,
+    vendor,
+    amount,
+  };
+}
 
-function BankTransactionCategoryCell({ value, onChange }) {
-  const showCheckmark = Boolean(value);
+function buildBankTxInvoiceMatch(invoice) {
+  return {
+    type: "invoice",
+    id: invoice.id,
+    invoiceNo: invoice.invoiceNo,
+    label: invoice.invoiceNo,
+    customer: invoice.customer,
+    amount: invoice.amount,
+  };
+}
+
+function buildBankTransactionsMock() {
+  const supplierBill = buildBankTxBillMatch("BILL-1042", "ABC Building Supply", 127.84);
+  const stripeInvoice = INVOICES_MOCK[1];
+  const stripeMatch = buildBankTxInvoiceMatch(stripeInvoice);
+
+  const forReviewTemplates = [
+    {
+      accountId: "chase-checking",
+      date: "Jul 18",
+      monthIndex: 6,
+      description: "ABC BUILDING SUPPLY",
+      payee: "ABC Building Supply",
+      spent: supplierBill.amount,
+      received: null,
+      state: "match",
+      suggestedMatch: supplierBill,
+      suggestedCategory: null,
+    },
+    {
+      accountId: "chase-checking",
+      date: "Jul 17",
+      monthIndex: 6,
+      description: "STRIPE TRANSFER",
+      payee: "Stripe",
+      spent: null,
+      received: stripeMatch.amount,
+      state: "match",
+      suggestedMatch: stripeMatch,
+      suggestedCategory: null,
+    },
+    {
+      accountId: "chase-checking",
+      date: "Jul 16",
+      monthIndex: 6,
+      description: "SHELL OIL 574321",
+      payee: "Shell",
+      spent: 68.42,
+      received: null,
+      state: "categorize",
+      suggestedMatch: null,
+      suggestedCategory: null,
+    },
+  ];
+
+  const rows = forReviewTemplates.map((template, index) => ({
+    id: "bt-" + (index + 1),
+    ...template,
+    memo: "",
+    reviewed: false,
+    excluded: false,
+    resolvedCategory: null,
+    resolvedMatch: null,
+  }));
+
+  const categorizedTarget = BANK_TX_PAGE_SIZE * BANK_TX_TOTAL_PAGES - 30;
+  for (let i = rows.length + 1; i <= categorizedTarget; i += 1) {
+    const template = BANK_TX_PAYEES[(i - 4) % BANK_TX_PAYEES.length];
+    const monthIndex = i % 2 === 0 ? 6 : 5;
+    const day = ((i % 28) + 1);
+    const isMatch = i % 9 === 0;
+    const invoiceMatch = isMatch && i % 2 === 0 ? buildBankTxInvoiceMatch(INVOICES_MOCK[(i % INVOICES_MOCK.length)]) : null;
+    const billMatch = isMatch && i % 2 !== 0 ? buildBankTxBillMatch("BILL-" + (1040 + i), template.payee, template.spent || 0) : null;
+    const suggestedMatch = invoiceMatch || billMatch;
+    const accountId = i % 5 === 0 ? "amex-blue" : "chase-checking";
+    rows.push({
+      id: "bt-" + i,
+      accountId,
+      date: formatBankTxPostingDate(monthIndex, day),
+      monthIndex,
+      description: template.description + (i > 12 ? " #" + i : ""),
+      payee: template.payee,
+      spent: template.spent != null ? template.spent + (i % 7) * 3.17 : null,
+      received: template.received != null ? template.received + (i % 5) * 12.5 : null,
+      state: isMatch ? "match" : "categorize",
+      suggestedMatch,
+      suggestedCategory: isMatch ? null : template.category,
+      memo: "",
+      reviewed: true,
+      excluded: false,
+      resolvedCategory: isMatch ? null : template.category,
+      resolvedMatch: suggestedMatch,
+    });
+  }
+
+  for (let i = categorizedTarget + 1; i <= BANK_TX_PAGE_SIZE * BANK_TX_TOTAL_PAGES; i += 1) {
+    const template = BANK_TX_PAYEES[(i - 4) % BANK_TX_PAYEES.length];
+    const monthIndex = i % 2 === 0 ? 6 : 5;
+    const day = ((i % 28) + 1);
+    const accountId = i % 4 === 0 ? "amex-blue" : "chase-checking";
+    rows.push({
+      id: "bt-" + i,
+      accountId,
+      date: formatBankTxPostingDate(monthIndex, day),
+      monthIndex,
+      description: template.description + " #" + i,
+      payee: template.payee,
+      spent: template.spent != null ? template.spent : null,
+      received: template.received != null ? template.received : null,
+      state: "categorize",
+      suggestedMatch: null,
+      suggestedCategory: template.category,
+      memo: "",
+      reviewed: false,
+      excluded: true,
+      resolvedCategory: null,
+      resolvedMatch: null,
+    });
+  }
+
+  return rows;
+}
+
+function BankTransactionMatchBadge() {
   return (
-    <div style={{ position: "relative", width: BANK_TX_CATEGORY_SELECT_WIDTH, flexShrink: 0 }}>
-      {showCheckmark ? (
-        <span
-          style={{
-            position: "absolute",
-            left: 8,
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: 20,
-            height: 20,
-            borderRadius: 999,
-            backgroundColor: "#D8FFDB",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "none",
-            zIndex: 1,
-          }}
-          aria-hidden="true"
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2.5 6L5 8.5L9.5 4" stroke="#425B68" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      ) : null}
-      <select
-        className="bank-tx-category-select"
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-          e.target.blur();
-        }}
-        aria-label="Select category"
-        style={{
-          width: BANK_TX_CATEGORY_SELECT_WIDTH,
-          minHeight: 36,
-          boxSizing: "border-box",
-          border: "1px solid #D5DEE3",
-          borderRadius: 4,
-          background: "#FFFFFF",
-          color: value ? "#425B68" : "#859299",
-          fontFamily: FONT,
-          fontSize: 13,
-          fontWeight: 400,
-          lineHeight: "20px",
-          padding: showCheckmark ? "8px 28px 8px 36px" : "8px 28px 8px 8px",
-          cursor: "pointer",
-          appearance: "none",
-          WebkitAppearance: "none",
-          backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23425B68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 8px center",
-        }}
-      >
-        <option value="">Select category</option>
-        {BANK_TX_CATEGORY_OPTIONS.map((category) => (
-          <option key={category} value={category}>{category}</option>
-        ))}
-      </select>
+    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: "#D8FFDB", color: "#425B68", whiteSpace: "nowrap" }}>
+      1 record found
+    </span>
+  );
+}
+
+function BankTransactionPayeeCell({ value, onChange, readOnly = false }) {
+  if (readOnly) {
+    return <span style={{ color: "#425B68" }}>{value}</span>;
+  }
+  return (
+    <input
+      type="text"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      aria-label="Payee"
+      style={{
+        width: "100%",
+        minWidth: 140,
+        boxSizing: "border-box",
+        minHeight: 32,
+        padding: "6px 8px",
+        border: "1px solid #D5DEE3",
+        borderRadius: 4,
+        background: "#FFFFFF",
+        color: "#425B68",
+        fontFamily: FONT,
+        fontSize: 13,
+        fontWeight: 400,
+        lineHeight: "20px",
+      }}
+    />
+  );
+}
+
+function BankTransactionCategoryMatchCell({ tx, categoryError = false, onCategoryChange }) {
+  if (tx.excluded) {
+    return <span style={{ color: "#859299" }}>—</span>;
+  }
+  if (tx.reviewed) {
+    const label = tx.resolvedMatch ? tx.resolvedMatch.label : tx.resolvedCategory;
+    return <span style={{ color: "#425B68" }}>{label || "—"}</span>;
+  }
+  if (tx.state === "match" && tx.suggestedMatch) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <BankTransactionMatchBadge />
+        <span style={{ fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>{tx.suggestedMatch.label}</span>
+      </div>
+    );
+  }
+  if (!tx.reviewed && tx.state === "categorize") {
+    return (
+      <div onClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}>
+        <BankTransactionCategorySelect
+          value={tx.suggestedCategory || ""}
+          onChange={onCategoryChange}
+          hasError={categoryError}
+        />
+      </div>
+    );
+  }
+  return <span style={{ color: "#425B68" }}>{tx.suggestedCategory || "—"}</span>;
+}
+
+const BANK_TX_ACTION_BUTTON_WIDTH = 64;
+const BANK_TX_FIELD_ERROR_COLOR = "#B42318";
+const BANK_TX_FIELD_ERROR_BORDER = "#F04438";
+
+function BankTransactionFieldLabel({ children }) {
+  return (
+    <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "16px", color: "#425B68", marginBottom: 4 }}>
+      {children}
     </div>
   );
 }
 
-function buildBankTransactionsMock() {
-  const pendingTemplates = [
-    { bankDetail: "Staples store #4421", payee: "Staples", spent: 127.84 },
-    { bankDetail: "Shell oil 574321", payee: "Shell", spent: 68.42 },
-    { bankDetail: "Costco wholesale", payee: "Costco", spent: 241.67, category: "Office supplies" },
-    { bankDetail: "Google workspace", payee: "Google", spent: 72.00, category: "Software & apps" },
-    { bankDetail: "FedEx office #882", payee: "FedEx", spent: 54.20, category: "Shipping" },
-    { bankDetail: "Check 1042", payee: "Office depot", spent: 342.18, category: "Office supplies" },
-    { bankDetail: "Amazon web services", payee: "Amazon web services", spent: 89.42, category: "Software & apps" },
-    { bankDetail: "Util PG&E auto pay", payee: "PG&E", spent: 186.73, category: "Utilities" },
-    { bankDetail: "POS deposit Stripe", payee: "Stripe", received: 2180.00, category: "Sales" },
-    { bankDetail: "ACH deposit Square", payee: "Square", received: 980.00, category: "Sales" },
-    { bankDetail: "Wire in Acme corp", payee: "Acme corp", received: 4500.00, category: "Sales" },
-    { bankDetail: "Payroll ADP", payee: "ADP", spent: 8240.00, category: "Payroll" },
-    { bankDetail: "Office supplies direct", payee: "Office depot", spent: 56.19, category: "Office supplies" },
-    { bankDetail: "Coffee supply co", payee: "Coffee supply co", spent: 34.50, category: "Meals & entertainment" },
-  ];
-  const rows = pendingTemplates.map((template, index) => ({
-    id: "bt-" + (index + 1),
-    date: "07/" + String(24 - (index % 6)).padStart(2, "0") + "/26",
-    bankDetail: template.bankDetail,
-    payee: template.payee,
-    category: template.category || "Select category",
-    spent: template.spent != null ? template.spent : null,
-    received: template.received != null ? template.received : null,
-    status: "pending",
-    needsCategory: !template.category,
-  }));
-  const total = BANK_TX_PAGE_SIZE * BANK_TX_TOTAL_PAGES;
-  for (let i = rows.length + 1; i <= total; i += 1) {
-    const template = BANK_TX_PAYEES[(i - rows.length - 1) % BANK_TX_PAYEES.length];
-    const day = ((i % 28) + 1).toString().padStart(2, "0");
-    const month = i % 2 === 0 ? "07" : "06";
-    const status = i % 11 === 0 ? "excluded" : "posted";
-    rows.push({
-      id: "bt-" + i,
-      date: month + "/" + day + "/26",
-      bankDetail: template.bankDetail + (i > 12 ? " #" + i : ""),
-      payee: template.payee,
-      category: template.category,
-      spent: template.spent != null ? template.spent + (i % 7) * 3.17 : null,
-      received: template.received != null ? template.received + (i % 5) * 12.5 : null,
-      status,
-      needsCategory: false,
-    });
-  }
-  return rows;
+function BankTransactionFieldErrorIcon() {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        right: 28,
+        top: "50%",
+        transform: "translateY(-50%)",
+        color: BANK_TX_FIELD_ERROR_COLOR,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+      }}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.25" />
+        <path d="M8 4.75V8.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="8" cy="11.1" r="0.9" fill="currentColor" />
+      </svg>
+    </span>
+  );
 }
 
-const BANK_TRANSACTIONS_MOCK = buildBankTransactionsMock();
-
-const BANK_TX_STATUS_META = {
-  pending: { label: "Pending", bg: "#FFECD9", color: "#425B68" },
-  posted: { label: "Posted", bg: "#E5F4D9", color: "#425B68" },
-  excluded: { label: "Excluded", bg: "#EEEEEF", color: "#425B68" },
-};
-
-function BankTransactionStatusBadge({ status }) {
-  const meta = BANK_TX_STATUS_META[status] || BANK_TX_STATUS_META.pending;
+function BankTransactionCategorySelect({ value, onChange, disabled = false, hasError = false }) {
+  const showPlaceholder = !value;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: meta.bg, color: meta.color, whiteSpace: "nowrap", textTransform: "none" }}>
-      {meta.label}
-    </span>
+    <div style={{ position: "relative", width: "100%", cursor: disabled ? "not-allowed" : "pointer" }}>
+      <select
+        className={"bank-tx-category-select" + (hasError ? " is-error" : "")}
+        value={value || ""}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+        aria-label="Category"
+        aria-invalid={hasError || undefined}
+        style={{
+          width: "100%",
+          minWidth: 180,
+          boxSizing: "border-box",
+          minHeight: 32,
+          padding: hasError ? "6px 48px 6px 8px" : "6px 8px",
+          border: "1px solid " + (hasError ? BANK_TX_FIELD_ERROR_BORDER : "#D5DEE3"),
+          borderRadius: 4,
+          background: disabled ? "#F4F5F8" : "#FFFFFF",
+          color: showPlaceholder ? (hasError ? BANK_TX_FIELD_ERROR_COLOR : "#859299") : "#425B68",
+          fontFamily: FONT,
+          fontSize: 13,
+          fontWeight: 400,
+          lineHeight: "20px",
+          appearance: "none",
+          WebkitAppearance: "none",
+          backgroundImage: hasError ? "none" : "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23425B68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "right 8px center",
+        }}
+      >
+        <option value="" style={{ color: hasError ? BANK_TX_FIELD_ERROR_COLOR : "#859299" }}>Select category</option>
+        {BANK_TX_CATEGORY_OPTIONS.map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+      </select>
+      {hasError ? <BankTransactionFieldErrorIcon /> : null}
+      {hasError ? (
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: 8,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 12,
+            height: 12,
+            pointerEvents: "none",
+            backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23B42318' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function useBankTransactionDetailPanel() {
+  const [detailTransaction, setDetailTransaction] = useState(null);
+  const [detailPanelActive, setDetailPanelActive] = useState(false);
+  const openBankTransactionDetail = (tx) => {
+    if (!tx) return;
+    setDetailTransaction(tx);
+    setDetailPanelActive(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setDetailPanelActive(true));
+    });
+  };
+  const closeBankTransactionDetail = () => {
+    setDetailPanelActive(false);
+    window.setTimeout(() => setDetailTransaction(null), 300);
+  };
+  return {
+    detailTransaction,
+    detailPanelActive,
+    openBankTransactionDetail,
+    closeBankTransactionDetail,
+  };
+}
+
+function BankTransactionDetailPanel({
+  tx,
+  active,
+  onClose,
+  onPayeeChange,
+  onCategoryChange,
+  onMemoChange,
+  onMatch,
+  onAdd,
+  onFindMatch,
+  onSplit,
+  categoryError = false,
+}) {
+  const shell = useShell();
+  const layout = React.useContext(CustomerPanelLayoutContext);
+  const [panelBounds, setPanelBounds] = useState(null);
+  const isInteractive = !tx.reviewed && !tx.excluded;
+  const hasSuggestedMatch = tx.state === "match" && Boolean(tx.suggestedMatch);
+  const matchSummary = tx.suggestedMatch
+    ? (tx.suggestedMatch.type === "invoice"
+      ? tx.suggestedMatch.label + " · " + tx.suggestedMatch.customer + " · " + formatBankAmount(tx.suggestedMatch.amount)
+      : tx.suggestedMatch.label + " · " + tx.suggestedMatch.vendor + " · " + formatBankAmount(tx.suggestedMatch.amount))
+    : null;
+
+  const measurePanelBounds = React.useCallback(() => {
+    const surface = layout?.canvasSurfaceRef?.current;
+    if (!surface) return;
+    const surfaceRect = surface.getBoundingClientRect();
+    const headerEl = layout?.headerRef?.current;
+    const top = headerEl
+      ? headerEl.getBoundingClientRect().bottom
+      : surfaceRect.top + CANVAS_GLOBAL_HEADER_HEIGHT;
+    setPanelBounds({
+      top,
+      right: Math.max(0, window.innerWidth - surfaceRect.right),
+      bottom: Math.max(0, window.innerHeight - surfaceRect.bottom),
+    });
+  }, [layout]);
+
+  React.useLayoutEffect(() => {
+    if (!tx) {
+      setPanelBounds(null);
+      return undefined;
+    }
+    measurePanelBounds();
+    window.addEventListener("resize", measurePanelBounds);
+    return () => window.removeEventListener("resize", measurePanelBounds);
+  }, [tx, active, measurePanelBounds]);
+
+  if (!tx || !panelBounds) return null;
+
+  const headerActionButtonStyle = {
+    height: 32,
+    width: 32,
+    boxSizing: "border-box",
+    border: "1px solid #D5DEE3",
+    borderRadius: 4,
+    background: "#FFFFFF",
+    color: "#425B68",
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    padding: 0,
+  };
+  const amountValue = tx.spent != null ? formatBankAmount(tx.spent) : (tx.received != null ? formatBankAmount(tx.received) : "—");
+  const amountLabel = tx.spent != null ? "Spent" : "Received";
+  const resolvedLabel = tx.resolvedMatch ? tx.resolvedMatch.label : tx.resolvedCategory;
+
+  const panel = (
+    <aside
+      aria-label={"Transaction details for " + tx.description}
+      style={{
+        position: "fixed",
+        top: panelBounds.top,
+        right: panelBounds.right,
+        bottom: panelBounds.bottom,
+        width: CUSTOMER_DETAIL_PANEL_WIDTH,
+        maxWidth: "calc(100vw - " + panelBounds.right + "px)",
+        zIndex: 125,
+        background: "#FFFFFF",
+        borderLeft: "1px solid " + shell.canvasDivider,
+        display: "flex",
+        flexDirection: "column",
+        transform: active ? "translateX(0)" : "translateX(100%)",
+        transition: "transform " + CUSTOMER_DETAIL_PANEL_MOTION,
+        pointerEvents: "auto",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: -10,
+          width: 10,
+          pointerEvents: "none",
+          background: "linear-gradient(to right, rgba(43, 49, 53, 0.1), rgba(43, 49, 53, 0))",
+        }}
+      />
+      <div style={{ padding: "16px 20px", borderBottom: "1px solid #E2E9ED", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+            <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 500, lineHeight: "32px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {tx.description}
+            </div>
+            <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#6B6C72" }}>
+              {tx.payee} · {tx.date}
+            </div>
+          </div>
+          <button type="button" aria-label="Close" onClick={onClose} style={headerActionButtonStyle}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "20px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+              {amountLabel}
+            </div>
+            <div style={{ fontFamily: FONT, fontSize: 28, fontWeight: 500, lineHeight: "36px", color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>
+              {amountValue}
+            </div>
+          </section>
+          {hasSuggestedMatch && matchSummary ? (
+            <section style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", borderRadius: 8, backgroundColor: "#F8FAFB", border: "1px solid #E2E9ED" }}>
+              <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                Suggested match
+              </div>
+              <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+                {matchSummary}
+              </div>
+            </section>
+          ) : null}
+          {!isInteractive && resolvedLabel ? (
+            <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                {tx.resolvedMatch ? "Matched to" : "Category"}
+              </div>
+              <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+                {resolvedLabel}
+              </div>
+            </section>
+          ) : null}
+          {isInteractive ? (
+            <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <BankTransactionFieldLabel>Payee</BankTransactionFieldLabel>
+                <BankTransactionPayeeCell value={tx.payee} onChange={onPayeeChange} />
+              </div>
+              <div>
+                <BankTransactionFieldLabel>Category</BankTransactionFieldLabel>
+                <BankTransactionCategorySelect
+                  value={tx.suggestedCategory || ""}
+                  onChange={onCategoryChange}
+                  disabled={hasSuggestedMatch}
+                  hasError={categoryError}
+                />
+              </div>
+              <div>
+                <BankTransactionFieldLabel>Memo <span style={{ fontWeight: 400, color: "#859299" }}>(optional)</span></BankTransactionFieldLabel>
+                <input
+                  type="text"
+                  value={tx.memo || ""}
+                  onChange={(event) => onMemoChange(event.target.value)}
+                  placeholder="Add a memo"
+                  aria-label="Memo"
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    minHeight: 32,
+                    padding: "6px 8px",
+                    border: "1px solid #D5DEE3",
+                    borderRadius: 4,
+                    background: "#FFFFFF",
+                    color: "#425B68",
+                    fontFamily: FONT,
+                    fontSize: 13,
+                    fontWeight: 400,
+                    lineHeight: "20px",
+                  }}
+                />
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
+      {isInteractive ? (
+        <div className="bank-tx-panel-footer" style={{ padding: "16px 20px", borderTop: "1px solid #E2E9ED", flexShrink: 0 }}>
+          <button type="button" className="btn-tertiary" onClick={onSplit}>Split</button>
+          <div className="bank-tx-panel-footer-actions">
+            {!hasSuggestedMatch ? (
+              <button type="button" className="btn-modal-secondary-sm" onClick={onFindMatch}>Find match</button>
+            ) : null}
+            {hasSuggestedMatch ? (
+              <button type="button" className="btn-modal-primary" onClick={onMatch}>Match</button>
+            ) : (
+              <button type="button" className="btn-modal-primary" onClick={onAdd}>Add</button>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </aside>
+  );
+
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
+function BankTransactionsThumbsUpIcon() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path
+        d="M30.75 11.25C34.95 11.25 38.25 14.7 38.25 19V28.1C38.25 29.35 37.2 30.4 35.95 30.4H25.55C23.75 30.4 22.3 28.95 22.3 27.15V19.35C22.3 14.9 26.05 11.25 30.75 11.25Z"
+        fill="#FF8C8C"
+      />
+      <path
+        d="M19.75 26.25V41.75C19.75 43.4 21.1 44.75 22.75 44.75H26.25M19.75 26.25H16.25C14.6 26.25 13.25 24.9 13.25 23.25V17.25C13.25 15.6 14.6 14.25 16.25 14.25H19.75M19.75 26.25L23.75 19.75C24.95 17.55 27.2 16.25 29.75 16.25C34.85 16.25 39 20.4 39 25.5V35.25C39 37.85 37.2 39.95 34.7 40.45L31.5 44.75"
+        stroke="#393A3D"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function BankTransactionsAllReviewedEmpty() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        flex: 1,
+        minHeight: 280,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "48px 24px",
+        gap: 12,
+        boxSizing: "border-box",
+      }}
+    >
+      <BankTransactionsThumbsUpIcon />
+      <div style={{ fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D", textAlign: "center" }}>
+        All transactions reviewed
+      </div>
+    </div>
+  );
+}
+
+function BankTransactionActionButton({ tx, onAction }) {
+  if (tx.reviewed || tx.excluded) return null;
+  const label = tx.state === "match" ? "Match" : "Add";
+  return (
+    <button
+      type="button"
+      className="btn-modal-secondary-sm"
+      onClick={(event) => {
+        event.stopPropagation();
+        onAction(tx.id);
+      }}
+      style={{
+        width: BANK_TX_ACTION_BUTTON_WIDTH,
+        height: 28,
+        padding: 0,
+        boxSizing: "border-box",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        lineHeight: "18px",
+      }}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -11452,6 +11989,7 @@ function buildInvoicesMock() {
 }
 
 const INVOICES_MOCK = buildInvoicesMock();
+const BANK_TRANSACTIONS_MOCK = buildBankTransactionsMock();
 
 function formatHomeFunnelAmount(value) {
   if (value == null) return "—";
@@ -14263,8 +14801,8 @@ function getHomeExpenseBreakdown() {
 function getHomeCashFlowMonthlyValues() {
   const values = new Array(12).fill(0);
   BANK_TRANSACTIONS_MOCK.forEach((tx) => {
-    if (tx.status !== "posted") return;
-    const monthIdx = parseInt(tx.date.split("/")[0], 10) - 1;
+    if (!tx.reviewed || tx.excluded) return;
+    const monthIdx = tx.monthIndex;
     if (monthIdx < 0 || monthIdx > 11) return;
     values[monthIdx] += (tx.received || 0) - (tx.spent || 0);
   });
@@ -15531,33 +16069,58 @@ function StandardReportsPage({ onDetailTitleChange, detailTitle }) {
 
 function BankTransactionsPage() {
   const shell = useShell();
-  const [filter, setFilter] = useState("pending");
+  const [filter, setFilter] = useState("forReview");
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [categoryByTxId, setCategoryByTxId] = useState({});
+  const [transactions, setTransactions] = useState(() => BANK_TRANSACTIONS_MOCK.map((tx) => ({ ...tx })));
   const [selectedAccountId, setSelectedAccountId] = useState(BANK_ACCOUNTS_MOCK[0].id);
-  const statusFilteredRows = BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === filter);
+  const [hoveredTxId, setHoveredTxId] = useState(null);
+  const [categoryErrors, setCategoryErrors] = useState({});
+  const { detailTransaction, detailPanelActive, openBankTransactionDetail, closeBankTransactionDetail } = useBankTransactionDetailPanel();
+  const detailTx = detailTransaction
+    ? transactions.find((row) => row.id === detailTransaction.id) || detailTransaction
+    : null;
+
+  const reviewCountsByAccountId = React.useMemo(() => {
+    const counts = {};
+    BANK_ACCOUNTS_MOCK.forEach((account) => {
+      counts[account.id] = 0;
+    });
+    transactions.forEach((tx) => {
+      if (!tx.reviewed && !tx.excluded) {
+        counts[tx.accountId] = (counts[tx.accountId] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [transactions]);
+
+  const accountTransactions = transactions.filter((tx) => tx.accountId === selectedAccountId);
+  const statusFilteredRows = accountTransactions.filter((tx) => {
+    if (filter === "forReview") return !tx.reviewed && !tx.excluded;
+    if (filter === "categorized") return tx.reviewed && !tx.excluded;
+    return tx.excluded;
+  });
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredRows = normalizedSearch
     ? statusFilteredRows.filter((tx) => (
-      tx.bankDetail.toLowerCase().includes(normalizedSearch)
-      || tx.category.toLowerCase().includes(normalizedSearch)
+      tx.description.toLowerCase().includes(normalizedSearch)
+      || tx.payee.toLowerCase().includes(normalizedSearch)
       || tx.date.toLowerCase().includes(normalizedSearch)
+      || (tx.suggestedCategory || "").toLowerCase().includes(normalizedSearch)
+      || (tx.resolvedCategory || "").toLowerCase().includes(normalizedSearch)
+      || (tx.suggestedMatch?.label || "").toLowerCase().includes(normalizedSearch)
+      || (tx.resolvedMatch?.label || "").toLowerCase().includes(normalizedSearch)
     ))
     : statusFilteredRows;
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / BANK_TX_PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageStart = (safePage - 1) * BANK_TX_PAGE_SIZE;
   const pageRows = filteredRows.slice(pageStart, pageStart + BANK_TX_PAGE_SIZE);
-  const getTxCategoryValue = (tx) => {
-    if (Object.prototype.hasOwnProperty.call(categoryByTxId, tx.id)) {
-      return categoryByTxId[tx.id];
-    }
-    return tx.needsCategory ? "" : tx.category;
-  };
+
   const handleFilterChange = (nextFilter) => {
     setFilter(nextFilter);
     setPage(1);
+    closeBankTransactionDetail();
   };
   const handleSearchChange = (value) => {
     setSearchQuery(value);
@@ -15566,23 +16129,112 @@ function BankTransactionsPage() {
   const handlePageChange = (nextPage) => {
     setPage(Math.min(totalPages, Math.max(1, nextPage)));
   };
-  const filterCounts = {
-    pending: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "pending").length,
-    posted: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "posted").length,
-    excluded: BANK_TRANSACTIONS_MOCK.filter((tx) => tx.status === "excluded").length,
+  const handlePayeeChange = (txId, nextPayee) => {
+    setTransactions((prev) => prev.map((tx) => (tx.id === txId ? { ...tx, payee: nextPayee } : tx)));
   };
+  const handleCategoryChange = (txId, nextCategory) => {
+    setTransactions((prev) => prev.map((tx) => (tx.id === txId ? { ...tx, suggestedCategory: nextCategory } : tx)));
+    if (nextCategory) {
+      setCategoryErrors((prev) => {
+        if (!prev[txId]) return prev;
+        const next = { ...prev };
+        delete next[txId];
+        return next;
+      });
+    }
+  };
+  const setCategoryError = (txId, hasError) => {
+    setCategoryErrors((prev) => {
+      if (!!prev[txId] === hasError) return prev;
+      const next = { ...prev };
+      if (hasError) next[txId] = true;
+      else delete next[txId];
+      return next;
+    });
+  };
+  const tryAddTransaction = (txId) => {
+    const tx = transactions.find((row) => row.id === txId);
+    if (!tx || tx.state === "match") return false;
+    if (!tx.suggestedCategory) {
+      setCategoryError(txId, true);
+      return false;
+    }
+    setCategoryError(txId, false);
+    return true;
+  };
+  const handleMemoChange = (txId, nextMemo) => {
+    setTransactions((prev) => prev.map((tx) => (tx.id === txId ? { ...tx, memo: nextMemo } : tx)));
+  };
+  const resolveTransaction = (txId, resolver) => {
+    setTransactions((prev) => prev.map((tx) => {
+      if (tx.id !== txId) return tx;
+      return resolver(tx);
+    }));
+    closeBankTransactionDetail();
+  };
+  const handleMatch = (txId) => {
+    resolveTransaction(txId, (tx) => ({
+      ...tx,
+      reviewed: true,
+      resolvedMatch: tx.suggestedMatch,
+      resolvedCategory: null,
+    }));
+  };
+  const handleAdd = (txId) => {
+    if (!tryAddTransaction(txId)) return;
+    resolveTransaction(txId, (tx) => ({
+      ...tx,
+      reviewed: true,
+      resolvedCategory: tx.suggestedCategory,
+      resolvedMatch: null,
+    }));
+  };
+  const handleReviewAction = (txId) => {
+    const tx = transactions.find((row) => row.id === txId);
+    if (!tx) return;
+    if (tx.state === "match") {
+      setTransactions((prev) => prev.map((row) => {
+        if (row.id !== txId) return row;
+        return { ...row, reviewed: true, resolvedMatch: row.suggestedMatch, resolvedCategory: null };
+      }));
+      closeBankTransactionDetail();
+      return;
+    }
+    if (!tryAddTransaction(txId)) return;
+    setTransactions((prev) => prev.map((row) => {
+      if (row.id !== txId) return row;
+      return { ...row, reviewed: true, resolvedCategory: row.suggestedCategory, resolvedMatch: null };
+    }));
+    closeBankTransactionDetail();
+  };
+  const handleOpenTransactionDetail = (tx) => {
+    openBankTransactionDetail(tx);
+  };
+  const handleAccountSelect = (accountId) => {
+    setSelectedAccountId(accountId);
+    setPage(1);
+    closeBankTransactionDetail();
+  };
+
+  const forReviewCount = reviewCountsByAccountId[selectedAccountId] || 0;
   const filterTabs = [
-    { id: "pending", label: "Pending", count: filterCounts.pending },
-    { id: "posted", label: "Posted", count: filterCounts.posted },
-    { id: "excluded", label: "Excluded", count: filterCounts.excluded },
+    { id: "forReview", label: "For review", count: forReviewCount, showCount: true },
+    { id: "categorized", label: "Categorized", count: 0, showCount: false },
+    { id: "excluded", label: "Excluded", count: 0, showCount: false },
   ];
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
-  const thStyleLast = { ...thStyle, textAlign: "right" };
+  const thStyleAction = { ...thStyle, textAlign: "right", width: BANK_TX_ACTION_BUTTON_WIDTH + 32, paddingRight: 16 };
   const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
-  const tdStyleLast = { ...tdStyle, textAlign: "right" };
+  const tdStyleDescription = { ...tdStyle, fontWeight: 500, letterSpacing: "0.02em" };
+  const tdStyleAction = { ...tdStyle, textAlign: "right", width: BANK_TX_ACTION_BUTTON_WIDTH + 32, paddingRight: 16 };
   return (
-    <div style={{ flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: BANK_TX_CANVAS_BOTTOM_INSET }}>
-      <BankAccountCardsRow accounts={BANK_ACCOUNTS_MOCK} selectedId={selectedAccountId} onSelect={setSelectedAccountId} />
+    <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: BANK_TX_CANVAS_BOTTOM_INSET }}>
+      <BankAccountCardsRow
+        accounts={BANK_ACCOUNTS_MOCK}
+        selectedId={selectedAccountId}
+        onSelect={handleAccountSelect}
+        reviewCountsByAccountId={reviewCountsByAccountId}
+      />
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
           {filterTabs.map((tab) => {
@@ -15606,7 +16258,7 @@ function BankTransactionsPage() {
                   cursor: "pointer",
                 }}
               >
-                {tab.label + " (" + tab.count + ")"}
+                {tab.showCount ? tab.label + " (" + tab.count + ")" : tab.label}
               </button>
             );
           })}
@@ -15629,38 +16281,65 @@ function BankTransactionsPage() {
         </div>
       </div>
       <div style={{ flex: 1, minHeight: 0, border: "1px solid #E2E9ED", borderRadius: 8, overflow: "hidden", backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF", display: "flex", flexDirection: "column" }}>
+        {filter === "forReview" && forReviewCount === 0 ? (
+          <BankTransactionsAllReviewedEmpty />
+        ) : (
+          <>
         <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 920, tableLayout: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 1040, tableLayout: "auto" }}>
             <thead>
               <tr>
                 <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Date</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Full bank description</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Category</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Description</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Payee</th>
+                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Category or match</th>
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Spent</th>
                 <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Received</th>
-                <th style={{ ...thStyleLast, position: "sticky", top: 0, zIndex: 1 }}>Status</th>
+                <th style={{ ...thStyleAction, position: "sticky", top: 0, zIndex: 1 }}>Action</th>
               </tr>
             </thead>
             <tbody>
-              {pageRows.map((tx) => (
-                <tr key={tx.id}>
-                  <td style={{ ...tdStyle, width: 36 }}>
-                    <DataTableCheckbox ariaLabel={"Select " + tx.bankDetail} />
-                  </td>
-                  <td style={tdStyle}>{tx.date}</td>
-                  <td style={tdStyle}>{tx.bankDetail}</td>
-                  <td style={tdStyle}>
-                    <BankTransactionCategoryCell
-                      value={getTxCategoryValue(tx)}
-                      onChange={(nextCategory) => setCategoryByTxId((prev) => ({ ...prev, [tx.id]: nextCategory }))}
-                    />
-                  </td>
-                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.spent != null ? formatBankAmount(tx.spent) : "—"}</td>
-                  <td style={{ ...tdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.received != null ? formatBankAmount(tx.received) : "—"}</td>
-                  <td style={tdStyleLast}><BankTransactionStatusBadge status={tx.status} /></td>
-                </tr>
-              ))}
+              {pageRows.map((tx) => {
+                const isSelected = detailTx && detailTx.id === tx.id && detailPanelActive;
+                const isHovered = hoveredTxId === tx.id;
+                const rowBg = isSelected ? "#E8F4FA" : (isHovered ? shell.flyoutHoverBg : "#FFFFFF");
+                const rowTdStyle = { ...tdStyle, backgroundColor: rowBg, transition: "background-color 150ms ease" };
+                const rowTdStyleDescription = { ...tdStyleDescription, backgroundColor: rowBg, transition: "background-color 150ms ease" };
+                const rowTdStyleAction = { ...tdStyleAction, backgroundColor: rowBg, transition: "background-color 150ms ease" };
+                return (
+                  <tr
+                    key={tx.id}
+                    onClick={() => handleOpenTransactionDetail(tx)}
+                    onMouseEnter={() => setHoveredTxId(tx.id)}
+                    onMouseLeave={() => setHoveredTxId(null)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <td style={{ ...rowTdStyle, width: 36 }} onClick={(event) => event.stopPropagation()}>
+                      <DataTableCheckbox ariaLabel={"Select " + tx.description} />
+                    </td>
+                    <td style={rowTdStyle}>{tx.date}</td>
+                    <td style={rowTdStyleDescription}>{tx.description}</td>
+                    <td style={{ ...rowTdStyle, minWidth: 160 }}>
+                      <span style={{ color: "#425B68" }}>{tx.payee}</span>
+                    </td>
+                    <td style={{ ...rowTdStyle, minWidth: 200 }} onClick={(event) => event.stopPropagation()}>
+                      <BankTransactionCategoryMatchCell
+                        tx={tx}
+                        categoryError={!!categoryErrors[tx.id]}
+                        onCategoryChange={(nextCategory) => handleCategoryChange(tx.id, nextCategory)}
+                      />
+                    </td>
+                    <td style={{ ...rowTdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.spent != null ? formatBankAmount(tx.spent) : ""}</td>
+                    <td style={{ ...rowTdStyle, fontVariantNumeric: "tabular-nums" }}>{tx.received != null ? formatBankAmount(tx.received) : ""}</td>
+                    <td style={rowTdStyleAction} onClick={(event) => event.stopPropagation()}>
+                      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", height: "100%", minHeight: 44 }}>
+                        <BankTransactionActionButton tx={tx} onAction={handleReviewAction} />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -15673,7 +16352,24 @@ function BankTransactionsPage() {
           onPageChange={handlePageChange}
           dividerColor={shell.canvasDivider}
         />
+          </>
+        )}
       </div>
+      {detailTx ? (
+        <BankTransactionDetailPanel
+          tx={detailTx}
+          active={detailPanelActive}
+          onClose={closeBankTransactionDetail}
+          onPayeeChange={(nextPayee) => handlePayeeChange(detailTx.id, nextPayee)}
+          onCategoryChange={(nextCategory) => handleCategoryChange(detailTx.id, nextCategory)}
+          onMemoChange={(nextMemo) => handleMemoChange(detailTx.id, nextMemo)}
+          onMatch={() => handleMatch(detailTx.id)}
+          onAdd={() => handleAdd(detailTx.id)}
+          onFindMatch={() => {}}
+          onSplit={() => {}}
+          categoryError={!!categoryErrors[detailTx.id]}
+        />
+      ) : null}
     </div>
   );
 }
@@ -16104,7 +16800,7 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.9.8",
-  b: "1.10.8",
+  b: "1.11.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
