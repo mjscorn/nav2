@@ -641,6 +641,8 @@
     min-height: 0;
     text-align: left;
     overflow: hidden;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: #2B3135;
   }
   .omni-panel-header {
     height: 49px;
@@ -657,7 +659,7 @@
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
-    color: #393a3d;
+    color: #2B3135;
   }
   .omni-panel-icon-btn {
     width: 32px;
@@ -750,7 +752,7 @@
     font-size: 16px;
     font-weight: 500;
     line-height: 24px;
-    color: #393a3d;
+    color: #2B3135;
   }
   .omni-panel-starter-buttons {
     margin-top: 16px;
@@ -781,12 +783,14 @@
     padding-bottom: 20px;
   }
   .omni-panel-starter-headline {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 400;
     line-height: 20px;
-    color: #393a3d;
+    color: #425B68;
   }
   .omni-panel-starter-cta {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 400;
     line-height: 20px;
     color: #16587A;
     text-decoration: none;
@@ -857,8 +861,9 @@
     outline: none;
     box-shadow: none;
     background: transparent;
-    color: #393a3d;
-    font-size: 14px;
+    color: #2B3135;
+    font-size: 13px;
+    font-weight: 400;
     line-height: 20px;
     padding: 0;
   }
@@ -870,7 +875,7 @@
     box-shadow: none !important;
   }
   .omni-panel-ask-input::placeholder {
-    color: #6b6c72;
+    color: #607280;
   }
   .omni-panel-mic-btn {
     border: none;
@@ -887,9 +892,10 @@
   }
   .omni-panel-disclaimer {
     margin: 12px 0 0;
-    font-size: 11px;
-    line-height: 16px;
-    color: #6b6c72;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #607280;
   }
   .bank-tx-panel-footer {
     display: flex;
@@ -2525,6 +2531,9 @@ const COMPANY_MARK_LETTER_SPACING = -1.1;
 const COMPANY_MARK_SWITCHER_FONT_WEIGHT = 500;
 const COMPANY_MARK_SWITCHER_TEXT_Y = 16;
 const COMPANY_MARK_SWITCHER_TEXT_DY = -0.35;
+const COMPANY_MARK_PROFILE_FONT_WEIGHT = 400;
+const COMPANY_MARK_PROFILE_TEXT_Y = 16;
+const COMPANY_MARK_PROFILE_TEXT_DY = -0.35;
 
 const COMPANY_MARK_SPECS = {
   northmain: { bg: "#003E31", accent: "#FFFFFF", letters: "NM", stroke: "#FFFFFF", strokeOpacity: 0.2 },
@@ -3598,7 +3607,7 @@ function OmniAiSidePanelDock({
               </div>
             </form>
             <p className="omni-panel-disclaimer">
-              Intuit Intelligence can make mistakes. Intuit protects privacy and adheres to responsible AI principles. How we use AI.
+              Intuit Intelligence can make mistakes. Intuit protects privacy and adheres to responsible AI principles.
             </p>
           </div>
         </div>
@@ -8896,25 +8905,36 @@ function formatRealmIdGrouped(id) {
   return padded.match(/.{1,4}/g).join(" ");
 }
 
-function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimaryStyle = false }) {
+function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimaryStyle = false, useProfileStyle = false }) {
   const spec = getCompanyMarkSpec(companyId);
   const bg = usePrimaryStyle ? PRIMARY_BTN_BG : spec.bg;
   const accent = usePrimaryStyle ? "#FFFFFF" : spec.accent;
   const stroke = usePrimaryStyle ? "#FFFFFF" : (spec.stroke || "white");
   const strokeOpacity = usePrimaryStyle ? 0.25 : (spec.strokeOpacity == null ? 0.4 : spec.strokeOpacity);
+  const textY = useProfileStyle
+    ? COMPANY_MARK_PROFILE_TEXT_Y
+    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_Y : 16.5);
+  const textDy = useProfileStyle
+    ? COMPANY_MARK_PROFILE_TEXT_DY
+    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_DY : 0);
+  const textBaseline = useProfileStyle || usePrimaryStyle ? "central" : "middle";
+  const textWeight = useProfileStyle
+    ? COMPANY_MARK_PROFILE_FONT_WEIGHT
+    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_FONT_WEIGHT : 600);
+  const textFamily = useProfileStyle ? FONT : FONT_DEMI;
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden style={{ display: "block", flexShrink: 0 }}>
       <path d="M0 16C0 7.16344 7.16344 0 16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16Z" fill={bg} />
       <path d="M16 0.5C24.5604 0.5 31.5 7.43959 31.5 16C31.5 24.5604 24.5604 31.5 16 31.5C7.43959 31.5 0.5 24.5604 0.5 16C0.5 7.43959 7.43959 0.5 16 0.5Z" stroke={stroke} strokeOpacity={strokeOpacity} />
       <text
         x="16"
-        y={usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_Y : 16.5}
-        dy={usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_DY : 0}
+        y={textY}
+        dy={textDy}
         textAnchor="middle"
-        dominantBaseline={usePrimaryStyle ? "central" : "middle"}
+        dominantBaseline={textBaseline}
         fill={accent}
-        fontFamily={FONT_DEMI}
-        fontWeight={usePrimaryStyle ? COMPANY_MARK_SWITCHER_FONT_WEIGHT : 600}
+        fontFamily={textFamily}
+        fontWeight={textWeight}
         fontSize={COMPANY_MARK_FONT_SIZE}
         letterSpacing={COMPANY_MARK_LETTER_SPACING}
       >
@@ -8924,11 +8944,18 @@ function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimarySt
   );
 }
 
-function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false }) {
+function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false, useProfileStyle = false }) {
   const glyphSize = fitNavGlyph ? navGlyphSize(size) : size;
   const useHolder = fitNavGlyph && glyphSize < size;
 
-  const renderMark = (markSize) => <CompanyMarkSvg companyId={companyId} size={markSize} usePrimaryStyle={usePrimaryStyle} />;
+  const renderMark = (markSize) => (
+    <CompanyMarkSvg
+      companyId={companyId}
+      size={markSize}
+      usePrimaryStyle={usePrimaryStyle}
+      useProfileStyle={useProfileStyle}
+    />
+  );
 
   if (useHolder) {
     return (
@@ -8941,7 +8968,7 @@ function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph
 }
 
 function ProfileCompanyMarkIcon({ size = 40, companyId = "northmain" }) {
-  return <CompanyMarkIcon companyId={companyId} size={size} fitNavGlyph={false} />;
+  return <CompanyMarkIcon companyId={companyId} size={size} fitNavGlyph={false} useProfileStyle={true} />;
 }
 
 function ProfileFlyoutCopyIcon({ size = 16 }) {
@@ -19073,8 +19100,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.6",
-  b: "1.14.6",
+  a: "1.12.7",
+  b: "1.14.7",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 

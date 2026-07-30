@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.6** | *`b8149bd`* |
-| B | **1.14.6** | *`b8149bd`* |
+| A | **1.12.7** | *pending* |
+| B | **1.14.7** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.12.7 / 1.14.7 | *pending* | AI panel zero-state typography polish, settings flyout company mark weight/centering, trim AI disclaimer |
 | 1.12.6 / 1.14.6 | *`b8149bd`* | Payroll run scenario swaps Sam Patel and Alex Kim order; pre-fill Alex Kim with 80 hours |
 | 1.12.5 / 1.14.5 | *`05d4efc`* | Remove auto-focus from AI panel and company switcher search fields on open |
 | 1.12.4 / 1.14.4 | *`86363ea`* | Gray #21262A active header utility icons; sync Notifications filled bell from Figma |
