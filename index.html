@@ -13409,6 +13409,10 @@ function getPayrollRunEmployees() {
 function buildDefaultPayrollRunHours() {
   const hours = {};
   getPayrollRunEmployees().forEach((employee, index) => {
+    if (employee.name === "Alex Kim") {
+      hours[employee.id] = { regular: "80" };
+      return;
+    }
     if (index < 3) return;
     hours[employee.id] = { regular: "80" };
   });
@@ -13513,6 +13517,10 @@ function buildPayrollEmployeesMock() {
       department: i % 3 === 0 ? "Operations" : (i % 3 === 1 ? "Sales" : "Admin"),
     });
   }
+  const alexKim = rows[1];
+  const samPatel = rows[2];
+  rows[1] = { ...samPatel, id: "emp-2" };
+  rows[2] = { ...alexKim, id: "emp-3" };
   return rows;
 }
 
@@ -19065,8 +19073,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.5",
-  b: "1.14.5",
+  a: "1.12.6",
+  b: "1.14.6",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
