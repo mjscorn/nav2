@@ -22,8 +22,8 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.11.2** | *pending* |
-| B | **1.13.2** | *pending* |
+| A | **1.11.2** | *`786d964`* |
+| B | **1.13.2** | *`786d964`* |
 
 ## Release history
 
