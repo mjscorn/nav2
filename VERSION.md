@@ -29,6 +29,7 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.9.5 / 1.10.5 | *`56405c2`* | Sales funnel invoice mock totals with abbreviated amounts; cash flow bar gradients |
 | 1.9.4 / 1.10.4 | *`0cec5df`* | Equalize home widget row heights; cash flow chart fills stretched card |
 | 1.9.3 / 1.10.3 | *`8c831e6`* | Sales funnel hover View details uses secondary button style |
 | 1.9.2 / 1.10.2 | *`ddd3d2a`* | Home dashboard charts from mock data, Butterscotch palette, enter animations, sales funnel blue accents |
