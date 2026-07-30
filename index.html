@@ -108,6 +108,12 @@
   .company-dd--dark.dropdown-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); }
   .company-dd--dark.dropdown-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.34); }
   .company-dd--dark input::placeholder { color: #8B9499; opacity: 1; }
+  .company-dd-search {
+    transition: border-color 120ms ease;
+  }
+  .company-dd-search:focus-within {
+    border-color: var(--field-active-border) !important;
+  }
   @keyframes dropIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes navFlyoutExpand {
     from { opacity: 0; transform: scale(0.86); clip-path: inset(0 100% 100% 0 round 8px); }
@@ -3469,11 +3475,9 @@ function OmniAiSidePanelDock({
     }
     const t1 = window.setTimeout(() => setLoaded(true), 50);
     const t2 = window.setTimeout(() => setStarterVisible(true), 150);
-    const t3 = window.setTimeout(() => askInputRef.current?.focus(), 180);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      window.clearTimeout(t3);
     };
   }, [embedded, open]);
 
@@ -4387,7 +4391,6 @@ function CompanySwitcher({ companies, activeCompany, onSwitch, collapsed, onOpen
   }, []);
 
   useEffect(() => {
-    if (open && searchRef.current) setTimeout(() => searchRef.current && searchRef.current.focus(), 50);
     if (!open) setSearch("");
   }, [open]);
 
@@ -4531,7 +4534,7 @@ function CompanySwitcher({ companies, activeCompany, onSwitch, collapsed, onOpen
             position: "sticky", top: 0, zIndex: 2, backgroundColor: ddBg,
             padding: "10px 12px 8px", borderBottom: ddHeaderBorder,
           }}>
-            <div style={{
+            <div className="company-dd-search" style={{
               display: "flex", alignItems: "center", gap: 6,
               backgroundColor: searchInnerBg, borderRadius: 8, padding: "6px 10px",
               border: searchInnerBorder,
@@ -4542,6 +4545,7 @@ function CompanySwitcher({ companies, activeCompany, onSwitch, collapsed, onOpen
               </svg>
               <input
                 ref={searchRef}
+                className="prototype-borderless-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search companies..."
@@ -19061,8 +19065,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.4",
-  b: "1.14.4",
+  a: "1.12.5",
+  b: "1.14.5",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 

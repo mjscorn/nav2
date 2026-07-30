@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.4** | *`86363ea`* |
-| B | **1.14.4** | *`86363ea`* |
+| A | **1.12.5** | *pending* |
+| B | **1.14.5** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.12.5 / 1.14.5 | *pending* | Remove auto-focus from AI panel and company switcher search fields on open |
 | 1.12.4 / 1.14.4 | *`86363ea`* | Gray #21262A active header utility icons; sync Notifications filled bell from Figma |
 | 1.12.3 / 1.14.3 | *`fd196a8`* | Figma filled Tasks and Notifications active icons; #21262A inactive and primary-blue active header utility icon colors |
 | 1.12.2 / 1.14.2 | *`a71e275`* | Utility header icons use underline-only active state without background fill |
