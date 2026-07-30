@@ -10977,6 +10977,7 @@ function AccountAndSettingsPage() {
 const BANK_TX_PAGE_SIZE = 20;
 const BANK_TX_TOTAL_PAGES = 10;
 const BANK_TX_CANVAS_BOTTOM_INSET = 20;
+const BANK_TRANSACTIONS_THUMBS_UP_SRC = "Assets/bank-transactions/thumbs-up.svg";
 
 function BankTransactionsPaginationChevron({ direction, disabled, onClick, ariaLabel }) {
   const path = direction === "left" ? "M12.5 5L7.5 10L12.5 15" : "M7.5 5L12.5 10L7.5 15";
@@ -11774,19 +11775,14 @@ function BankTransactionDetailPanel({
 
 function BankTransactionsThumbsUpIcon() {
   return (
-    <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-      <path
-        d="M30.75 11.25C34.95 11.25 38.25 14.7 38.25 19V28.1C38.25 29.35 37.2 30.4 35.95 30.4H25.55C23.75 30.4 22.3 28.95 22.3 27.15V19.35C22.3 14.9 26.05 11.25 30.75 11.25Z"
-        fill="#FF8C8C"
-      />
-      <path
-        d="M19.75 26.25V41.75C19.75 43.4 21.1 44.75 22.75 44.75H26.25M19.75 26.25H16.25C14.6 26.25 13.25 24.9 13.25 23.25V17.25C13.25 15.6 14.6 14.25 16.25 14.25H19.75M19.75 26.25L23.75 19.75C24.95 17.55 27.2 16.25 29.75 16.25C34.85 16.25 39 20.4 39 25.5V35.25C39 37.85 37.2 39.95 34.7 40.45L31.5 44.75"
-        stroke="#393A3D"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <img
+      src={BANK_TRANSACTIONS_THUMBS_UP_SRC}
+      alt=""
+      aria-hidden="true"
+      width="80"
+      height="80"
+      style={{ flexShrink: 0, display: "block", objectFit: "contain" }}
+    />
   );
 }
 
@@ -16217,10 +16213,12 @@ function BankTransactionsPage() {
   };
 
   const forReviewCount = reviewCountsByAccountId[selectedAccountId] || 0;
+  const categorizedCount = accountTransactions.filter((tx) => tx.reviewed && !tx.excluded).length;
+  const excludedCount = accountTransactions.filter((tx) => tx.excluded).length;
   const filterTabs = [
-    { id: "forReview", label: "For review", count: forReviewCount, showCount: true },
-    { id: "categorized", label: "Categorized", count: 0, showCount: false },
-    { id: "excluded", label: "Excluded", count: 0, showCount: false },
+    { id: "forReview", label: "For review", count: forReviewCount },
+    { id: "categorized", label: "Categorized", count: categorizedCount },
+    { id: "excluded", label: "Excluded", count: excludedCount },
   ];
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
   const thStyleAction = { ...thStyle, textAlign: "right", width: BANK_TX_ACTION_BUTTON_WIDTH + 32, paddingRight: 16 };
@@ -16258,7 +16256,7 @@ function BankTransactionsPage() {
                   cursor: "pointer",
                 }}
               >
-                {tab.showCount ? tab.label + " (" + tab.count + ")" : tab.label}
+                {tab.label + " (" + tab.count + ")"}
               </button>
             );
           })}
@@ -16800,7 +16798,7 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.9.8",
-  b: "1.11.0",
+  b: "1.11.1",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 

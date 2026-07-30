@@ -23,13 +23,13 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | Concept | Version | Commit |
 |---------|---------|--------|
 | A | **1.9.8** | *`351ac08`* |
-| B | **1.11.0** | *`c2a221c`* |
+| B | **1.11.1** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.9.8 / 1.11.0 | *`c2a221c`* | Bank transactions detail panel, for-review tabs, live account badges, categorize validation, empty state; cash flow bar gradient restored |
+| 1.9.8 / 1.11.1 | *pending* | Bank transactions Figma thumbs-up empty state (spearmint accent), tab counters on Categorized and Excluded |
 | 1.9.7 / 1.10.7 | *`7819dd0`* | Bank transaction cards equal height with shared edit action; P&L comparison column headers stick below filters on scroll |
 | 1.9.6 / 1.10.6 | *`4b0bb43`* | Invoice product typeahead opens full catalog on focus; prototype field focus uses primary blue active stroke with orange reserved for keyboard tab |
 | 1.9.5 / 1.10.5 | *`56405c2`* | Sales funnel invoice mock totals with abbreviated amounts; cash flow bar gradients |
