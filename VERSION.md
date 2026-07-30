@@ -22,14 +22,15 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.11.2** | *`786d964`* |
-| B | **1.13.2** | *`786d964`* |
+| A | **1.12.0** | *pending* |
+| B | **1.14.0** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.11.2 / 1.13.2 | *pending* | Invoice detail footer actions by status; More actions dropdown with print, share, and archive |
+| 1.12.0 / 1.14.0 | *pending* | Header Tasks, Notifications, and Inbox utility side panels with shared dock, canvas-locked panel swap, and primary-blue active indicators |
+| 1.11.2 / 1.13.2 | *`786d964`* | Invoice detail footer actions by status; More actions dropdown with print, share, and archive |
 | 1.11.1 / 1.13.1 | *`c2f2dcb`* | Canvas detail panels clip inside main canvas when AI panel is open; payroll run uses zero overtime |
 | 1.11.0 / 1.13.0 | *`02ee028`* | Payroll step transitions, missing-hours modal, post-run overview banner, print confirmations, sales funnel sentence case |
 | 1.10.0 / 1.12.0 | *`148e9c9`* | Payroll overview and employees pages, multi-step run payroll trowser, Create menu Run payroll action, biweekly pay period |

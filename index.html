@@ -30,13 +30,13 @@
     outline: none;
     box-shadow: none;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):focus:not(.is-keyboard-focused),
-  textarea:not(:read-only):focus:not(.is-keyboard-focused),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):not(.prototype-borderless-input):focus:not(.is-keyboard-focused),
+  textarea:not(:read-only):not(.prototype-borderless-input):focus:not(.is-keyboard-focused),
   select:focus:not(.is-keyboard-focused) {
     border: 1px solid var(--field-active-border) !important;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):focus.is-keyboard-focused,
-  textarea:not(:read-only):focus.is-keyboard-focused,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(:read-only):not(.prototype-borderless-input):focus.is-keyboard-focused,
+  textarea:not(:read-only):not(.prototype-borderless-input):focus.is-keyboard-focused,
   select:focus.is-keyboard-focused {
     outline: 2px solid var(--tab-focus-outline);
     outline-offset: 1px;
@@ -611,6 +611,20 @@
     background: transparent;
     z-index: 2;
   }
+  .utility-panel-surface {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .utility-panel-surface--swap-in {
+    animation: utilityPanelSwapIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes utilityPanelSwapIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
   .omni-panel-root {
     background: #fff;
     border: 1px solid #d5dee3;
@@ -792,7 +806,14 @@
     gap: 8px;
     transform: translateY(40%);
     opacity: 0;
-    transition: opacity 0.4s ease-in-out 0.2s, transform 0.4s ease-in-out 0.2s;
+    transition: opacity 0.4s ease-in-out 0.2s, transform 0.4s ease-in-out 0.2s, border-color 120ms ease, outline 120ms ease;
+  }
+  .omni-panel-input:has(.omni-panel-ask-input:focus:not(.is-keyboard-focused)) {
+    border-color: var(--field-active-border);
+  }
+  .omni-panel-input:has(.omni-panel-ask-input:focus.is-keyboard-focused) {
+    outline: 2px solid var(--tab-focus-outline);
+    outline-offset: 1px;
   }
   .omni-panel-input > * {
     position: relative;
@@ -827,11 +848,19 @@
     min-width: 0;
     border: none;
     outline: none;
+    box-shadow: none;
     background: transparent;
     color: #393a3d;
     font-size: 14px;
     line-height: 20px;
     padding: 0;
+  }
+  .omni-panel-ask-input:focus,
+  .omni-panel-ask-input:focus:not(.is-keyboard-focused),
+  .omni-panel-ask-input:focus.is-keyboard-focused {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
   .omni-panel-ask-input::placeholder {
     color: #6b6c72;
@@ -3017,11 +3046,24 @@ function ChevronRightIcon() {
     </div>
   );
 }
-function HeaderIcon({ src, inset = "0" }) {
+function HeaderIcon({ src, inset = "0", onClick, active = false }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   return (
-    <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ padding: 2, borderRadius: 6, border: "none", cursor: "pointer", backgroundColor: hovered ? shell.headerIconHoverBg : "transparent", transition: "background-color 150ms ease", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick(event);
+        }
+      } : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{ padding: 2, borderRadius: 6, border: "none", cursor: onClick ? "pointer" : "default", backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent", transition: "background-color 150ms ease", display: "flex", alignItems: "center", justifyContent: "center" }}
+    >
       <div style={{ position: "relative", width: NAV_ICON, height: NAV_ICON, overflow: "hidden" }}>
         <div style={{ position: "absolute", inset }}>
           <img alt="" src={src} style={{ position: "absolute", display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: "contain", filter: shell.isNazgul ? "brightness(0) invert(1)" : MONO_ICON_FILTER, opacity: shell.isNazgul ? 0.9 : 1 }} />
@@ -3193,6 +3235,7 @@ function OmniAiChatBar({ enabled, promptValue, onPromptChange, onSubmitPrompt })
             ) : null}
             <input
               aria-label="AI input"
+              className="prototype-borderless-input"
               value={prompt}
               onChange={(event) => updatePrompt(event.target.value)}
               onKeyDown={(event) => {
@@ -3388,6 +3431,7 @@ function ConceptANavWidthResizeHandle({
 }
 
 function OmniAiSidePanelDock({
+  embedded = false,
   open,
   onClose,
   widthPx,
@@ -3410,7 +3454,7 @@ function OmniAiSidePanelDock({
   const hasConversation = panelMessages.length > 0;
 
   useEffect(() => {
-    if (!open) {
+    if (!embedded && !open) {
       setLoaded(false);
       setStarterVisible(false);
       setExpandModalOpen(false);
@@ -3424,7 +3468,7 @@ function OmniAiSidePanelDock({
       window.clearTimeout(t2);
       window.clearTimeout(t3);
     };
-  }, [open]);
+  }, [embedded, open]);
 
   useEffect(() => {
     if (!open || !transcriptRef.current) return;
@@ -3457,62 +3501,16 @@ function OmniAiSidePanelDock({
     if (typeof onSubmitPrompt === "function") onSubmitPrompt(trimmed);
   };
 
-  const dockWidth = open ? widthPx : 0;
+  const dockWidth = embedded ? "100%" : (open ? widthPx : 0);
+  const isPanelOpen = embedded || open;
 
-  return (
-    <div
-      className="omni-ai-side-panel-dock"
-      aria-hidden={!open}
-      style={{
-        flexShrink: 0,
-        alignSelf: "stretch",
-        height: "100%",
-        width: dockWidth,
-        overflow: "visible",
-        position: "relative",
-        transition: resizing ? "none" : "width 220ms ease-in-out",
-        pointerEvents: open ? "auto" : "none",
-        visibility: open ? "visible" : "hidden",
-      }}
-    >
-      {open ? (
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize Intuit Intelligence panel"
-          className={"omni-panel-dock-resize" + (resizing ? " omni-panel-dock-resize--active" : "")}
-          onMouseDown={beginResize}
-          onMouseEnter={() => setResizeHandleHovered(true)}
-          onMouseLeave={() => { if (!resizing) setResizeHandleHovered(false); }}
-          style={{
-            position: "absolute",
-            left: -OMNI_RESIZE_HANDLE_WIDTH,
-            top: CANVAS_SHELL_INSET,
-            bottom: CANVAS_SHELL_INSET,
-            width: OMNI_RESIZE_HANDLE_WIDTH,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "col-resize",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              opacity: resizeHandleHovered || resizing ? 1 : 0,
-              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
-              pointerEvents: "none",
-            }}
-          >
-            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
-          </div>
-        </div>
-      ) : null}
+  const panelBody = (
+    <React.Fragment>
       <div
         style={{
           width: "100%",
           height: "100%",
-          padding: open ? (CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px 0") : 0,
+          padding: isPanelOpen ? (embedded ? 0 : (CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px 0")) : 0,
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
@@ -3574,7 +3572,7 @@ function OmniAiSidePanelDock({
                   </button>
                   <input
                     ref={askInputRef}
-                    className="omni-panel-ask-input"
+                    className="omni-panel-ask-input prototype-borderless-input"
                     aria-label="Ask anything"
                     value={promptValue || ""}
                     onChange={(event) => { if (typeof onPromptChange === "function") onPromptChange(event.target.value); }}
@@ -3601,6 +3599,353 @@ function OmniAiSidePanelDock({
         message=""
         buttonLabel="Got it"
       />
+    </React.Fragment>
+  );
+
+  if (embedded) return panelBody;
+
+  return (
+    <div
+      className="omni-ai-side-panel-dock"
+      aria-hidden={!open}
+      style={{
+        flexShrink: 0,
+        alignSelf: "stretch",
+        height: "100%",
+        width: dockWidth,
+        overflow: "visible",
+        position: "relative",
+        transition: resizing ? "none" : "width 220ms ease-in-out",
+        pointerEvents: open ? "auto" : "none",
+        visibility: open ? "visible" : "hidden",
+      }}
+    >
+      {open ? (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize Intuit Intelligence panel"
+          className={"omni-panel-dock-resize" + (resizing ? " omni-panel-dock-resize--active" : "")}
+          onMouseDown={beginResize}
+          onMouseEnter={() => setResizeHandleHovered(true)}
+          onMouseLeave={() => { if (!resizing) setResizeHandleHovered(false); }}
+          style={{
+            position: "absolute",
+            left: -OMNI_RESIZE_HANDLE_WIDTH,
+            top: CANVAS_SHELL_INSET,
+            bottom: CANVAS_SHELL_INSET,
+            width: OMNI_RESIZE_HANDLE_WIDTH,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "col-resize",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: resizeHandleHovered || resizing ? 1 : 0,
+              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+              pointerEvents: "none",
+            }}
+          >
+            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
+          </div>
+        </div>
+      ) : null}
+      {panelBody}
+    </div>
+  );
+}
+
+function UtilitySidePanelPlaceholderWidgets() {
+  const shell = useShell();
+  return (
+    <div
+      style={{
+        flex: 1,
+        minHeight: 0,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+        overflowY: "auto",
+      }}
+    >
+      {[0, 1, 2, 3].map((rowIndex) => (
+        <div
+          key={"utility-side-widget:" + rowIndex}
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            width: "100%",
+            height: CANVAS_WIDGET_HEIGHT,
+            borderRadius: CANVAS_WIDGET_RADIUS,
+            backgroundColor: shell.canvasWidgetBg,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function UtilitySidePanelDock({ embedded = false, open, onClose, title, widthPx, onWidthPxChange }) {
+  const [loaded, setLoaded] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const [resizeHandleHovered, setResizeHandleHovered] = useState(false);
+  const resizeSessionRef = useRef(null);
+
+  useEffect(() => {
+    if (!embedded && !open) {
+      setLoaded(false);
+      return undefined;
+    }
+    const timerId = window.setTimeout(() => setLoaded(true), 50);
+    return () => window.clearTimeout(timerId);
+  }, [embedded, open]);
+
+  const beginResize = (event) => {
+    event.preventDefault();
+    resizeSessionRef.current = { pointerX: event.clientX, startWidth: widthPx };
+    setResizing(true);
+    const onMove = (moveEvent) => {
+      const session = resizeSessionRef.current;
+      if (!session) return;
+      const delta = session.pointerX - moveEvent.clientX;
+      onWidthPxChange(clampOmniPanelWidthPx(session.startWidth + delta));
+    };
+    const onUp = () => {
+      resizeSessionRef.current = null;
+      setResizing(false);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
+  const dockWidth = embedded ? "100%" : (open ? widthPx : 0);
+  const isPanelOpen = embedded || open;
+
+  const panelBody = (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        padding: isPanelOpen ? (embedded ? 0 : (CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px 0")) : 0,
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        minWidth: 0,
+      }}
+    >
+      <div className={"omni-panel-root" + (loaded ? " loaded" : "")} style={{ border: D_SURFACE_BORDER, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 6, borderBottomRightRadius: HYBRID_OS_CONCENTRIC_CORNER_RADIUS }}>
+        <div className="omni-panel-header">
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
+            <span className="omni-panel-header-title">{title}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+            <button type="button" className="omni-panel-icon-btn" aria-label="Close" onClick={onClose}>
+              <OmniPanelCloseIcon />
+            </button>
+          </div>
+        </div>
+        <div className="omni-panel-content">
+          <UtilitySidePanelPlaceholderWidgets />
+        </div>
+      </div>
+    </div>
+  );
+
+  if (embedded) return panelBody;
+
+  return (
+    <div
+      className="omni-ai-side-panel-dock"
+      aria-hidden={!open}
+      style={{
+        flexShrink: 0,
+        alignSelf: "stretch",
+        height: "100%",
+        width: dockWidth,
+        overflow: "visible",
+        position: "relative",
+        transition: resizing ? "none" : "width 220ms ease-in-out",
+        pointerEvents: open ? "auto" : "none",
+        visibility: open ? "visible" : "hidden",
+      }}
+    >
+      {open ? (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={"Resize " + title + " panel"}
+          className={"omni-panel-dock-resize" + (resizing ? " omni-panel-dock-resize--active" : "")}
+          onMouseDown={beginResize}
+          onMouseEnter={() => setResizeHandleHovered(true)}
+          onMouseLeave={() => { if (!resizing) setResizeHandleHovered(false); }}
+          style={{
+            position: "absolute",
+            left: -OMNI_RESIZE_HANDLE_WIDTH,
+            top: CANVAS_SHELL_INSET,
+            bottom: CANVAS_SHELL_INSET,
+            width: OMNI_RESIZE_HANDLE_WIDTH,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "col-resize",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: resizeHandleHovered || resizing ? 1 : 0,
+              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+              pointerEvents: "none",
+            }}
+          >
+            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
+          </div>
+        </div>
+      ) : null}
+      {panelBody}
+    </div>
+  );
+}
+
+function RightUtilityPanelDockShell({
+  activePanel,
+  widthPx,
+  onWidthPxChange,
+  onClose,
+  omniAiProps,
+}) {
+  const [resizing, setResizing] = useState(false);
+  const [resizeHandleHovered, setResizeHandleHovered] = useState(false);
+  const resizeSessionRef = useRef(null);
+  const prevPanelRef = useRef(null);
+  const open = activePanel !== null;
+  const swapIn = open && prevPanelRef.current !== null && prevPanelRef.current !== activePanel;
+
+  useEffect(() => {
+    prevPanelRef.current = activePanel;
+  }, [activePanel]);
+
+  const beginResize = (event) => {
+    event.preventDefault();
+    resizeSessionRef.current = { pointerX: event.clientX, startWidth: widthPx };
+    setResizing(true);
+    const onMove = (moveEvent) => {
+      const session = resizeSessionRef.current;
+      if (!session) return;
+      const delta = session.pointerX - moveEvent.clientX;
+      onWidthPxChange(clampOmniPanelWidthPx(session.startWidth + delta));
+    };
+    const onUp = () => {
+      resizeSessionRef.current = null;
+      setResizing(false);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
+  const resizeLabel = activePanel === "ai"
+    ? "Intuit Intelligence"
+    : activePanel === "tasks"
+      ? "Tasks"
+      : activePanel === "notifications"
+        ? "Notifications"
+        : activePanel === "inbox"
+          ? "Inbox"
+          : "utility";
+
+  const dockWidth = open ? widthPx : 0;
+
+  return (
+    <div
+      className="omni-ai-side-panel-dock"
+      aria-hidden={!open}
+      style={{
+        flexShrink: 0,
+        alignSelf: "stretch",
+        height: "100%",
+        width: dockWidth,
+        overflow: "visible",
+        position: "relative",
+        transition: resizing ? "none" : "width 220ms ease-in-out",
+        pointerEvents: open ? "auto" : "none",
+        visibility: open ? "visible" : "hidden",
+      }}
+    >
+      {open ? (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={"Resize " + resizeLabel + " panel"}
+          className={"omni-panel-dock-resize" + (resizing ? " omni-panel-dock-resize--active" : "")}
+          onMouseDown={beginResize}
+          onMouseEnter={() => setResizeHandleHovered(true)}
+          onMouseLeave={() => { if (!resizing) setResizeHandleHovered(false); }}
+          style={{
+            position: "absolute",
+            left: -OMNI_RESIZE_HANDLE_WIDTH,
+            top: CANVAS_SHELL_INSET,
+            bottom: CANVAS_SHELL_INSET,
+            width: OMNI_RESIZE_HANDLE_WIDTH,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "col-resize",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: resizeHandleHovered || resizing ? 1 : 0,
+              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+              pointerEvents: "none",
+            }}
+          >
+            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
+          </div>
+        </div>
+      ) : null}
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          padding: open ? (CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px 0") : 0,
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          minWidth: 0,
+        }}
+      >
+        <div style={{ position: "relative", flex: 1, minHeight: 0, overflow: "hidden" }}>
+          {activePanel === "ai" ? (
+            <div key="ai" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
+              <OmniAiSidePanelDock embedded open onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} {...omniAiProps} />
+            </div>
+          ) : null}
+          {activePanel === "tasks" ? (
+            <div key="tasks" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
+              <UtilitySidePanelDock embedded open title="Tasks" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+            </div>
+          ) : null}
+          {activePanel === "notifications" ? (
+            <div key="notifications" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
+              <UtilitySidePanelDock embedded open title="Notifications" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+            </div>
+          ) : null}
+          {activePanel === "inbox" ? (
+            <div key="inbox" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
+              <UtilitySidePanelDock embedded open title="Inbox" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+            </div>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }
@@ -4901,15 +5246,38 @@ function LiveExpertIconButton({ tooltipPlacement = "right", variant = "header", 
   );
 }
 
+const HEADER_UTILITY_BUTTON_SIZE = NAV_ICON + 8;
+const HEADER_UTILITY_ACTIVE_BAR_HEIGHT = 4;
+const HEADER_UTILITY_ACTIVE_BAR_BOTTOM = -((CANVAS_GLOBAL_HEADER_HEIGHT - HEADER_UTILITY_BUTTON_SIZE) / 2);
+const HEADER_UTILITY_AI_ACTIVE_ACCENT = "#236CFF";
+
+function HeaderUtilityActiveIndicator({ active, accentColor }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left: "50%",
+        bottom: HEADER_UTILITY_ACTIVE_BAR_BOTTOM,
+        width: NAV_ICON,
+        height: HEADER_UTILITY_ACTIVE_BAR_HEIGHT,
+        borderRadius: 999,
+        backgroundColor: accentColor,
+        pointerEvents: "none",
+        transform: active ? "translateX(-50%) scaleX(1)" : "translateX(-50%) scaleX(0)",
+        transformOrigin: "center center",
+        transition: "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        zIndex: 1,
+      }}
+    />
+  );
+}
+
 function OmniAiPanelIconButton({ isOpen = false, onClick, variant = "header", style: buttonStyle }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const hoverBg = variant === "rail" ? shell.hoverBg : shell.headerIconHoverBg;
-  const AI_ICON_BLUE = "#236CFF";
-  const accentColor = shell.isNazgul ? shell.iconActive : AI_ICON_BLUE;
-  const HEADER_AI_BUTTON_SIZE = NAV_ICON + 8;
-  const HEADER_AI_ACTIVE_BAR_HEIGHT = 4;
-  const headerAiActiveBarBottom = -((CANVAS_GLOBAL_HEADER_HEIGHT - HEADER_AI_BUTTON_SIZE) / 2);
+  const accentColor = shell.isNazgul ? shell.iconActive : HEADER_UTILITY_AI_ACTIVE_ACCENT;
 
   return (
     <div style={{ position: "relative", flexShrink: 0 }}>
@@ -4921,8 +5289,8 @@ function OmniAiPanelIconButton({ isOpen = false, onClick, variant = "header", st
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
-          width: HEADER_AI_BUTTON_SIZE,
-          height: HEADER_AI_BUTTON_SIZE,
+          width: HEADER_UTILITY_BUTTON_SIZE,
+          height: HEADER_UTILITY_BUTTON_SIZE,
           margin: 0,
           padding: 4,
           border: "none",
@@ -4940,23 +5308,7 @@ function OmniAiPanelIconButton({ isOpen = false, onClick, variant = "header", st
           <IntuitAiOmniIcon size={NAV_ICON} color={accentColor} />
         </div>
       </button>
-      <span
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: headerAiActiveBarBottom,
-          width: NAV_ICON,
-          height: HEADER_AI_ACTIVE_BAR_HEIGHT,
-          borderRadius: 999,
-          backgroundColor: accentColor,
-          pointerEvents: "none",
-          transform: isOpen ? "translateX(-50%) scaleX(1)" : "translateX(-50%) scaleX(0)",
-          transformOrigin: "center center",
-          transition: "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-          zIndex: 1,
-        }}
-      />
+      <HeaderUtilityActiveIndicator active={isOpen} accentColor={accentColor} />
     </div>
   );
 }
@@ -9046,61 +9398,107 @@ function NotificationsNavIcon({ active = false, variant = "nav" }) {
 function InboxHeaderButton({ active, onClick }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
+  const accentColor = shell.isNazgul ? shell.iconActive : BRAND_PRIMARY;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      aria-label="Inbox"
-      aria-pressed={active}
-      style={{
-        width: NAV_ICON + 8,
-        height: NAV_ICON + 8,
-        margin: 0,
-        padding: 4,
-        border: "none",
-        borderRadius: 6,
-        backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        transition: "background-color 150ms ease",
-      }}
-    >
-      <InboxNavIcon active={active} variant="header" />
-    </button>
+    <div style={{ position: "relative", flexShrink: 0 }}>
+      <button
+        type="button"
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        aria-label="Inbox"
+        aria-pressed={active}
+        style={{
+          width: HEADER_UTILITY_BUTTON_SIZE,
+          height: HEADER_UTILITY_BUTTON_SIZE,
+          margin: 0,
+          padding: 4,
+          border: "none",
+          borderRadius: 6,
+          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "background-color 150ms ease",
+        }}
+      >
+        <InboxNavIcon active={active} variant="header" />
+      </button>
+      <HeaderUtilityActiveIndicator active={active} accentColor={accentColor} />
+    </div>
   );
 }
 
-function NotificationsHeaderButton({ onClick }) {
+function TasksHeaderButton({ onClick, active = false }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
+  const accentColor = shell.isNazgul ? shell.iconActive : BRAND_PRIMARY;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      aria-label="Notifications"
-      style={{
-        width: NAV_ICON + 8,
-        height: NAV_ICON + 8,
-        margin: 0,
-        padding: 4,
-        border: "none",
-        borderRadius: 6,
-        backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        transition: "background-color 150ms ease",
-      }}
-    >
-      <NotificationsNavIcon variant="header" />
-    </button>
+    <div style={{ position: "relative", flexShrink: 0 }}>
+      <button
+        type="button"
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        aria-label="Tasks"
+        aria-pressed={active}
+        style={{
+          width: HEADER_UTILITY_BUTTON_SIZE,
+          height: HEADER_UTILITY_BUTTON_SIZE,
+          margin: 0,
+          padding: 4,
+          border: "none",
+          borderRadius: 6,
+          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "background-color 150ms ease",
+        }}
+      >
+        <div style={{ position: "relative", width: NAV_ICON, height: NAV_ICON, overflow: "hidden" }}>
+          <img alt="" src={iconTasks} style={{ position: "absolute", display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: "contain", filter: shell.isNazgul ? "brightness(0) invert(1)" : MONO_ICON_FILTER, opacity: shell.isNazgul ? 0.9 : 1 }} />
+        </div>
+      </button>
+      <HeaderUtilityActiveIndicator active={active} accentColor={accentColor} />
+    </div>
+  );
+}
+
+function NotificationsHeaderButton({ onClick, active = false }) {
+  const shell = useShell();
+  const [hovered, setHovered] = useState(false);
+  const accentColor = shell.isNazgul ? shell.iconActive : BRAND_PRIMARY;
+  return (
+    <div style={{ position: "relative", flexShrink: 0 }}>
+      <button
+        type="button"
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        aria-label="Notifications"
+        aria-pressed={active}
+        style={{
+          width: HEADER_UTILITY_BUTTON_SIZE,
+          height: HEADER_UTILITY_BUTTON_SIZE,
+          margin: 0,
+          padding: 4,
+          border: "none",
+          borderRadius: 6,
+          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "background-color 150ms ease",
+        }}
+      >
+        <NotificationsNavIcon variant="header" />
+      </button>
+      <HeaderUtilityActiveIndicator active={active} accentColor={accentColor} />
+    </div>
   );
 }
 
@@ -12626,6 +13024,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
   const [hoveredInvoiceId, setHoveredInvoiceId] = useState(null);
   const [flashInvoiceId, setFlashInvoiceId] = useState(null);
   const invoiceSentModalWasOpenRef = useRef(false);
+  const returnInvoiceRef = useRef(null);
   const { detailCustomer, detailPanelActive, customerRevision, openCustomerDetailByName, closeCustomerDetail, updateDetailCustomer } = useCustomerDetailPanel();
   const { detailInvoice, detailPanelActive: invoicePanelActive, openInvoiceDetail, closeInvoiceDetail } = useInvoiceDetailPanel();
   const statusFilteredRows = INVOICES_MOCK.filter((invoice) => invoice.status === filter);
@@ -12657,12 +13056,30 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
     setPage(Math.min(totalPages, Math.max(1, nextPage)));
   };
   const handleOpenInvoiceDetail = (invoice) => {
+    returnInvoiceRef.current = null;
     if (detailCustomer) closeCustomerDetail();
     openInvoiceDetail(invoice);
   };
-  const handleOpenCustomerFromInvoice = (customerName) => {
+  const handleCloseInvoiceDetail = () => {
+    returnInvoiceRef.current = null;
     closeInvoiceDetail();
-    window.setTimeout(() => openCustomerDetailByName(customerName), 150);
+  };
+  const handleOpenCustomerFromTable = (customerName) => {
+    returnInvoiceRef.current = null;
+    if (detailInvoice) closeInvoiceDetail();
+    openCustomerDetailByName(customerName);
+  };
+  const handleOpenCustomerFromInvoice = (customerName) => {
+    if (detailInvoice) returnInvoiceRef.current = detailInvoice;
+    closeInvoiceDetail();
+    window.setTimeout(() => openCustomerDetailByName(customerName), 320);
+  };
+  const handleCloseCustomerDetail = () => {
+    const returnInvoice = returnInvoiceRef.current;
+    closeCustomerDetail();
+    if (!returnInvoice) return;
+    returnInvoiceRef.current = null;
+    window.setTimeout(() => openInvoiceDetail(returnInvoice), 320);
   };
   const filterCounts = {
     draft: INVOICES_MOCK.filter((invoice) => invoice.status === "draft").length,
@@ -12694,6 +13111,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
     setPage(pending.page || 1);
     if (pending.highlightInvoiceId) setFlashInvoiceId(pending.highlightInvoiceId);
     if (pending.closeDetailPanels) {
+      returnInvoiceRef.current = null;
       closeInvoiceDetail();
       closeCustomerDetail();
     }
@@ -12791,11 +13209,8 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
                   </td>
                   <td style={rowTdStyle}>{invoice.date}</td>
                   <td style={rowTdStyle}>{invoice.invoiceNo}</td>
-                  <td style={rowTdStyle} onClick={(event) => event.stopPropagation()}>
-                    <CustomerNameLink onClick={() => {
-                      closeInvoiceDetail();
-                      openCustomerDetailByName(invoice.customer);
-                    }}>
+                  <td style={rowTdStyle}>
+                    <CustomerNameLink onClick={() => handleOpenCustomerFromTable(invoice.customer)}>
                       {invoice.customer}
                     </CustomerNameLink>
                   </td>
@@ -12822,7 +13237,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
         <InvoiceDetailPanel
           invoice={detailInvoice}
           active={invoicePanelActive}
-          onClose={closeInvoiceDetail}
+          onClose={handleCloseInvoiceDetail}
           onCustomerClick={handleOpenCustomerFromInvoice}
         />
       ) : null}
@@ -12830,7 +13245,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
         <CustomerDetailPanel
           customer={detailCustomer}
           active={detailPanelActive}
-          onClose={closeCustomerDetail}
+          onClose={handleCloseCustomerDetail}
           onCustomerChange={updateDetailCustomer}
         />
       ) : null}
@@ -18567,8 +18982,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.11.2",
-  b: "1.13.2",
+  a: "1.12.0",
+  b: "1.14.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -18904,13 +19319,39 @@ function App({ conceptId = "a" }) {
   const [navTopScrolledUnder, setNavTopScrolledUnder] = useState(false);
   const [appSearchQuery, setAppSearchQuery] = useState("");
   const [appSearchFocusedResultIndex, setAppSearchFocusedResultIndex] = useState(-1);
-  const [omniAiPanelOpen, setOmniAiPanelOpen] = useState(false);
+  const [rightUtilityPanel, setRightUtilityPanel] = useState(null);
+  const omniAiPanelOpen = rightUtilityPanel === "ai";
+  const tasksPanelOpen = rightUtilityPanel === "tasks";
+  const notificationsPanelOpen = rightUtilityPanel === "notifications";
+  const inboxPanelOpen = rightUtilityPanel === "inbox";
+  const rightUtilityPanelOpen = rightUtilityPanel !== null;
+  const toggleRightUtilityPanel = React.useCallback((panel) => {
+    setRightUtilityPanel((prev) => (prev === panel ? null : panel));
+  }, []);
+  const closeRightUtilityPanel = React.useCallback(() => {
+    setRightUtilityPanel(null);
+  }, []);
+  const handleHeaderTasksClick = React.useCallback(() => {
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    toggleRightUtilityPanel("tasks");
+  }, [toggleRightUtilityPanel]);
+  const handleHeaderNotificationsClick = React.useCallback(() => {
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    toggleRightUtilityPanel("notifications");
+  }, [toggleRightUtilityPanel]);
+  const handleHeaderInboxClick = React.useCallback(() => {
+    setProfileSettingsFlyout(false);
+    setCreateFlyoutOpen(false);
+    toggleRightUtilityPanel("inbox");
+  }, [toggleRightUtilityPanel]);
   const [omniAiPanelWidthPx, setOmniAiPanelWidthPx] = useState(OMNI_PANEL_DEFAULT_WIDTH_PX);
   const [omniAiPanelItems, setOmniAiPanelItems] = useState([]);
   const [omniAiDraft, setOmniAiDraft] = useState("");
   const omniAiStageTimersRef = useRef([]);
-  const navExpandedBeforeOmniPanelRef = useRef(false);
-  const prevOmniAiPanelOpenRef = useRef(false);
+  const navExpandedBeforeRightPanelRef = useRef(false);
+  const prevRightUtilityPanelOpenRef = useRef(false);
   // Global search (header bar + ⌘K modal only).
   const [globalNavSearchOpen, setGlobalNavSearchOpen] = useState(false);
   const closeGlobalNavSearch = React.useCallback(() => {
@@ -19064,7 +19505,7 @@ function App({ conceptId = "a" }) {
       window.removeEventListener("resize", measure);
       if (ro) ro.disconnect();
     };
-  }, [isVariantC, usesNavBrandHeaderLayout, activeCompany, compactUtils, collapsed, omniAiPanelOpen, profileSettingsFlyout]);
+  }, [isVariantC, usesNavBrandHeaderLayout, activeCompany, compactUtils, collapsed, rightUtilityPanelOpen, profileSettingsFlyout]);
 
   useLayoutEffect(() => {
     const node = navScrollViewportRef.current;
@@ -19264,7 +19705,7 @@ function App({ conceptId = "a" }) {
     : (isVariantC ? canvasLeftInset : hybridCanvasInset);
   const collapsedNavFlyoutSuppressesTooltips = collapsed && (!!hoverFlyoutNavName || createFlyoutOpen);
   const hybridCanvasCornerRadius = 6;
-  const hybridCanvasOsConcentricRadius = (!isVariantC && !omniAiPanelOpen)
+  const hybridCanvasOsConcentricRadius = (!isVariantC && !rightUtilityPanelOpen)
     ? HYBRID_OS_CONCENTRIC_CORNER_RADIUS
     : hybridCanvasCornerRadius;
   const hybridCanvasBottomRightRadius = hybridCanvasOsConcentricRadius;
@@ -19371,7 +19812,7 @@ function App({ conceptId = "a" }) {
     if (getNewInvoiceSendValidationMessage(payload)) return;
     const invoice = addSentInvoiceFromForm(payload);
     closeNewInvoiceTrowser();
-    setOmniAiPanelOpen(false);
+    setRightUtilityPanel(null);
     setAppChatSheetOpen(false);
     setAppChatSheetClosing(false);
     setAppChatSheetExpanded(false);
@@ -21229,7 +21670,7 @@ function App({ conceptId = "a" }) {
     const seed = Date.now().toString(36);
     omniAiStageTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
     omniAiStageTimersRef.current = [];
-    setOmniAiPanelOpen(true);
+    setRightUtilityPanel("ai");
     setOmniAiPanelItems((prev) => [...prev, { id: "user:" + seed, kind: "user", text: trimmed }]);
     buildOmniMockAssistantResponses().forEach((item, index) => {
       const timerId = window.setTimeout(() => {
@@ -21241,7 +21682,7 @@ function App({ conceptId = "a" }) {
   }, []);
   const openGlobalSearchChatStarted = React.useCallback((seedPrompt) => {
     closeGlobalNavSearch();
-    setOmniAiPanelOpen(true);
+    setRightUtilityPanel("ai");
     if (seedPrompt && String(seedPrompt).trim()) {
       submitOmniAiPanelPrompt(String(seedPrompt).trim());
     }
@@ -21415,23 +21856,23 @@ function App({ conceptId = "a" }) {
   }, [isVariantC, collapsed, collapseNavToIconPeek]);
   React.useEffect(() => {
     if (isVariantC) return;
-    const wasOpen = prevOmniAiPanelOpenRef.current;
-    const isOpen = omniAiPanelOpen;
-    prevOmniAiPanelOpenRef.current = isOpen;
+    const wasOpen = prevRightUtilityPanelOpenRef.current;
+    const isOpen = rightUtilityPanelOpen;
+    prevRightUtilityPanelOpenRef.current = isOpen;
 
     if (isOpen && !wasOpen) {
-      navExpandedBeforeOmniPanelRef.current = !collapsed;
+      navExpandedBeforeRightPanelRef.current = !collapsed;
       collapseNavFullyHidden();
       return;
     }
     if (!isOpen && wasOpen) {
-      if (navExpandedBeforeOmniPanelRef.current) {
+      if (navExpandedBeforeRightPanelRef.current) {
         setCollapsed(false);
         setCollapsedNavPeekActive(false);
       }
-      navExpandedBeforeOmniPanelRef.current = false;
+      navExpandedBeforeRightPanelRef.current = false;
     }
-  }, [isVariantC, omniAiPanelOpen, collapsed, collapseNavFullyHidden]);
+  }, [isVariantC, rightUtilityPanelOpen, collapsed, collapseNavFullyHidden]);
   const collapsedIconNavB = !isVariantC && collapsed;
   const collapsedL0HasFlyout = (l0Name) => {
     if (l0Name === "More apps" && !isVariantC) {
@@ -21550,7 +21991,7 @@ function App({ conceptId = "a" }) {
   };
 
   const handleBNavRailPointerEnter = () => {
-    if (isVariantC || navRevealMode !== "hover" || omniAiPanelOpen) return;
+    if (isVariantC || navRevealMode !== "hover" || rightUtilityPanelOpen) return;
     if (hoverNavCollapseTimerRef.current) {
       clearTimeout(hoverNavCollapseTimerRef.current);
       hoverNavCollapseTimerRef.current = null;
@@ -21636,12 +22077,6 @@ function App({ conceptId = "a" }) {
   const hideHybridHomeBreadcrumbRow = showHybridHomePage;
   const hideHomeBreadcrumbRow = hideVariantCHomeBreadcrumbRow || hideHybridHomeBreadcrumbRow;
   const pageBreadcrumbs = hideHomeBreadcrumbRow ? [] : pageHeaderContext.breadcrumbs;
-  const inboxHeaderActive = activeFixed === "Inbox" || !!inboxSelection;
-  const handleHeaderInboxClick = () => {
-    setProfileSettingsFlyout(false);
-    setCreateFlyoutOpen(false);
-    handleInboxSubClick(inboxSelection || "All mail");
-  };
   const navigateToL0Default = (l0Name) => {
     if (!l0Name) return;
     const keepCollapsed = collapsed;
@@ -22978,7 +23413,7 @@ function App({ conceptId = "a" }) {
       ) : null}
 
       {/* ── Body: Nav + Content ── */}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden", position: "relative", paddingTop: isVariantC ? 8 : 0, paddingBottom: isVariantC ? 8 : 0, boxSizing: "border-box", gap: (!isVariantC && omniAiPanelOpen) ? 8 : 0 }}>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden", position: "relative", paddingTop: isVariantC ? 8 : 0, paddingBottom: isVariantC ? 8 : 0, boxSizing: "border-box", gap: (!isVariantC && rightUtilityPanelOpen) ? 8 : 0 }}>
         {isVariantC ? (
         <div
           ref={navRailRef}
@@ -24033,7 +24468,7 @@ function App({ conceptId = "a" }) {
         ) : null}
 
         {/* Content */}
-        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && omniAiPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: hybridCanvasLeftPadding, backgroundColor: shell.mainStripBg, transition: !isVariantC ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : undefined }}>
+        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && rightUtilityPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: hybridCanvasLeftPadding, backgroundColor: shell.mainStripBg, transition: !isVariantC ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : undefined }}>
           <div ref={canvasSurfaceRef} className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasBottomLeftRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
             {!isVariantC ? (
               <header
@@ -24126,15 +24561,12 @@ function App({ conceptId = "a" }) {
                       <MoreMenuItem
                         icon={<HeaderIcon src={iconTasks} />}
                         label="Tasks"
-                        onClick={() => {
-                          setProfileSettingsFlyout(false);
-                          setCreateFlyoutOpen(false);
-                        }}
+                        onClick={handleHeaderTasksClick}
                       />
                       <MoreMenuItem
                         icon={(
                           <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <InboxNavIcon active={inboxHeaderActive} variant="header" />
+                            <InboxNavIcon active={inboxPanelOpen} variant="header" />
                           </div>
                         )}
                         label="Inbox"
@@ -24147,7 +24579,7 @@ function App({ conceptId = "a" }) {
                           </div>
                         )}
                         label="Notifications"
-                        onClick={() => {}}
+                        onClick={handleHeaderNotificationsClick}
                       />
                       <MoreMenuItem
                         icon={<HeaderIcon src={iconSettings} />}
@@ -24175,13 +24607,13 @@ function App({ conceptId = "a" }) {
                   ) : (
                     <React.Fragment>
                       <Tooltip label="Tasks" enabled placement="below">
-                        <HeaderIcon src={iconTasks} />
+                        <TasksHeaderButton active={tasksPanelOpen} onClick={handleHeaderTasksClick} />
                       </Tooltip>
                       <Tooltip label="Inbox" enabled placement="below">
-                        <InboxHeaderButton active={inboxHeaderActive} onClick={handleHeaderInboxClick} />
+                        <InboxHeaderButton active={inboxPanelOpen} onClick={handleHeaderInboxClick} />
                       </Tooltip>
                       <Tooltip label="Notifications" enabled placement="below">
-                        <NotificationsHeaderButton onClick={() => {}} />
+                        <NotificationsHeaderButton active={notificationsPanelOpen} onClick={handleHeaderNotificationsClick} />
                       </Tooltip>
                       <Tooltip label="Settings" enabled={!profileSettingsFlyout} placement="below">
                         <button
@@ -24219,7 +24651,7 @@ function App({ conceptId = "a" }) {
                   )}
                   <OmniAiPanelIconButton
                     isOpen={omniAiPanelOpen}
-                    onClick={() => setOmniAiPanelOpen((prev) => !prev)}
+                    onClick={() => toggleRightUtilityPanel("ai")}
                     variant="header"
                   />
                   <ProfileSettingsFlyoutMenu
@@ -25016,20 +25448,22 @@ function App({ conceptId = "a" }) {
           </div>
         </main>
         {!isVariantC ? (
-          <OmniAiSidePanelDock
-            open={omniAiPanelOpen}
-            onClose={() => setOmniAiPanelOpen(false)}
+          <RightUtilityPanelDockShell
+            activePanel={rightUtilityPanel}
             widthPx={omniAiPanelWidthPx}
             onWidthPxChange={setOmniAiPanelWidthPx}
-            messages={omniAiPanelItems}
-            promptValue={omniAiDraft}
-            onPromptChange={setOmniAiDraft}
-            onSubmitPrompt={submitOmniAiPanelPrompt}
-            onNewChat={() => {
-              omniAiStageTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
-              omniAiStageTimersRef.current = [];
-              setOmniAiPanelItems([]);
-              setOmniAiDraft("");
+            onClose={closeRightUtilityPanel}
+            omniAiProps={{
+              messages: omniAiPanelItems,
+              promptValue: omniAiDraft,
+              onPromptChange: setOmniAiDraft,
+              onSubmitPrompt: submitOmniAiPanelPrompt,
+              onNewChat: () => {
+                omniAiStageTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+                omniAiStageTimersRef.current = [];
+                setOmniAiPanelItems([]);
+                setOmniAiDraft("");
+              },
             }}
           />
         ) : null}
