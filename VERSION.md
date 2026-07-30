@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.0** | *`40b0b17`* |
-| B | **1.14.0** | *`40b0b17`* |
+| A | **1.12.1** | *pending* |
+| B | **1.14.1** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.12.1 / 1.14.1 | *pending* | Utility panel expand affordance with not-yet-prototyped modal; AI zero-state primary-blue links and 20px starter spacing |
 | 1.12.0 / 1.14.0 | *`40b0b17`* | Header Tasks, Notifications, and Inbox utility side panels with shared dock, canvas-locked panel swap, and primary-blue active indicators |
 | 1.11.2 / 1.13.2 | *`786d964`* | Invoice detail footer actions by status; More actions dropdown with print, share, and archive |
 | 1.11.1 / 1.13.1 | *`c2f2dcb`* | Canvas detail panels clip inside main canvas when AI panel is open; payroll run uses zero overtime |
