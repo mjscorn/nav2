@@ -1575,6 +1575,16 @@
     flex-direction: column;
     overflow: hidden;
   }
+  .new-invoice-trowser-inner:has(.payroll-run-trowser-body) .new-invoice-trowser-header {
+    position: relative;
+    z-index: 3;
+  }
+  .payroll-run-trowser-body.is-step-exiting {
+    overflow: visible;
+  }
+  .payroll-run-trowser-body.is-step-exiting .payroll-run-step-stage {
+    overflow: visible;
+  }
   .payroll-run-trowser-canvas {
     display: flex;
     flex-direction: column;
@@ -1583,6 +1593,44 @@
     flex: 1;
     min-height: 0;
     box-sizing: border-box;
+  }
+  .payroll-run-step-stage {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .payroll-run-step-content {
+    width: 100%;
+    max-width: min(1000px, 100%);
+    margin: 0 auto;
+  }
+  .payroll-run-step-content--fill {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .payroll-run-step-content.is-exit-up {
+    transform: translateY(calc(-100% - 89px));
+    opacity: 1;
+    position: relative;
+    z-index: 1;
+    will-change: transform;
+    transition: transform 400ms cubic-bezier(0.8, 0, 0.16, 1);
+  }
+  .payroll-run-step-content.is-enter-fade {
+    transform: none;
+    opacity: 0;
+    animation: payroll-run-step-enter 400ms cubic-bezier(0.8, 0, 0.16, 1) forwards;
+  }
+  @keyframes payroll-run-step-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .payroll-run-card {
     width: 100%;
@@ -1672,6 +1720,8 @@ const NewInvoiceTrowserContext = createContext({
 const PayrollRunContext = createContext({
   openPayrollRun: () => {},
   closePayrollRun: () => {},
+  payrollCompleted: false,
+  completePayrollRun: () => {},
 });
 const NEW_INVOICE_SEGMENTED_SRC = "Assets/invoice/invoice-segmented-control.svg";
 const NEW_INVOICE_PAYMENT_LOGOS_SRC = "Assets/invoice/invoice-payment-logos.svg";
@@ -5377,10 +5427,10 @@ function HomeFunnelPaymentRequestCard() {
       <div style={{ height: 4, background: HOME_FUNNEL_CARD_GRAY, borderRadius: "8px 8px 0 0" }} aria-hidden="true" />
       <div style={{ flex: 1, padding: "28px 12px 14px", display: "flex", flexDirection: "column", gap: 6, minHeight: 116, minWidth: 0, boxSizing: "border-box" }}>
         <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#425B68" }}>
-          Create a New Request
+          Create a new request
         </span>
         <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>
-          Start Getting Paid Faster
+          Start getting paid faster
         </span>
         <div style={{ flex: 1, minHeight: 8 }} />
         <div ref={rootRef} style={{ position: "relative", width: "100%", zIndex: open ? 2 : 1 }}>
@@ -12542,42 +12592,6 @@ function InvoiceSentModal({ open, onGotIt, onSendAnother }) {
   return panel;
 }
 
-function PayrollPayStubsPrintedModal({ open, onGotIt }) {
-  if (!open) return null;
-  const panel = (
-    <div
-      className="modal-overlay open"
-      onClick={(event) => { if (event.target === event.currentTarget) onGotIt(); }}
-      role="presentation"
-    >
-      <div
-        className="modal"
-        style={{ maxWidth: 480 }}
-        onClick={(event) => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="pay-stubs-printed-modal-title"
-      >
-        <div style={{ padding: "24px 24px 0" }}>
-          <span className="modal-title" id="pay-stubs-printed-modal-title" style={{ fontSize: 24, display: "block" }}>Pay stubs sent to printer</span>
-          <p style={{ margin: "12px 0 0", fontFamily: FONT, fontSize: 14, lineHeight: "22px", color: "#425B68" }}>
-            Your selected pay stubs have been sent to the printer for pay date {PAYROLL_UPCOMING.payday}.
-          </p>
-        </div>
-        <div className="modal-footer" style={{ justifyContent: "flex-end", borderTop: "none" }}>
-          <div className="modal-footer-right">
-            <button type="button" className="btn-modal-primary" onClick={onGotIt}>Got it</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-  if (typeof ReactDOM.createPortal === "function") {
-    return ReactDOM.createPortal(panel, document.body);
-  }
-  return panel;
-}
-
 function InvoiceStatusBadge({ status }) {
   const meta = INVOICE_STATUS_META[status] || INVOICE_STATUS_META.open;
   return (
@@ -12866,6 +12880,13 @@ const PAYROLL_UPCOMING = {
   daysUntilDue: 2,
 };
 
+const PAYROLL_NEXT = {
+  payPeriodStart: "07/28/26",
+  payPeriodEnd: "08/10/26",
+  payday: "08/15/26",
+  daysUntilNextPeriod: 14,
+};
+
 function getPayrollRunEmployees() {
   return PAYROLL_EMPLOYEES_MOCK.filter((employee) => employee.status === "active");
 }
@@ -12930,6 +12951,15 @@ function buildPayrollRunLineItems(employees, hoursByEmployeeId) {
 
 function sumPayrollLineItems(lineItems, key) {
   return lineItems.reduce((sum, item) => sum + item[key], 0);
+}
+
+function hasEmployeeHoursEntered(hoursByEmployeeId, employeeId) {
+  const regular = String((hoursByEmployeeId[employeeId] || {}).regular || "").trim();
+  return regular !== "";
+}
+
+function getEmployeesMissingHours(employees, hoursByEmployeeId) {
+  return employees.filter((employee) => !hasEmployeeHoursEntered(hoursByEmployeeId, employee.id));
 }
 
 const EMPLOYEE_FIRST = ["Jordan", "Alex", "Sam", "Taylor", "Morgan", "Casey", "Riley", "Avery", "Quinn", "Jamie", "Drew", "Blake"];
@@ -13529,9 +13559,13 @@ function EmployeeDetailPanel({ employee, active, onClose }) {
 }
 
 function PayrollUpcomingCard({ onRunPayroll }) {
+  const { payrollCompleted } = usePayrollRun();
   const dueLabel = PAYROLL_UPCOMING.daysUntilDue === 1
     ? "Payroll due tomorrow"
     : "Payroll due in " + PAYROLL_UPCOMING.daysUntilDue + " days";
+  const nextPeriodLabel = PAYROLL_NEXT.daysUntilNextPeriod === 1
+    ? "Next pay period starts tomorrow"
+    : "Next pay period in " + PAYROLL_NEXT.daysUntilNextPeriod + " days";
   return (
     <div
       style={{
@@ -13541,8 +13575,10 @@ function PayrollUpcomingCard({ onRunPayroll }) {
         gap: 16,
         padding: "16px 20px",
         borderRadius: 8,
-        border: "1px solid #C3D9E6",
-        background: "linear-gradient(90deg, #E8F4FA 0%, #F8FAFB 100%)",
+        border: "1px solid " + (payrollCompleted ? "#B8DEB0" : "#C3D9E6"),
+        background: payrollCompleted
+          ? "linear-gradient(90deg, #E5F4D9 0%, #F8FAFB 100%)"
+          : "linear-gradient(90deg, #E8F4FA 0%, #F8FAFB 100%)",
       }}
     >
       <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
@@ -13557,47 +13593,62 @@ function PayrollUpcomingCard({ onRunPayroll }) {
         <div style={{ width: 1, alignSelf: "stretch", background: "#D5DEE3", flexShrink: 0 }} aria-hidden="true" />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 180 }}>
           <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
-            Pay period
+            {payrollCompleted ? "Completed pay period" : "Pay period"}
           </div>
           <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
-            {PAYROLL_UPCOMING.payPeriodStart} – {PAYROLL_UPCOMING.payPeriodEnd}
+            {PAYROLL_UPCOMING.payPeriodStart + " – " + PAYROLL_UPCOMING.payPeriodEnd}
           </div>
         </div>
         <div style={{ width: 1, alignSelf: "stretch", background: "#D5DEE3", flexShrink: 0 }} aria-hidden="true" />
         <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 120 }}>
           <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
-            Payday
+            {payrollCompleted ? "Next pay period" : "Payday"}
           </div>
-          <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: "#393A3D" }}>
-            {PAYROLL_UPCOMING.payday}
+          <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: payrollCompleted ? 400 : 500, lineHeight: "20px", color: payrollCompleted ? "#425B68" : "#393A3D" }}>
+            {payrollCompleted
+              ? PAYROLL_NEXT.payPeriodStart + " – " + PAYROLL_NEXT.payPeriodEnd
+              : PAYROLL_UPCOMING.payday}
           </div>
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
-        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", color: "#16587A", whiteSpace: "nowrap" }}>
-          {dueLabel}
-        </div>
-        <button
-          type="button"
-          onClick={onRunPayroll}
-          style={{
-            height: 32,
-            padding: "0 12px",
-            borderRadius: 4,
-            border: "1px solid " + PRIMARY_BTN_BG,
-            background: "#FFFFFF",
-            color: PRIMARY_BTN_BG,
-            fontFamily: FONT,
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Run payroll
-        </button>
+        {payrollCompleted ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
+            <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", color: "#2CA01C", whiteSpace: "nowrap" }}>
+              Payroll completed
+            </div>
+            <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", whiteSpace: "nowrap" }}>
+              {nextPeriodLabel}
+            </div>
+          </div>
+        ) : (
+          <React.Fragment>
+            <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", color: "#16587A", whiteSpace: "nowrap" }}>
+              {dueLabel}
+            </div>
+            <button
+              type="button"
+              onClick={onRunPayroll}
+              style={{
+                height: 32,
+                padding: "0 12px",
+                borderRadius: 4,
+                border: "1px solid " + PRIMARY_BTN_BG,
+                background: "#FFFFFF",
+                color: PRIMARY_BTN_BG,
+                fontFamily: FONT,
+                fontSize: 13,
+                fontWeight: 500,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Run payroll
+            </button>
+          </React.Fragment>
+        )}
       </div>
     </div>
   );
@@ -13751,6 +13802,92 @@ function PayrollEmployeesPage() {
   );
 }
 
+function PayrollMissingHoursModal({ open, missingLineItems, onUpdateHours, onGoBack, onContinue }) {
+  if (!open) return null;
+  const thStyle = { height: 40, boxSizing: "border-box", padding: "0 12px", fontSize: 12, fontWeight: 500, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap" };
+  const thStyleFirst = { ...thStyle, borderTopLeftRadius: 6 };
+  const thStyleRight = { ...thStyle, textAlign: "right" };
+  const thStyleRightLast = { ...thStyleRight, borderTopRightRadius: 6 };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 12px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap" };
+  const tdStyleRight = { ...tdStyle, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+  const employeeLabel = missingLineItems.length === 1 ? "employee" : "employees";
+  const panel = (
+    <div
+      className="modal-overlay open"
+      onClick={(event) => { if (event.target === event.currentTarget) onGoBack(); }}
+      role="presentation"
+    >
+      <div
+        className="modal"
+        style={{ maxWidth: 640, width: "100%" }}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payroll-missing-hours-modal-title"
+      >
+        <div style={{ padding: "24px 24px 0" }}>
+          <span className="modal-title" id="payroll-missing-hours-modal-title" style={{ fontSize: 24, display: "block" }}>Did these employees work?</span>
+          <p style={{ margin: "12px 0 0", fontFamily: FONT, fontSize: 14, lineHeight: "22px", color: "#425B68" }}>
+            {missingLineItems.length + " " + employeeLabel + " have no time entered. You can enter their hours below or continue if they have 0 worked hours this pay period."}
+          </p>
+        </div>
+        <div style={{ padding: "16px 24px 0", maxHeight: "min(52vh, 360px)", overflow: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, fontFamily: FONT, minWidth: 520 }}>
+            <thead>
+              <tr>
+                <th style={thStyleFirst}>Employee</th>
+                <th style={thStyle}>Pay rate</th>
+                <th style={thStyleRight}>Regular hours</th>
+                <th style={thStyleRightLast}>Overtime hours</th>
+              </tr>
+            </thead>
+            <tbody>
+              {missingLineItems.map((item) => (
+                <tr key={item.employee.id}>
+                  <td style={tdStyle}>{item.employee.name}</td>
+                  <td style={tdStyle}>{formatEmployeePayTypeRate(item.employee)}</td>
+                  <td style={tdStyleRight}>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="payroll-run-hours-input prototype-field-shell"
+                      value={item.regularInput}
+                      placeholder="—"
+                      aria-label={"Regular hours for " + item.employee.name}
+                      onChange={(event) => onUpdateHours(item.employee.id, "regular", event.target.value)}
+                    />
+                  </td>
+                  <td style={tdStyleRight}>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="payroll-run-hours-input prototype-field-shell"
+                      value={item.overtimeInput}
+                      placeholder="—"
+                      aria-label={"Overtime hours for " + item.employee.name}
+                      onChange={(event) => onUpdateHours(item.employee.id, "overtime", event.target.value)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="modal-footer" style={{ justifyContent: "flex-end", borderTop: "none", paddingTop: 20 }}>
+          <div className="modal-footer-right" style={{ display: "flex", gap: 8 }}>
+            <button type="button" className="btn-modal-secondary" onClick={onGoBack}>Go back</button>
+            <button type="button" className="btn-modal-primary" onClick={onContinue}>Continue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  if (typeof ReactDOM.createPortal === "function") {
+    return ReactDOM.createPortal(panel, document.body);
+  }
+  return panel;
+}
+
 function PayrollRunPeriodBanner() {
   return (
     <div
@@ -13788,19 +13925,47 @@ function PayrollRunPeriodBanner() {
   );
 }
 
+const PAYROLL_STEP_EXIT_MS = 400;
+const PAYROLL_STEP_ENTER_MS = 400;
+const PAYROLL_STEP_FILL_STEPS = new Set(["enter-hours", "preview"]);
+
 function PayrollRunTrowser({ open, active, onClose }) {
+  const { completePayrollRun } = usePayrollRun();
   const runEmployees = React.useMemo(() => getPayrollRunEmployees(), []);
   const [step, setStep] = useState("enter-hours");
+  const [renderedStep, setRenderedStep] = useState("enter-hours");
+  const [stepAnim, setStepAnim] = useState("");
+  const stepTransitionLockRef = useRef(false);
   const [hoursByEmployeeId, setHoursByEmployeeId] = useState({});
   const [submittedSnapshot, setSubmittedSnapshot] = useState(null);
-  const [printConfirmOpen, setPrintConfirmOpen] = useState(false);
+  const [printConfirm, setPrintConfirm] = useState(null);
+  const [missingHoursModalOpen, setMissingHoursModalOpen] = useState(false);
+
+  const goToStep = React.useCallback((nextStep) => {
+    if (nextStep === step || stepTransitionLockRef.current) return;
+    stepTransitionLockRef.current = true;
+    setStepAnim("exit-up");
+    window.setTimeout(() => {
+      setStep(nextStep);
+      setRenderedStep(nextStep);
+      setStepAnim("enter-fade");
+      window.setTimeout(() => {
+        setStepAnim("");
+        stepTransitionLockRef.current = false;
+      }, PAYROLL_STEP_ENTER_MS);
+    }, PAYROLL_STEP_EXIT_MS);
+  }, [step]);
 
   useEffect(() => {
     if (!open) return;
     setStep("enter-hours");
+    setRenderedStep("enter-hours");
+    setStepAnim("");
+    stepTransitionLockRef.current = false;
     setHoursByEmployeeId(buildDefaultPayrollRunHours());
     setSubmittedSnapshot(null);
-    setPrintConfirmOpen(false);
+    setPrintConfirm(null);
+    setMissingHoursModalOpen(false);
   }, [open]);
 
   useEffect(() => {
@@ -13822,6 +13987,17 @@ function PayrollRunTrowser({ open, active, onClose }) {
   const totalDeductions = sumPayrollLineItems(displayLineItems, "deductions");
   const totalNet = sumPayrollLineItems(displayLineItems, "net");
   const debitAmount = totalGross;
+  const checkPrintCount = displayLineItems.filter((item) => item.employee.payMethod !== "Direct deposit").length;
+  const payStubPrintCount = displayLineItems.length;
+
+  const missingEmployees = React.useMemo(
+    () => getEmployeesMissingHours(runEmployees, hoursByEmployeeId),
+    [runEmployees, hoursByEmployeeId]
+  );
+  const missingLineItems = React.useMemo(
+    () => lineItems.filter((item) => missingEmployees.some((employee) => employee.id === item.employee.id)),
+    [lineItems, missingEmployees]
+  );
 
   const updateHours = (employeeId, field, value) => {
     if (!/^\d*\.?\d*$/.test(value)) return;
@@ -13834,6 +14010,23 @@ function PayrollRunTrowser({ open, active, onClose }) {
     }));
   };
 
+  const handlePreviewPayroll = () => {
+    if (missingEmployees.length > 0) {
+      setMissingHoursModalOpen(true);
+      return;
+    }
+    goToStep("preview");
+  };
+
+  const handleMissingHoursGoBack = () => {
+    setMissingHoursModalOpen(false);
+  };
+
+  const handleMissingHoursContinue = () => {
+    setMissingHoursModalOpen(false);
+    goToStep("preview");
+  };
+
   const handleSubmitPayroll = () => {
     setSubmittedSnapshot({
       lineItems: lineItems.map((item) => ({ ...item })),
@@ -13843,15 +14036,14 @@ function PayrollRunTrowser({ open, active, onClose }) {
       totalNet,
       debitAmount,
     });
-    setStep("confirmation");
+    completePayrollRun();
+    goToStep("confirmation");
   };
 
   const stepTitle = {
     "enter-hours": "Enter hours",
     preview: "Preview payroll",
     confirmation: "You're all set",
-    paychecks: "Paychecks",
-    "pay-stubs": "Print pay stubs",
   }[step] || "Run payroll";
 
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap" };
@@ -13953,119 +14145,81 @@ function PayrollRunTrowser({ open, active, onClose }) {
   );
 
   const renderConfirmation = () => (
-    <div className="payroll-run-card" style={{ padding: "32px 24px 28px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
-      <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#E5F4D9", display: "flex", alignItems: "center", justifyContent: "center", color: "#2CA01C" }}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M6.5 12.5L10 16L17.5 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 480 }}>
-        <div style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#393A3D" }}>
-          You're all set
+    <div className="payroll-run-card" style={{ padding: "32px 24px 28px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, maxWidth: 480 }}>
+        <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#E5F4D9", display: "flex", alignItems: "center", justifyContent: "center", color: "#2CA01C" }}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 12.5L10 16L17.5 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
-        <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "22px", color: "#425B68" }}>
-          {"Payroll submitted for " + formatBankAmount(totalGross) + ". Employees will be paid on " + PAYROLL_UPCOMING.payday + "."}
-        </div>
-        <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#859299" }}>
-          {"Direct deposits will arrive by Friday, Aug 1, 2026. Paper checks are ready to print."}
-        </div>
-      </div>
-      <div style={{ width: "100%", maxWidth: 360, marginTop: 8, padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB", display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
-          <span>Total payroll</span>
-          <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalGross)}</span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
-          <span>Pay date</span>
-          <span style={{ fontWeight: 500, color: "#393A3D" }}>{PAYROLL_UPCOMING.payday}</span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
-          <span>Net pay to employees</span>
-          <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalNet)}</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#393A3D" }}>
+            You're all set
+          </div>
+          <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "22px", color: "#425B68" }}>
+            {"Payroll submitted for " + formatBankAmount(totalGross) + ". Employees will be paid on " + PAYROLL_UPCOMING.payday + "."}
+          </div>
+          <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#859299" }}>
+            {"Direct deposits will arrive by Friday, Aug 1, 2026. Paper checks are ready to print."}
+          </div>
         </div>
       </div>
-    </div>
-  );
-
-  const renderPaychecks = () => (
-    <div className="payroll-run-card">
-      <PayrollRunPeriodBanner />
-      <div className="canvas-widget-scroll" style={{ overflow: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 720 }}>
-          <thead>
-            <tr>
-              <th style={thStyle}>Employee</th>
-              <th style={thStyle}>Pay method</th>
-              <th style={thStyleRight}>Net pay</th>
-              <th style={thStyle}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {displayLineItems.map((item) => (
-              <tr key={item.employee.id}>
-                <td style={tdStyle}>{item.employee.name}</td>
-                <td style={tdStyle}>{item.employee.payMethod}</td>
-                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.net)}</td>
-                <td style={tdStyle}>
-                  <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: "#E5F4D9", color: "#425B68" }}>
-                    {item.employee.payMethod === "Direct deposit" ? "Scheduled" : "Ready to print"}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ width: "100%", maxWidth: 420, display: "flex", flexDirection: "column", gap: 80, marginTop: 40 }}>
+        <div style={{ width: "100%", boxSizing: "border-box", padding: "14px 16px", borderRadius: 8, border: "1px solid #E2E9ED", background: "#F8FAFB", display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+            <span>Total payroll</span>
+            <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalGross)}</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+            <span>Pay date</span>
+            <span style={{ fontWeight: 500, color: "#393A3D" }}>{PAYROLL_UPCOMING.payday}</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
+            <span>Net pay to employees</span>
+            <span style={{ fontWeight: 500, color: "#393A3D", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(totalNet)}</span>
+          </div>
+        </div>
+        <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
+          <button
+            type="button"
+            className="btn-modal-secondary"
+            onClick={() => setPrintConfirm({ type: "pay-stubs", count: payStubPrintCount })}
+            style={{ flex: 1, height: 40, padding: "0 16px", fontSize: 14, fontWeight: 500, lineHeight: "20px", justifyContent: "center" }}
+          >
+            Print pay stubs
+          </button>
+          <button
+            type="button"
+            className="btn-modal-primary"
+            onClick={() => setPrintConfirm({ type: "checks", count: checkPrintCount })}
+            style={{ flex: 1, height: 40, padding: "0 16px", fontSize: 14, fontWeight: 500, lineHeight: "20px", justifyContent: "center" }}
+          >
+            Print checks
+          </button>
+        </div>
       </div>
     </div>
   );
 
-  const renderPayStubs = () => (
-    <div className="payroll-run-card">
-      <PayrollRunPeriodBanner />
-      <div style={{ padding: "16px 20px", borderBottom: "1px solid #E2E9ED", fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "#425B68" }}>
-        Select employees to print pay stubs for pay date {PAYROLL_UPCOMING.payday}.
-      </div>
-      <div className="canvas-widget-scroll" style={{ overflow: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 720 }}>
-          <thead>
-            <tr>
-              <th style={{ ...thStyle, width: 36 }} aria-label="Select" />
-              <th style={thStyle}>Employee</th>
-              <th style={thStyleRight}>Gross pay</th>
-              <th style={thStyleRight}>Net pay</th>
-            </tr>
-          </thead>
-          <tbody>
-            {displayLineItems.map((item) => (
-              <tr key={item.employee.id}>
-                <td style={{ ...tdStyle, width: 36 }}>
-                  <DataTableCheckbox ariaLabel={"Select " + item.employee.name} />
-                </td>
-                <td style={tdStyle}>{item.employee.name}</td>
-                <td style={tdStyleRight}>{formatBankAmount(item.gross)}</td>
-                <td style={{ ...tdStyleRight, fontWeight: 500, color: "#393A3D" }}>{formatBankAmount(item.net)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-
-  const renderStepContent = () => {
-    if (step === "enter-hours") return renderEnterHours();
-    if (step === "preview") return renderPreview();
-    if (step === "confirmation") return renderConfirmation();
-    if (step === "paychecks") return renderPaychecks();
-    if (step === "pay-stubs") return renderPayStubs();
+  const renderStepContentFor = (activeStep) => {
+    if (activeStep === "enter-hours") return renderEnterHours();
+    if (activeStep === "preview") return renderPreview();
+    if (activeStep === "confirmation") return renderConfirmation();
     return null;
   };
+
+  const stepContentClassName = [
+    "payroll-run-step-content",
+    PAYROLL_STEP_FILL_STEPS.has(renderedStep) ? "payroll-run-step-content--fill" : "",
+    stepAnim === "exit-up" ? "is-exit-up" : "",
+    stepAnim === "enter-fade" ? "is-enter-fade" : "",
+  ].filter(Boolean).join(" ");
 
   const renderFooter = () => {
     if (step === "enter-hours") {
       return (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%" }}>
-          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={() => setStep("preview")}>
+          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={handlePreviewPayroll} disabled={!!stepAnim}>
             Preview payroll
           </button>
         </div>
@@ -14074,8 +14228,8 @@ function PayrollRunTrowser({ open, active, onClose }) {
     if (step === "preview") {
       return (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%" }}>
-          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("enter-hours")}>Back</button>
-          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={handleSubmitPayroll}>
+          <button type="button" className="new-invoice-trowser-btn" onClick={() => goToStep("enter-hours")} disabled={!!stepAnim}>Back</button>
+          <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={handleSubmitPayroll} disabled={!!stepAnim}>
             Submit payroll
           </button>
         </div>
@@ -14083,19 +14237,8 @@ function PayrollRunTrowser({ open, active, onClose }) {
     }
     if (step === "confirmation") {
       return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%", flexWrap: "wrap" }}>
-          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("pay-stubs")}>Print pay stubs</button>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, width: "100%" }}>
           <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={onClose}>Done</button>
-        </div>
-      );
-    }
-    if (step === "paychecks" || step === "pay-stubs") {
-      return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%" }}>
-          <button type="button" className="new-invoice-trowser-btn" onClick={() => setStep("confirmation")}>Back</button>
-          {step === "pay-stubs" ? (
-            <button type="button" className="new-invoice-trowser-btn new-invoice-trowser-btn--primary" onClick={() => setPrintConfirmOpen(true)}>Print selected</button>
-          ) : null}
         </div>
       );
     }
@@ -14104,9 +14247,29 @@ function PayrollRunTrowser({ open, active, onClose }) {
 
   if (!open) return null;
 
+  const printConfirmMessage = printConfirm
+    ? (printConfirm.type === "checks"
+      ? printConfirm.count + " check" + (printConfirm.count === 1 ? "" : "s") + " printed."
+      : printConfirm.count + " pay stub" + (printConfirm.count === 1 ? "" : "s") + " printed.")
+    : "";
+
   const panel = (
     <React.Fragment>
-      <PayrollPayStubsPrintedModal open={printConfirmOpen} onGotIt={() => setPrintConfirmOpen(false)} />
+      <PayrollMissingHoursModal
+        open={missingHoursModalOpen}
+        missingLineItems={missingLineItems}
+        onUpdateHours={updateHours}
+        onGoBack={handleMissingHoursGoBack}
+        onContinue={handleMissingHoursContinue}
+      />
+      <PrototypeConfirmationModal
+        open={!!printConfirm}
+        onClose={() => setPrintConfirm(null)}
+        title="Confirmed"
+        message={printConfirmMessage}
+        centered
+        headerIcon={<ProfitAndLossPrintIcon size={40} />}
+      />
       <div
         className={"new-invoice-trowser-scrim" + (active ? " is-open" : "")}
         onMouseDown={onClose}
@@ -14128,9 +14291,13 @@ function PayrollRunTrowser({ open, active, onClose }) {
               </svg>
             </button>
           </header>
-          <div className="new-invoice-trowser-body payroll-run-trowser-body">
+          <div className={"new-invoice-trowser-body payroll-run-trowser-body" + (stepAnim === "exit-up" ? " is-step-exiting" : "")}>
             <div className="payroll-run-trowser-canvas">
-              {renderStepContent()}
+              <div className="payroll-run-step-stage">
+                <div className={stepContentClassName}>
+                  {renderStepContentFor(renderedStep)}
+                </div>
+              </div>
             </div>
           </div>
           <footer className="new-invoice-trowser-footer">
@@ -18378,8 +18545,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.10.0",
-  b: "1.12.0",
+  a: "1.11.0",
+  b: "1.13.0",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -18631,6 +18798,7 @@ function App({ conceptId = "a" }) {
   const [newInvoiceTrowserActive, setNewInvoiceTrowserActive] = useState(false);
   const [payrollRunOpen, setPayrollRunOpen] = useState(false);
   const [payrollRunActive, setPayrollRunActive] = useState(false);
+  const [payrollCompleted, setPayrollCompleted] = useState(false);
   const [newInvoiceCustomerPrefill, setNewInvoiceCustomerPrefill] = useState(null);
   const [invoiceSentModalOpen, setInvoiceSentModalOpen] = useState(false);
   const [invoiceListRevision, setInvoiceListRevision] = useState(0);
@@ -18762,6 +18930,9 @@ function App({ conceptId = "a" }) {
     window.setTimeout(() => {
       setPayrollRunOpen(false);
     }, 400);
+  }, []);
+  const completePayrollRun = React.useCallback(() => {
+    setPayrollCompleted(true);
   }, []);
   useEffect(() => {
     if (globalNavSearchOpen) setAppSearchFocusedResultIndex(-1);
@@ -22088,7 +22259,7 @@ function App({ conceptId = "a" }) {
 
   return (
     <ShellContext.Provider value={shell}>
-    <PayrollRunContext.Provider value={{ openPayrollRun, closePayrollRun }}>
+    <PayrollRunContext.Provider value={{ openPayrollRun, closePayrollRun, payrollCompleted, completePayrollRun }}>
     <NewInvoiceTrowserContext.Provider value={{ openNewInvoice: openNewInvoiceTrowser, closeNewInvoice: closeNewInvoiceTrowser }}>
     <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
     <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
