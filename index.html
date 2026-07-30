@@ -4875,6 +4875,38 @@ function PanelResizeHandleHint({ enabled = true, isResizing = false, onMouseEnte
 }
 
 // ─── Main canvas placeholder widgets ───
+function BillsPage() {
+  const [highlightBillNo, setHighlightBillNo] = useState(null);
+  React.useEffect(() => {
+    const pending = consumeBillsPagePendingIntent();
+    if (pending?.billNo) setHighlightBillNo(pending.billNo);
+  }, []);
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", minWidth: 0 }}>
+      {highlightBillNo ? (
+        <div
+          style={{
+            marginTop: 12,
+            padding: "12px 16px",
+            borderRadius: 8,
+            border: "1px solid #E2E9ED",
+            backgroundColor: "#F8FAFB",
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+            Opened from bank transaction
+          </div>
+          <div style={{ marginTop: 4, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+            Viewing bill <span style={{ fontWeight: 500, color: "#16587A" }}>{highlightBillNo}</span>
+          </div>
+        </div>
+      ) : null}
+      <CanvasPlaceholderWidgets marginTop={12} />
+    </div>
+  );
+}
+
 function CanvasPlaceholderWidgets({ marginTop = 12 }) {
   const shell = useShell();
   return (
@@ -11235,8 +11267,11 @@ const BANK_TX_CATEGORY_OPTIONS = [
   "Utilities",
   "Shipping",
 ];
+const BANK_TX_CATEGORY_DROPDOWN_WIDTH = 200;
+const BANK_TX_CATEGORY_DROPDOWN_PAD_LEFT = 8;
+const BANK_TX_CATEGORY_DROPDOWN_ERROR_PAD_RIGHT = 48;
 
-function buildBankTxBillMatch(billNo, vendor, amount) {
+function buildBankTxBillMatch(billNo, vendor, amount, options = {}) {
   return {
     type: "bill",
     id: "bill-" + billNo.replace(/\D/g, ""),
@@ -11244,6 +11279,9 @@ function buildBankTxBillMatch(billNo, vendor, amount) {
     label: billNo,
     vendor,
     amount,
+    date: options.date || "07/10/26",
+    dueDate: options.dueDate || "08/09/26",
+    status: options.status || "open",
   };
 }
 
@@ -11255,12 +11293,15 @@ function buildBankTxInvoiceMatch(invoice) {
     label: invoice.invoiceNo,
     customer: invoice.customer,
     amount: invoice.amount,
+    date: invoice.date,
+    dueDate: invoice.dueDate,
+    status: invoice.status,
   };
 }
 
 function buildBankTransactionsMock() {
-  const supplierBill = buildBankTxBillMatch("BILL-1042", "ABC Building Supply", 127.84);
-  const stripeInvoice = INVOICES_MOCK[1];
+  const supplierBill = buildBankTxBillMatch("BILL-1042", "ABC Building Supply", 127.84, { date: "07/08/26", dueDate: "08/07/26" });
+  const stripeInvoice = INVOICES_MOCK.find((invoice) => invoice.invoiceNo === "INV-1047");
   const stripeMatch = buildBankTxInvoiceMatch(stripeInvoice);
 
   const forReviewTemplates = [
@@ -11378,6 +11419,118 @@ function BankTransactionMatchBadge() {
   );
 }
 
+function getBankTxTransactionAmount(tx) {
+  return tx.spent != null ? tx.spent : tx.received;
+}
+
+function getBankTxActiveMatch(tx) {
+  if (tx.excluded) return null;
+  if (tx.reviewed) return tx.resolvedMatch || null;
+  return tx.suggestedMatch || null;
+}
+
+function BankTransactionRecordLink({ children, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        border: "none",
+        background: "transparent",
+        padding: 0,
+        margin: 0,
+        cursor: "pointer",
+        fontFamily: FONT,
+        fontSize: 13,
+        fontWeight: 500,
+        lineHeight: "20px",
+        color: "#16587A",
+        textAlign: "left",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function BankTransactionMatchProofRow({ label, children }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, minWidth: 0 }}>
+      <div style={{ width: 96, flexShrink: 0, fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#859299" }}>
+        {label}
+      </div>
+      <div style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function BankTransactionMatchProofSection({
+  tx,
+  match,
+  heading,
+  onOpenMatchedInvoice,
+  onOpenMatchedBill,
+}) {
+  if (!match) return null;
+  const txAmount = getBankTxTransactionAmount(tx);
+  const amountsMatch = txAmount != null && Math.abs(txAmount - match.amount) < 0.01;
+  const statusMeta = match.status && INVOICE_STATUS_META[match.status]
+    ? INVOICE_STATUS_META[match.status]
+    : { label: match.status === "open" ? "Open" : "Unpaid", bg: "#E8F4FA", color: "#425B68" };
+  const recordLabel = match.type === "invoice" ? "Invoice" : "Bill";
+  const partyLabel = match.type === "invoice" ? "Customer" : "Vendor";
+  const partyValue = match.type === "invoice" ? match.customer : match.vendor;
+  const handleOpenRecord = () => {
+    if (match.type === "invoice" && typeof onOpenMatchedInvoice === "function") {
+      onOpenMatchedInvoice(match.id);
+      return;
+    }
+    if (match.type === "bill" && typeof onOpenMatchedBill === "function") {
+      onOpenMatchedBill(match.billNo);
+    }
+  };
+
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: 12, padding: "14px 16px", borderRadius: 8, backgroundColor: "#F8FAFB", border: "1px solid #E2E9ED" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+          {heading}
+        </div>
+        <BankTransactionMatchBadge />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <BankTransactionMatchProofRow label={recordLabel}>
+          <BankTransactionRecordLink onClick={handleOpenRecord}>{match.label}</BankTransactionRecordLink>
+        </BankTransactionMatchProofRow>
+        <BankTransactionMatchProofRow label={partyLabel}>{partyValue}</BankTransactionMatchProofRow>
+        <BankTransactionMatchProofRow label="Date">{match.date}</BankTransactionMatchProofRow>
+        <BankTransactionMatchProofRow label="Due date">{match.dueDate}</BankTransactionMatchProofRow>
+        <BankTransactionMatchProofRow label="Amount">{formatBankAmount(match.amount)}</BankTransactionMatchProofRow>
+        <BankTransactionMatchProofRow label="Status">
+          <span style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500, lineHeight: "18px", backgroundColor: statusMeta.bg, color: statusMeta.color, whiteSpace: "nowrap" }}>
+            {statusMeta.label}
+          </span>
+        </BankTransactionMatchProofRow>
+      </div>
+      {amountsMatch ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 6, backgroundColor: "#E5F4D9" }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <path d="M4 8.25L6.75 11L12 5" stroke="#00B797" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+            {tx.spent != null ? "Spent" : "Received"} {formatBankAmount(txAmount)} matches {recordLabel.toLowerCase()} total
+          </span>
+        </div>
+      ) : null}
+      <button type="button" className="btn-modal-secondary-sm" onClick={handleOpenRecord} style={{ alignSelf: "flex-start" }}>
+        {"View " + recordLabel.toLowerCase()}
+      </button>
+    </section>
+  );
+}
+
 function BankTransactionPayeeCell({ value, onChange, readOnly = false }) {
   if (readOnly) {
     return <span style={{ color: "#425B68" }}>{value}</span>;
@@ -11413,13 +11566,19 @@ function BankTransactionCategoryMatchCell({ tx, categoryError = false, onCategor
   }
   if (tx.reviewed) {
     const label = tx.resolvedMatch ? tx.resolvedMatch.label : tx.resolvedCategory;
-    return <span style={{ color: "#425B68" }}>{label || "—"}</span>;
+    return (
+      <span style={{ color: "#425B68", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {label || "—"}
+      </span>
+    );
   }
   if (tx.state === "match" && tx.suggestedMatch) {
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, maxWidth: BANK_TX_CATEGORY_DROPDOWN_WIDTH, overflow: "hidden" }}>
         <BankTransactionMatchBadge />
-        <span style={{ fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>{tx.suggestedMatch.label}</span>
+        <span style={{ fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
+          {tx.suggestedMatch.label}
+        </span>
       </div>
     );
   }
@@ -11438,6 +11597,17 @@ function BankTransactionCategoryMatchCell({ tx, categoryError = false, onCategor
 }
 
 const BANK_TX_ACTION_BUTTON_WIDTH = 64;
+const BANK_TX_TABLE_MIN_WIDTH = 1040;
+const BANK_TX_TABLE_COLUMN_WIDTHS = {
+  select: 36,
+  date: 76,
+  description: 200,
+  payee: 168,
+  category: BANK_TX_CATEGORY_DROPDOWN_WIDTH,
+  spent: 104,
+  received: 112,
+  action: BANK_TX_ACTION_BUTTON_WIDTH + 32,
+};
 const BANK_TX_FIELD_ERROR_COLOR = "#B42318";
 const BANK_TX_FIELD_ERROR_BORDER = "#F04438";
 
@@ -11475,60 +11645,213 @@ function BankTransactionFieldErrorIcon() {
 }
 
 function BankTransactionCategorySelect({ value, onChange, disabled = false, hasError = false }) {
+  const shell = useShell();
+  const [open, setOpen] = useState(false);
+  const [menuStyle, setMenuStyle] = useState(null);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const showPlaceholder = !value;
+  const displayValue = value || "Select category";
+  const options = BANK_TX_CATEGORY_OPTIONS.map((option) => ({ value: option, label: option }));
+  const triggerPaddingRight = hasError ? BANK_TX_CATEGORY_DROPDOWN_ERROR_PAD_RIGHT : 10;
+
+  const handleSelectOption = (optionValue) => {
+    setOpen(false);
+    onChange(optionValue);
+  };
+
+  const measureMenuPosition = React.useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setMenuStyle({
+      position: "fixed",
+      top: rect.bottom + 4,
+      left: rect.left,
+      width: rect.width,
+      minWidth: rect.width,
+      maxHeight: 280,
+      overflowY: "auto",
+      zIndex: 300,
+      backgroundColor: shell.isNazgul ? shell.popoverBg : "#FFFFFF",
+      border: shell.isNazgul ? shell.popoverBorder : "1px solid #BABEC5",
+      borderRadius: 6,
+      boxShadow: "6px 8px 24px rgba(0, 0, 0, 0.12), 2px 2px 4px rgba(0, 0, 0, 0.06)",
+      padding: "6px 0",
+    });
+  }, [shell.isNazgul, shell.popoverBg, shell.popoverBorder]);
+
+  useLayoutEffect(() => {
+    if (!open || disabled) {
+      setMenuStyle(null);
+      return undefined;
+    }
+    measureMenuPosition();
+    window.addEventListener("resize", measureMenuPosition);
+    window.addEventListener("scroll", measureMenuPosition, true);
+    return () => {
+      window.removeEventListener("resize", measureMenuPosition);
+      window.removeEventListener("scroll", measureMenuPosition, true);
+    };
+  }, [open, disabled, measureMenuPosition]);
+
+  useEffect(() => {
+    if (!open || disabled) return undefined;
+    const onDocDown = (event) => {
+      if (rootRef.current && rootRef.current.contains(event.target)) return;
+      if (menuRef.current && menuRef.current.contains(event.target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, disabled]);
+
+  const menu = open && !disabled && menuStyle ? (
+    <div
+      ref={menuRef}
+      role="listbox"
+      aria-label="Category options"
+      className="dropdown-scroll"
+      style={menuStyle}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="option"
+            aria-selected={selected}
+            onMouseDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSelectOption(option.value);
+            }}
+            className="profile-flyout-row-btn"
+            style={{
+              display: "block",
+              width: "100%",
+              boxSizing: "border-box",
+              border: "none",
+              background: selected ? shell.flyoutActiveRowBg : "transparent",
+              cursor: "pointer",
+              fontFamily: FONT,
+              fontSize: 13,
+              fontWeight: selected ? 500 : 400,
+              lineHeight: "20px",
+              color: shell.textPrimary,
+              padding: "8px 14px",
+              textAlign: "left",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
+
   return (
-    <div style={{ position: "relative", width: "100%", cursor: disabled ? "not-allowed" : "pointer" }}>
-      <select
+    <div
+      ref={rootRef}
+      style={{ position: "relative", width: BANK_TX_CATEGORY_DROPDOWN_WIDTH, cursor: disabled ? "not-allowed" : "pointer" }}
+      onClick={(event) => event.stopPropagation()}
+      onMouseDown={(event) => event.stopPropagation()}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
         className={"bank-tx-category-select" + (hasError ? " is-error" : "")}
-        value={value || ""}
-        onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
         aria-label="Category"
         aria-invalid={hasError || undefined}
+        aria-expanded={!disabled ? open : undefined}
+        aria-haspopup={!disabled ? "listbox" : undefined}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (!disabled) setOpen((prev) => !prev);
+        }}
         style={{
           width: "100%",
-          minWidth: 180,
+          height: 32,
           boxSizing: "border-box",
-          minHeight: 32,
-          padding: hasError ? "6px 48px 6px 8px" : "6px 8px",
+          padding: "0 " + triggerPaddingRight + "px 0 " + BANK_TX_CATEGORY_DROPDOWN_PAD_LEFT + "px",
           border: "1px solid " + (hasError ? BANK_TX_FIELD_ERROR_BORDER : "#D5DEE3"),
-          borderRadius: 4,
+          borderRadius: 6,
           background: disabled ? "#F4F5F8" : "#FFFFFF",
-          color: showPlaceholder ? (hasError ? BANK_TX_FIELD_ERROR_COLOR : "#859299") : "#425B68",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          cursor: disabled ? "not-allowed" : "pointer",
           fontFamily: FONT,
-          fontSize: 13,
-          fontWeight: 400,
-          lineHeight: "20px",
-          appearance: "none",
-          WebkitAppearance: "none",
-          backgroundImage: hasError ? "none" : "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23425B68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 8px center",
+          textAlign: "left",
         }}
       >
-        <option value="" style={{ color: hasError ? BANK_TX_FIELD_ERROR_COLOR : "#859299" }}>Select category</option>
-        {BANK_TX_CATEGORY_OPTIONS.map((option) => (
-          <option key={option} value={option}>{option}</option>
-        ))}
-      </select>
+        <span
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontFamily: FONT,
+            fontSize: 13,
+            fontWeight: 400,
+            lineHeight: "20px",
+            color: showPlaceholder ? (hasError ? BANK_TX_FIELD_ERROR_COLOR : "#859299") : "#2B3135",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {displayValue}
+        </span>
+        {!hasError ? (
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 10 10"
+            fill="none"
+            aria-hidden="true"
+            style={{ flexShrink: 0, color: "#859299", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms ease" }}
+          >
+            <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : null}
+      </button>
       {hasError ? <BankTransactionFieldErrorIcon /> : null}
       {hasError ? (
         <span
           aria-hidden="true"
           style={{
             position: "absolute",
-            right: 8,
+            right: BANK_TX_CATEGORY_DROPDOWN_PAD_LEFT,
             top: "50%",
             transform: "translateY(-50%)",
-            width: 12,
-            height: 12,
+            width: 10,
+            height: 10,
             pointerEvents: "none",
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23B42318' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "center",
+            color: BANK_TX_FIELD_ERROR_COLOR,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
-        />
+        >
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms ease" }}>
+            <path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       ) : null}
+      {typeof ReactDOM.createPortal === "function" && menu ? ReactDOM.createPortal(menu, document.body) : menu}
     </div>
   );
 }
@@ -11567,18 +11890,17 @@ function BankTransactionDetailPanel({
   onAdd,
   onFindMatch,
   onSplit,
+  onOpenMatchedInvoice,
+  onOpenMatchedBill,
   categoryError = false,
 }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
   const [panelBounds, setPanelBounds] = useState(null);
   const isInteractive = !tx.reviewed && !tx.excluded;
+  const activeMatch = getBankTxActiveMatch(tx);
   const hasSuggestedMatch = tx.state === "match" && Boolean(tx.suggestedMatch);
-  const matchSummary = tx.suggestedMatch
-    ? (tx.suggestedMatch.type === "invoice"
-      ? tx.suggestedMatch.label + " · " + tx.suggestedMatch.customer + " · " + formatBankAmount(tx.suggestedMatch.amount)
-      : tx.suggestedMatch.label + " · " + tx.suggestedMatch.vendor + " · " + formatBankAmount(tx.suggestedMatch.amount))
-    : null;
+  const matchHeading = tx.reviewed && tx.resolvedMatch ? "Matched to" : "Suggested match";
 
   const measurePanelBounds = React.useCallback(() => {
     const surface = layout?.canvasSurfaceRef?.current;
@@ -11624,7 +11946,21 @@ function BankTransactionDetailPanel({
   };
   const amountValue = tx.spent != null ? formatBankAmount(tx.spent) : (tx.received != null ? formatBankAmount(tx.received) : "—");
   const amountLabel = tx.spent != null ? "Spent" : "Received";
-  const resolvedLabel = tx.resolvedMatch ? tx.resolvedMatch.label : tx.resolvedCategory;
+  const resolvedCategoryLabel = !tx.resolvedMatch ? tx.resolvedCategory : null;
+  const memoInputStyle = {
+    width: "100%",
+    boxSizing: "border-box",
+    minHeight: 32,
+    padding: "6px 8px",
+    border: "1px solid #D5DEE3",
+    borderRadius: 4,
+    background: "#FFFFFF",
+    color: "#425B68",
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: "20px",
+  };
 
   const panel = (
     <aside
@@ -11686,25 +12022,24 @@ function BankTransactionDetailPanel({
               {amountValue}
             </div>
           </section>
-          {hasSuggestedMatch && matchSummary ? (
-            <section style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", borderRadius: 8, backgroundColor: "#F8FAFB", border: "1px solid #E2E9ED" }}>
-              <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
-                Suggested match
+          {tx.excluded ? (
+            <section style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", borderRadius: 8, backgroundColor: "#FFF4F4", border: "1px solid #FECDCA" }}>
+              <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px", color: "#B42318" }}>
+                Excluded from review
               </div>
               <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
-                {matchSummary}
+                This transaction was excluded and will not be added to your books.
               </div>
             </section>
           ) : null}
-          {!isInteractive && resolvedLabel ? (
-            <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", textTransform: "uppercase", letterSpacing: "0.02em" }}>
-                {tx.resolvedMatch ? "Matched to" : "Category"}
-              </div>
-              <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
-                {resolvedLabel}
-              </div>
-            </section>
+          {activeMatch ? (
+            <BankTransactionMatchProofSection
+              tx={tx}
+              match={activeMatch}
+              heading={matchHeading}
+              onOpenMatchedInvoice={onOpenMatchedInvoice}
+              onOpenMatchedBill={onOpenMatchedBill}
+            />
           ) : null}
           {isInteractive ? (
             <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -11729,24 +12064,36 @@ function BankTransactionDetailPanel({
                   onChange={(event) => onMemoChange(event.target.value)}
                   placeholder="Add a memo"
                   aria-label="Memo"
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    minHeight: 32,
-                    padding: "6px 8px",
-                    border: "1px solid #D5DEE3",
-                    borderRadius: 4,
-                    background: "#FFFFFF",
-                    color: "#425B68",
-                    fontFamily: FONT,
-                    fontSize: 13,
-                    fontWeight: 400,
-                    lineHeight: "20px",
-                  }}
+                  style={memoInputStyle}
                 />
               </div>
             </section>
-          ) : null}
+          ) : (
+            <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <BankTransactionFieldLabel>Payee</BankTransactionFieldLabel>
+                <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+                  {tx.payee}
+                </div>
+              </div>
+              {resolvedCategoryLabel ? (
+                <div>
+                  <BankTransactionFieldLabel>Category</BankTransactionFieldLabel>
+                  <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+                    {resolvedCategoryLabel}
+                  </div>
+                </div>
+              ) : null}
+              {tx.memo ? (
+                <div>
+                  <BankTransactionFieldLabel>Memo</BankTransactionFieldLabel>
+                  <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#425B68" }}>
+                    {tx.memo}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          )}
         </div>
       </div>
       {isInteractive ? (
@@ -11812,7 +12159,9 @@ function BankTransactionsAllReviewedEmpty() {
 }
 
 function BankTransactionActionButton({ tx, onAction }) {
-  if (tx.reviewed || tx.excluded) return null;
+  if (tx.reviewed || tx.excluded) {
+    return <div style={{ width: BANK_TX_ACTION_BUTTON_WIDTH, height: 28, flexShrink: 0 }} aria-hidden="true" />;
+  }
   const label = tx.state === "match" ? "Match" : "Add";
   return (
     <button
@@ -12022,6 +12371,18 @@ function setInvoicesPagePendingIntent(intent) {
 function consumeInvoicesPagePendingIntent() {
   const intent = invoicesPagePendingIntent;
   invoicesPagePendingIntent = null;
+  return intent;
+}
+
+let billsPagePendingIntent = null;
+
+function setBillsPagePendingIntent(intent) {
+  billsPagePendingIntent = intent;
+}
+
+function consumeBillsPagePendingIntent() {
+  const intent = billsPagePendingIntent;
+  billsPagePendingIntent = null;
   return intent;
 }
 
@@ -16063,7 +16424,7 @@ function StandardReportsPage({ onDetailTitleChange, detailTitle }) {
   );
 }
 
-function BankTransactionsPage() {
+function BankTransactionsPage({ onOpenMatchedInvoice, onOpenMatchedBill }) {
   const shell = useShell();
   const [filter, setFilter] = useState("forReview");
   const [page, setPage] = useState(1);
@@ -16206,6 +16567,14 @@ function BankTransactionsPage() {
   const handleOpenTransactionDetail = (tx) => {
     openBankTransactionDetail(tx);
   };
+  const handleOpenMatchedInvoice = (invoiceId) => {
+    closeBankTransactionDetail();
+    if (typeof onOpenMatchedInvoice === "function") onOpenMatchedInvoice(invoiceId);
+  };
+  const handleOpenMatchedBill = (billNo) => {
+    closeBankTransactionDetail();
+    if (typeof onOpenMatchedBill === "function") onOpenMatchedBill(billNo);
+  };
   const handleAccountSelect = (accountId) => {
     setSelectedAccountId(accountId);
     setPage(1);
@@ -16221,10 +16590,10 @@ function BankTransactionsPage() {
     { id: "excluded", label: "Excluded", count: excludedCount },
   ];
   const thStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", verticalAlign: "middle", borderBottom: "1px solid #E2E9ED", backgroundColor: "#F4F5F8", whiteSpace: "nowrap", textTransform: "none" };
-  const thStyleAction = { ...thStyle, textAlign: "right", width: BANK_TX_ACTION_BUTTON_WIDTH + 32, paddingRight: 16 };
-  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none" };
+  const thStyleAction = { ...thStyle, textAlign: "right", width: BANK_TX_TABLE_COLUMN_WIDTHS.action, paddingRight: 16 };
+  const tdStyle = { height: 44, boxSizing: "border-box", padding: "0 16px", fontSize: 13, fontWeight: 400, color: "#425B68", textAlign: "left", borderBottom: "1px solid #F3F5F7", verticalAlign: "middle", backgroundColor: "#FFFFFF", whiteSpace: "nowrap", textTransform: "none", overflow: "hidden", textOverflow: "ellipsis" };
   const tdStyleDescription = { ...tdStyle, fontWeight: 500, letterSpacing: "0.02em" };
-  const tdStyleAction = { ...tdStyle, textAlign: "right", width: BANK_TX_ACTION_BUTTON_WIDTH + 32, paddingRight: 16 };
+  const tdStyleAction = { ...tdStyle, textAlign: "right", width: BANK_TX_TABLE_COLUMN_WIDTHS.action, paddingRight: 16, overflow: "visible", textOverflow: "clip" };
   return (
     <div style={{ position: "relative", flex: 1, minHeight: 0, marginTop: 12, display: "flex", flexDirection: "column", gap: 20, minWidth: 0, overflow: "hidden", paddingBottom: BANK_TX_CANVAS_BOTTOM_INSET }}>
       <BankAccountCardsRow
@@ -16284,16 +16653,26 @@ function BankTransactionsPage() {
         ) : (
           <>
         <div className="canvas-widget-scroll" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: 1040, tableLayout: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: FONT, minWidth: BANK_TX_TABLE_MIN_WIDTH, tableLayout: "fixed" }}>
+            <colgroup>
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.select }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.date }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.description }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.payee }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.category }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.spent }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.received }} />
+              <col style={{ width: BANK_TX_TABLE_COLUMN_WIDTHS.action }} />
+            </colgroup>
             <thead>
               <tr>
-                <th style={{ ...thStyle, width: 36, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Date</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Description</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Payee</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Category or match</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Spent</th>
-                <th style={{ ...thStyle, position: "sticky", top: 0, zIndex: 1 }}>Received</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.select, position: "sticky", top: 0, zIndex: 1 }} aria-label="Select" />
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.date, position: "sticky", top: 0, zIndex: 1 }}>Date</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.description, position: "sticky", top: 0, zIndex: 1 }}>Description</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.payee, position: "sticky", top: 0, zIndex: 1 }}>Payee</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.category, position: "sticky", top: 0, zIndex: 1 }}>Category or match</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.spent, position: "sticky", top: 0, zIndex: 1 }}>Spent</th>
+                <th style={{ ...thStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.received, position: "sticky", top: 0, zIndex: 1 }}>Received</th>
                 <th style={{ ...thStyleAction, position: "sticky", top: 0, zIndex: 1 }}>Action</th>
               </tr>
             </thead>
@@ -16313,15 +16692,15 @@ function BankTransactionsPage() {
                     onMouseLeave={() => setHoveredTxId(null)}
                     style={{ cursor: "pointer" }}
                   >
-                    <td style={{ ...rowTdStyle, width: 36 }} onClick={(event) => event.stopPropagation()}>
+                    <td style={{ ...rowTdStyle, width: BANK_TX_TABLE_COLUMN_WIDTHS.select }} onClick={(event) => event.stopPropagation()}>
                       <DataTableCheckbox ariaLabel={"Select " + tx.description} />
                     </td>
                     <td style={rowTdStyle}>{tx.date}</td>
                     <td style={rowTdStyleDescription}>{tx.description}</td>
-                    <td style={{ ...rowTdStyle, minWidth: 160 }}>
+                    <td style={rowTdStyle}>
                       <span style={{ color: "#425B68" }}>{tx.payee}</span>
                     </td>
-                    <td style={{ ...rowTdStyle, minWidth: 200 }} onClick={(event) => event.stopPropagation()}>
+                    <td style={{ ...rowTdStyle, overflow: "visible", textOverflow: "clip" }} onClick={(event) => event.stopPropagation()}>
                       <BankTransactionCategoryMatchCell
                         tx={tx}
                         categoryError={!!categoryErrors[tx.id]}
@@ -16365,6 +16744,8 @@ function BankTransactionsPage() {
           onAdd={() => handleAdd(detailTx.id)}
           onFindMatch={() => {}}
           onSplit={() => {}}
+          onOpenMatchedInvoice={handleOpenMatchedInvoice}
+          onOpenMatchedBill={handleOpenMatchedBill}
           categoryError={!!categoryErrors[detailTx.id]}
         />
       ) : null}
@@ -16798,7 +17179,7 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.9.8",
-  b: "1.11.1",
+  b: "1.11.2",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -23062,7 +23443,20 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : pageHeaderContext.title === "Bank transactions" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-                  <BankTransactionsPage />
+                  <BankTransactionsPage
+                    onOpenMatchedInvoice={(invoiceId) => {
+                      setGlobalSearchPendingTarget({ kind: "invoice", invoiceId });
+                      handleSubItemClick("Sales & Get Paid", "Invoices");
+                    }}
+                    onOpenMatchedBill={(billNo) => {
+                      setBillsPagePendingIntent({ billNo });
+                      handleSubItemClick("Expenses and Bills", "Bills");
+                    }}
+                  />
+                </div>
+              ) : pageHeaderContext.title === "Bills" ? (
+                <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <BillsPage />
                 </div>
               ) : pageHeaderContext.title === "Invoices" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
