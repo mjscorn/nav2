@@ -1778,6 +1778,7 @@ const HOME_DATA_VIZ_PALETTE = [
 ];
 const HOME_DATA_VIZ_PIE_SIZE = 132;
 const HOME_DATA_VIZ_PIE_STROKE = "#FFFFFF";
+const HOME_CASH_FLOW_BAR_GRADIENT = "linear-gradient(to top, " + HOME_DATA_VIZ_COLORS.spearmint + ", color-mix(in srgb, " + HOME_DATA_VIZ_COLORS.spearmint + " 80%, #000000))";
 const HOME_CHART_ENTER_MS = 560;
 const HOME_CHART_ENTER_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const HOME_CHART_ENTER_STAGGER_MS = 24;
@@ -5063,7 +5064,7 @@ function HomeFunnelStatusCard({ label, amount, showGreenStrip, onViewDetails }) 
       {showGreenStrip ? <div style={{ height: 4, background: HOME_FUNNEL_CARD_ACCENT }} aria-hidden="true" /> : null}
       <div style={{ padding: "14px 12px", display: "flex", flexDirection: "column", gap: 6, minHeight: showGreenStrip ? 116 : 120, boxSizing: "border-box", justifyContent: "center" }}>
         <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>{label}</span>
-        <span style={{ fontFamily: FONT, fontSize: 28, fontWeight: 500, lineHeight: "36px", color: "#2B3135", fontVariantNumeric: "tabular-nums" }}>{amount}</span>
+        <span style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#2B3135", fontVariantNumeric: "tabular-nums" }}>{amount}</span>
       </div>
       {showGreenStrip && hovered ? (
         <HomeFunnelCardHoverCta actionLabel="View details" onClick={onViewDetails} />
@@ -5222,13 +5223,14 @@ function HomeFunnelPaymentRequestCard() {
 }
 
 function HomeSalesFunnelWidget() {
+  const funnelTotals = getHomeSalesFunnelTotals();
   return (
     <HomeWidgetShell title="Sales and get paid funnel">
       <div style={{ display: "flex", gap: 10, flex: 1, minHeight: 0, alignItems: "stretch", width: "100%" }}>
         <HomeFunnelPaymentRequestCard />
-        <HomeFunnelStatusCard label="Not Paid" amount="$0" showGreenStrip />
-        <HomeFunnelStatusCard label="Paid" amount="$0" showGreenStrip />
-        <HomeFunnelStatusCard label="Deposited" amount="$0" showGreenStrip />
+        <HomeFunnelStatusCard label="Not Paid" amount={formatHomeFunnelAmount(funnelTotals.notPaid)} showGreenStrip />
+        <HomeFunnelStatusCard label="Paid" amount={formatHomeFunnelAmount(funnelTotals.paid)} showGreenStrip />
+        <HomeFunnelStatusCard label="Deposited" amount={formatHomeFunnelAmount(funnelTotals.deposited)} showGreenStrip />
       </div>
     </HomeWidgetShell>
   );
@@ -5576,7 +5578,7 @@ function HomeCashFlowWidget({ chartEntered = false }) {
                         width: "72%",
                         height: chartEntered ? barHeight : 0,
                         borderRadius: HOME_DATA_VIZ_BAR_RADIUS + "px " + HOME_DATA_VIZ_BAR_RADIUS + "px 0 0",
-                        background: HOME_DATA_VIZ_COLORS.spearmint,
+                        background: HOME_CASH_FLOW_BAR_GRADIENT,
                         ...homeChartEnterTransition(index * HOME_CHART_ENTER_STAGGER_MS),
                       }}
                     />
@@ -11384,6 +11386,32 @@ function buildInvoicesMock() {
 
 const INVOICES_MOCK = buildInvoicesMock();
 
+function formatHomeFunnelAmount(value) {
+  if (value == null) return "—";
+  if (value >= 1000000) {
+    return "$" + (value / 1000000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "M";
+  }
+  if (value >= 1000) {
+    return "$" + (value / 1000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "k";
+  }
+  return "$" + Math.round(value).toLocaleString("en-US");
+}
+
+function getHomeSalesFunnelTotals() {
+  return INVOICES_MOCK.reduce((totals, invoice) => {
+    if (invoice.status === "open" || invoice.status === "dueSoon" || invoice.status === "overdue") {
+      totals.notPaid += invoice.amount;
+      return totals;
+    }
+    if (invoice.status === "paid") {
+      const invoiceIndex = parseInt(String(invoice.id).replace(/\D/g, ""), 10);
+      if (invoiceIndex % 2 === 0) totals.deposited += invoice.amount;
+      else totals.paid += invoice.amount;
+    }
+    return totals;
+  }, { notPaid: 0, paid: 0, deposited: 0 });
+}
+
 let invoicesPagePendingIntent = null;
 
 function setInvoicesPagePendingIntent(intent) {
@@ -16103,8 +16131,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.4",
-  b: "1.10.4",
+  a: "1.9.5",
+  b: "1.10.5",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
