@@ -4837,6 +4837,8 @@ function HomeWidgetShell({ title, children, footerAction, minHeight = HOME_WIDGE
         width: "100%",
         minWidth: 0,
         minHeight,
+        height: "100%",
+        flex: "1 1 auto",
         boxSizing: "border-box",
         border: "1px solid #E2E9ED",
         borderRadius: CANVAS_WIDGET_RADIUS,
@@ -5466,7 +5468,7 @@ function HomeProfitLossWidget({ chartEntered = false }) {
   const summary = getHomeProfitLossSummary();
   return (
     <HomeWidgetShell title="Profit and loss" footerAction="View details">
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, paddingTop: 8, width: "100%", maxWidth: 280 }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, paddingTop: 8, width: "100%", minHeight: 0 }}>
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontFamily: FONT, fontSize: 12, color: "#425B68" }}>
             <span>Income</span>
@@ -5521,11 +5523,24 @@ function HomeExpensesWidget({ chartEntered = false }) {
 function HomeCashFlowWidget({ chartEntered = false }) {
   const monthlyValues = getHomeCashFlowMonthlyValues();
   const { chartMax, ticks } = getHomeCashFlowChartScale(monthlyValues);
-  const chartHeight = 120;
+  const chartAreaRef = useRef(null);
+  const [chartHeight, setChartHeight] = useState(120);
+
+  useEffect(() => {
+    const node = chartAreaRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver((entries) => {
+      const nextHeight = entries[0] && entries[0].contentRect ? Math.max(120, Math.round(entries[0].contentRect.height - 18)) : 120;
+      setChartHeight(nextHeight);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <HomeWidgetShell title="Cash flow" footerAction="View details">
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, width: "100%" }}>
-        <div style={{ display: "flex", gap: 8, minHeight: chartHeight + 8, width: "100%" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, width: "100%", minHeight: 0 }}>
+        <div ref={chartAreaRef} style={{ display: "flex", gap: 8, flex: 1, minHeight: 128, width: "100%" }}>
           <div style={{ width: 28, display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: FONT, fontSize: 10, lineHeight: "12px", color: "#859299", textAlign: "right", paddingBottom: 18 }}>
             {ticks.map((tick, index) => (
               <span key={index}>{tick}</span>
@@ -5621,21 +5636,22 @@ function HomePage({ widgetsVisible = true }) {
           gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
           gap: 20,
           minWidth: 0,
+          alignItems: "stretch",
         }}
       >
-        <div style={{ gridColumn: "span 2", minWidth: 0 }}>
+        <div style={{ gridColumn: "span 2", minWidth: 0, display: "flex" }}>
           <HomeSalesFunnelWidget />
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, display: "flex" }}>
           <HomeBankAccountsWidget />
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, display: "flex" }}>
           <HomeProfitLossWidget chartEntered={chartEntered} />
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, display: "flex" }}>
           <HomeExpensesWidget chartEntered={chartEntered} />
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, display: "flex" }}>
           <HomeCashFlowWidget chartEntered={chartEntered} />
         </div>
       </div>
@@ -16087,8 +16103,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.3",
-  b: "1.10.3",
+  a: "1.9.4",
+  b: "1.10.4",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
