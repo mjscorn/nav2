@@ -1911,11 +1911,13 @@ const PROTOTYPE_ICON_LOCAL = {
   "icon-search-dark.svg": "Icons/left-nav/default/search dark.svg",
   "icon-avatar.svg": "Other elements/expert_nav.png",
   "icon-tasks.svg": "Icons/global/Tasks.svg",
+  "icon-tasks-filled.svg": "Icons/global/Tasks-filled.svg",
   "icon-lightning.svg": "Icons/global/Workflow Automation.svg",
   "icon-integrations.svg": "Icons/global/Integrations.svg",
   "icon-help.svg": "Icons/global/Help.svg",
   "icon-settings.svg": "Icons/global/Settings.svg",
   "icon-notifications.svg": "Icons/global/Notifications.svg",
+  "icon-notifications-filled.svg": "Icons/global/Notifications-filled.svg",
   "icon-expert-nav.png": "Other elements/expert_nav.png",
   "icon-menu.svg": "Icons/menu.svg",
   "icon-omni-ai.svg": "Utility icons/omni-ai-bar/AI.svg",
@@ -2038,6 +2040,7 @@ const iconSearch = prototypeIconUrl("icon-search.svg");
 const iconSearchDark = prototypeIconUrl("icon-search-dark.svg");
 const iconAvatar = prototypeIconUrl("icon-avatar.svg");
 const iconTasks = prototypeIconUrl("icon-tasks.svg");
+const iconTasksFilled = prototypeIconUrl("icon-tasks-filled.svg");
 const iconLightning = prototypeIconUrl("icon-lightning.svg");
 const iconIntegrations = prototypeIconUrl("icon-integrations.svg");
 const iconHelp = prototypeIconUrl("icon-help.svg");
@@ -2219,6 +2222,9 @@ const NAV_GLYPH = 20;
 const NOTIFICATIONS_THIN_PATH = "M9 0C9.5523 0 10 0.44772 10 1V1.07227C13.3922 1.55758 16 4.47359 16 8V12.9814C16 12.9931 16.0034 13.005 16.0098 13.0146L16.998 14.4971C17.6514 15.4772 18 16.6287 18 17.8066L17.9941 17.9287C17.933 18.5305 17.4245 19 16.8066 19H10.7305C10.3845 19.5973 9.73989 20 9 20C8.26011 20 7.61553 19.5973 7.26953 19H1.19336C0.575493 19 0.0669946 18.5305 0.00585938 17.9287L0 17.8066C0 16.7023 0.306177 15.621 0.882812 14.6826L1.00195 14.4971L1.99023 13.0146C1.99661 13.005 1.99999 12.9931 2 12.9814V8C2 4.4736 4.6078 1.55758 8 1.07227V1C8 0.44772 8.4477 0 9 0ZM9 2.5C5.96243 2.5 3.5 4.96243 3.5 8V12.9814C3.49999 13.2892 3.40892 13.5905 3.23828 13.8467L2.25 15.3291C1.81781 15.9775 1.56399 16.7261 1.51074 17.5H16.4893C16.436 16.7261 16.1822 15.9775 15.75 15.3291L14.7617 13.8467C14.5911 13.5906 14.5 13.2893 14.5 12.9814V8C14.5 4.96243 12.0376 2.5 9 2.5Z";
 const NOTIFICATIONS_THIN_OFFSET_X = (NAV_ICON - 18) / 2;
 const NOTIFICATIONS_THIN_OFFSET_Y = (NAV_ICON - 20) / 2;
+const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.3922 3.55758 19 6.47359 19 10V14.9814C19 14.9931 19.0034 15.005 19.0098 15.0146L19.998 16.4971C20.6514 17.4772 21 18.6287 21 19.8066L20.9941 19.9287C20.933 20.5305 20.4245 21 19.8066 21H13.7305C13.3845 21.5973 12.7399 22 12 22C11.2601 22 10.6155 21.5973 10.2695 21H4.19336C3.57549 21 3.06699 20.5305 3.00586 19.9287L3 19.8066C3 18.7023 3.30618 17.621 3.88281 16.6826L4.00195 16.4971L4.99023 15.0146C4.99661 15.005 4.99999 14.9931 5 14.9814V10C5 6.4736 7.6078 3.55758 11 3.07227V3C11 2.44772 11.4477 2 12 2Z";
+// Filled clipboard art uses more of the 24×24 canvas than the thin outline — scale to match.
+const TASKS_FILLED_OPTICAL_SCALE = 13.34 / 16;
 const BOOKMARK_GLYPH = 18;
 const NAV_ROW_MIN_H = NAV_ICON + 8;
 const NAV_ITEM_ROW_MARGIN = 10;
@@ -2848,7 +2854,7 @@ const SF_TRAY_FILL_PATH = "M6.67 1.56L26.94 1.56C29.40 1.56 30.62 0.34 30.62-2.0
 function InboxNavIcon({ active, variant = "nav" }) {
   const shell = useShell();
   const isHeader = variant === "header";
-  const color = isHeader && shell.isNazgul ? shell.iconActive : navIconColor(active, shell);
+  const color = headerUtilityIconColor(active, shell, variant);
   const opacity = shell.isNazgul ? (isHeader ? 1 : (active ? 1 : 0.78)) : 1;
   return (
     <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
@@ -5265,6 +5271,23 @@ const HEADER_UTILITY_BUTTON_SIZE = NAV_ICON + 8;
 const HEADER_UTILITY_ACTIVE_BAR_HEIGHT = 4;
 const HEADER_UTILITY_ACTIVE_BAR_BOTTOM = -((CANVAS_GLOBAL_HEADER_HEIGHT - HEADER_UTILITY_BUTTON_SIZE) / 2);
 const HEADER_UTILITY_AI_ACTIVE_ACCENT = "#236CFF";
+const HEADER_UTILITY_ICON_COLOR = "#21262A";
+// Recolor raster header utility glyphs in light mode.
+const HEADER_UTILITY_ICON_FILTER = "brightness(0) saturate(100%) invert(9%) sepia(8%) saturate(746%) hue-rotate(169deg) brightness(95%) contrast(91%)";
+const HEADER_UTILITY_ICON_ACTIVE_FILTER = "brightness(0) saturate(100%) invert(32%) sepia(42%) saturate(815%) hue-rotate(163deg) brightness(91%) contrast(91%)";
+
+function headerUtilityIconColor(active, shell, variant = "nav") {
+  if (variant !== "header") return navIconColor(active, shell);
+  if (shell.isNazgul) return shell.iconActive;
+  if (active) return BRAND_PRIMARY;
+  return HEADER_UTILITY_ICON_COLOR;
+}
+
+function headerUtilityRasterFilter(active, shell, variant = "nav") {
+  if (shell.isNazgul) return "brightness(0) invert(1)";
+  if (variant === "header") return active ? HEADER_UTILITY_ICON_ACTIVE_FILTER : HEADER_UTILITY_ICON_FILTER;
+  return MONO_ICON_FILTER;
+}
 
 function HeaderUtilityActiveIndicator({ active, accentColor }) {
   return (
@@ -9394,11 +9417,41 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
   );
 }
 
+function TasksNavIcon({ active = false, variant = "nav" }) {
+  const shell = useShell();
+  const isHeader = variant === "header";
+  const opacity = shell.isNazgul ? (isHeader ? 1 : (active ? 1 : 0.78)) : 1;
+  const src = active ? iconTasksFilled : iconTasks;
+  return (
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity })}>
+      <img
+        alt=""
+        src={src}
+        style={navRailImgStyle({
+          filter: headerUtilityRasterFilter(active, shell, variant),
+          opacity: shell.isNazgul ? 0.9 : 1,
+          transform: active ? `scale(${TASKS_FILLED_OPTICAL_SCALE})` : "none",
+          transformOrigin: "center",
+        })}
+      />
+    </div>
+  );
+}
+
 function NotificationsNavIcon({ active = false, variant = "nav" }) {
   const shell = useShell();
   const isHeader = variant === "header";
-  const color = isHeader && shell.isNazgul ? shell.iconActive : navIconColor(active, shell);
+  const color = headerUtilityIconColor(active, shell, variant);
   const opacity = shell.isNazgul ? (isHeader ? 1 : (active ? 1 : 0.78)) : 1;
+  if (active) {
+    return (
+      <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
+        <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={`0 0 ${NAV_ICON} ${NAV_ICON}`} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
+          <path fillRule="evenodd" clipRule="evenodd" d={NOTIFICATIONS_FILLED_PATH} fill="currentColor" />
+        </svg>
+      </div>
+    );
+  }
   return (
     <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
       <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={`0 0 ${NAV_ICON} ${NAV_ICON}`} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
@@ -9473,9 +9526,7 @@ function TasksHeaderButton({ onClick, active = false }) {
           transition: "background-color 150ms ease",
         }}
       >
-        <div style={{ position: "relative", width: NAV_ICON, height: NAV_ICON, overflow: "hidden" }}>
-          <img alt="" src={iconTasks} style={{ position: "absolute", display: "block", width: "100%", height: "100%", maxWidth: "none", objectFit: "contain", filter: shell.isNazgul ? "brightness(0) invert(1)" : MONO_ICON_FILTER, opacity: shell.isNazgul ? 0.9 : 1 }} />
-        </div>
+        <TasksNavIcon active={active} variant="header" />
       </button>
       <HeaderUtilityActiveIndicator active={active} accentColor={accentColor} />
     </div>
@@ -9510,9 +9561,26 @@ function NotificationsHeaderButton({ onClick, active = false }) {
           transition: "background-color 150ms ease",
         }}
       >
-        <NotificationsNavIcon variant="header" />
+        <NotificationsNavIcon active={active} variant="header" />
       </button>
       <HeaderUtilityActiveIndicator active={active} accentColor={accentColor} />
+    </div>
+  );
+}
+
+function SettingsNavIcon({ variant = "nav" }) {
+  const shell = useShell();
+  const isHeader = variant === "header";
+  return (
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (isHeader ? 1 : 0.78) : 1 })}>
+      <img
+        alt=""
+        src={iconSettings}
+        style={navRailImgStyle({
+          filter: headerUtilityRasterFilter(false, shell, variant),
+          opacity: shell.isNazgul ? 0.85 : 1,
+        })}
+      />
     </div>
   );
 }
@@ -9542,9 +9610,7 @@ function SettingsUtilityButton({ onClick }) {
         transition: "background-color 150ms ease",
       }}
     >
-      <div style={{ position: "relative", width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <img alt="" src={iconSettings} style={navRailImgStyle({ opacity: shell.isNazgul ? 0.85 : 1, filter: shell.isNazgul ? "brightness(0) invert(1)" : MONO_ICON_FILTER })} />
-      </div>
+      <SettingsNavIcon variant="header" />
     </button>
   );
 }
@@ -18997,8 +19063,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.2",
-  b: "1.14.2",
+  a: "1.12.3",
+  b: "1.14.3",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -24574,7 +24640,11 @@ function App({ conceptId = "a" }) {
                   {compactUtils ? (
                     <MoreMenuButton>
                       <MoreMenuItem
-                        icon={<HeaderIcon src={iconTasks} />}
+                        icon={(
+                          <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <TasksNavIcon active={tasksPanelOpen} variant="header" />
+                          </div>
+                        )}
                         label="Tasks"
                         onClick={handleHeaderTasksClick}
                       />
@@ -24590,14 +24660,18 @@ function App({ conceptId = "a" }) {
                       <MoreMenuItem
                         icon={(
                           <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <NotificationsNavIcon variant="header" />
+                            <NotificationsNavIcon active={notificationsPanelOpen} variant="header" />
                           </div>
                         )}
                         label="Notifications"
                         onClick={handleHeaderNotificationsClick}
                       />
                       <MoreMenuItem
-                        icon={<HeaderIcon src={iconSettings} />}
+                        icon={(
+                          <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <SettingsNavIcon variant="header" />
+                          </div>
+                        )}
                         label="Settings"
                         onClick={() => {
                           setCreateFlyoutOpen(false);
@@ -24658,7 +24732,7 @@ function App({ conceptId = "a" }) {
                             justifyContent: "center",
                           }}
                         >
-                          <HeaderIcon src={iconSettings} />
+                          <SettingsNavIcon variant="header" />
                         </button>
                       </Tooltip>
                       <LiveExpertIconButton tooltipPlacement="below" variant="header" />
