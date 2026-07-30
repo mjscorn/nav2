@@ -78,6 +78,7 @@
   .canvas-surface--nazgul .canvas-widget-scroll { scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
   .pnl-report-scroll { padding-right: 2px; }
   .pnl-report-card { margin-right: 6px; }
+  .pnl-report-table--compare { border-spacing: 0; }
   .dropdown-scroll::-webkit-scrollbar { width: 4px; }
   .dropdown-scroll::-webkit-scrollbar-track { background: transparent; }
   .dropdown-scroll::-webkit-scrollbar-thumb { background: #d0d7dc; border-radius: 4px; }
@@ -10988,8 +10989,8 @@ function BankTransactionsPagination({ page, totalPages, totalItems, pageStart, p
 }
 
 const BANK_ACCOUNTS_MOCK = [
-  { id: "chase-checking", name: "Chase business checking", pendingCount: 2, messageCount: 2, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14, showBankRegister: true },
-  { id: "amex-blue", name: "American Express", pendingCount: 101, messageCount: 123, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14, showBankRegister: true },
+  { id: "chase-checking", name: "Chase business checking", pendingCount: 2, messageCount: 2, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
+  { id: "amex-blue", name: "American Express", pendingCount: 101, messageCount: 123, lastSync: "59 m", bankBalance: 4323.23, postedBalance: 1752.14 },
 ];
 
 function BankAccountMetaIcon({ children }) {
@@ -11011,6 +11012,7 @@ function BankAccountCard({ account, selected, onSelect }) {
       style={{
         width: 288,
         flexShrink: 0,
+        alignSelf: "stretch",
         boxSizing: "border-box",
         padding: "12px 16px",
         borderRadius: 8,
@@ -11019,9 +11021,11 @@ function BankAccountCard({ account, selected, onSelect }) {
         cursor: "pointer",
         textAlign: "left",
         fontFamily: FONT,
+        display: "flex",
+        flexDirection: "column",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, width: 256 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, width: 256, flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "24px", color: "#393A3D", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
             {account.name}
@@ -11030,7 +11034,7 @@ function BankAccountCard({ account, selected, onSelect }) {
             {pendingLabel}
           </span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
               <BankAccountMetaIcon>
@@ -11051,22 +11055,17 @@ function BankAccountCard({ account, selected, onSelect }) {
               </BankAccountMetaIcon>
               <span style={{ fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#6B6C72", whiteSpace: "nowrap" }}>{account.lastSync}</span>
             </div>
-            {selected && account.showBankRegister ? (
-              <>
-                <span style={{ width: 1, height: 14, backgroundColor: "#BABEC5", flexShrink: 0 }} aria-hidden="true" />
-                <span style={{ fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#0365AC", whiteSpace: "nowrap" }}>Bank register</span>
-              </>
-            ) : null}
           </div>
-          {selected ? (
-            <span style={{ width: 24, height: 24, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#6B6C72", flexShrink: 0 }} aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M10.8 2.8L13.2 5.2L5.6 12.8H3.2V10.4L10.8 2.8Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-              </svg>
-            </span>
-          ) : null}
+          <span
+            style={{ width: 24, height: 24, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#6B6C72", flexShrink: 0, visibility: selected ? "visible" : "hidden" }}
+            aria-hidden={!selected}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M10.8 2.8L13.2 5.2L5.6 12.8H3.2V10.4L10.8 2.8Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+            </svg>
+          </span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span style={{ fontSize: 14, fontWeight: 400, lineHeight: "21px", color: "#6B6C72", whiteSpace: "nowrap" }}>Bank balance</span>
             <span style={{ fontSize: 16, fontWeight: 500, lineHeight: "21px", color: "#393A3D", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(account.bankBalance)}</span>
@@ -14610,8 +14609,14 @@ function ProfitAndLossFilterSelect({ label, value, width = 160, options = null, 
   );
 }
 
-function ProfitAndLossReportTableHeader({ periodColumns, varianceColumns, headerRowRef = null, hideDateRow = false }) {
+function ProfitAndLossReportTableHeader({ periodColumns, varianceColumns, sticky = false }) {
   const totalColumns = 1 + periodColumns.length + varianceColumns.length;
+  const stickyCellStyle = sticky ? {
+    position: "sticky",
+    top: 0,
+    zIndex: 2,
+    boxShadow: "0 1px 0 #E2E9ED",
+  } : {};
   const headerCellStyle = {
     padding: "12px 16px",
     fontFamily: FONT,
@@ -14622,78 +14627,24 @@ function ProfitAndLossReportTableHeader({ periodColumns, varianceColumns, header
     borderBottom: "1px solid #E2E9ED",
     backgroundColor: "#FAFBFC",
     verticalAlign: "middle",
+    ...stickyCellStyle,
   };
   const amountHeaderStyle = { ...headerCellStyle, textAlign: "right", whiteSpace: "nowrap" };
-  const dateHeaderRow = (
-    <tr ref={headerRowRef} style={hideDateRow ? { visibility: "hidden" } : undefined}>
-      <td style={headerCellStyle} />
-      {periodColumns.map((column) => (
-        <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
-      ))}
-      {varianceColumns.map((column) => (
-        <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
-      ))}
-    </tr>
-  );
   return (
     <React.Fragment>
       <tr aria-hidden="true">
         <td colSpan={totalColumns} style={{ padding: 0, borderTop: "1px solid #E2E9ED", height: 0, lineHeight: 0, fontSize: 0 }} />
       </tr>
-      {dateHeaderRow}
+      <tr>
+        <td style={headerCellStyle} />
+        {periodColumns.map((column) => (
+          <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+        ))}
+        {varianceColumns.map((column) => (
+          <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
+        ))}
+      </tr>
     </React.Fragment>
-  );
-}
-
-function ProfitAndLossReportTableHeaderOverlay({ periodColumns, varianceColumns, bounds }) {
-  if (!bounds) return null;
-  const headerCellStyle = {
-    padding: "12px 16px",
-    fontFamily: FONT,
-    fontSize: 12,
-    fontWeight: 600,
-    lineHeight: "16px",
-    color: "#425B68",
-    borderBottom: "1px solid #E2E9ED",
-    backgroundColor: "#FAFBFC",
-    verticalAlign: "middle",
-  };
-  const amountHeaderStyle = { ...headerCellStyle, textAlign: "right", whiteSpace: "nowrap" };
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: "fixed",
-        top: bounds.top,
-        left: bounds.left,
-        width: bounds.width,
-        zIndex: 50,
-        backgroundColor: "#FAFBFC",
-        borderBottom: "1px solid #E2E9ED",
-        boxShadow: "0 1px 0 #E2E9ED",
-        pointerEvents: "none",
-      }}
-    >
-      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
-        <colgroup>
-          <col style={{ width: "38%" }} />
-          {Array.from({ length: periodColumns.length + varianceColumns.length }).map((_, index) => (
-            <col key={"overlay-col-" + index} style={{ width: (62 / (periodColumns.length + varianceColumns.length)) + "%" }} />
-          ))}
-        </colgroup>
-        <tbody>
-          <tr>
-            <td style={headerCellStyle} />
-            {periodColumns.map((column) => (
-              <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
-            ))}
-            {varianceColumns.map((column) => (
-              <td key={column.id} style={amountHeaderStyle}>{column.header}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-    </div>
   );
 }
 
@@ -14950,11 +14901,7 @@ function ProfitAndLossReportSecondaryButton({ children, onClick = null }) {
 
 function ProfitAndLossReportPage({ onBack }) {
   const shell = useShell();
-  const layout = React.useContext(CustomerPanelLayoutContext);
   const reportScrollRef = useRef(null);
-  const compareHeaderRowRef = useRef(null);
-  const compareTableRef = useRef(null);
-  const [fixedCompareHeaderBounds, setFixedCompareHeaderBounds] = useState(null);
   const [accountingMethod, setAccountingMethod] = useState("accrual");
   const [reportPeriodId, setReportPeriodId] = useState("ytd");
   const [compareToSelection, setCompareToSelection] = useState([]);
@@ -14991,47 +14938,6 @@ function ProfitAndLossReportPage({ onBack }) {
   );
   const toggleSection = (key) => setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const filterFieldStyle = { height: 32, boxSizing: "border-box", padding: "0 10px", border: "1px solid #D5DEE3", borderRadius: 6, background: "#FFFFFF", fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#2B3135", minWidth: 0 };
-  const measureFixedCompareHeader = useCallback(() => {
-    if (!compareMode) {
-      setFixedCompareHeaderBounds(null);
-      return;
-    }
-    const rowEl = compareHeaderRowRef.current;
-    const tableEl = compareTableRef.current;
-    const headerEl = layout?.headerRef?.current;
-    if (!rowEl || !tableEl || !headerEl) {
-      setFixedCompareHeaderBounds(null);
-      return;
-    }
-    const headerBottom = headerEl.getBoundingClientRect().bottom;
-    const rowRect = rowEl.getBoundingClientRect();
-    const tableRect = tableEl.getBoundingClientRect();
-    if (rowRect.top <= headerBottom + 0.5) {
-      setFixedCompareHeaderBounds({
-        top: headerBottom,
-        left: tableRect.left,
-        width: tableRect.width,
-      });
-    } else {
-      setFixedCompareHeaderBounds(null);
-    }
-  }, [compareMode, layout]);
-  useLayoutEffect(() => {
-    measureFixedCompareHeader();
-    window.addEventListener("resize", measureFixedCompareHeader);
-    const scrollEl = reportScrollRef.current;
-    scrollEl?.addEventListener("scroll", measureFixedCompareHeader, { passive: true });
-    const headerEl = layout?.headerRef?.current;
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureFixedCompareHeader) : null;
-    if (scrollEl) ro?.observe(scrollEl);
-    if (headerEl) ro?.observe(headerEl);
-    if (compareTableRef.current) ro?.observe(compareTableRef.current);
-    return () => {
-      window.removeEventListener("resize", measureFixedCompareHeader);
-      scrollEl?.removeEventListener("scroll", measureFixedCompareHeader);
-      ro?.disconnect();
-    };
-  }, [measureFixedCompareHeader, compareMode]);
   return (
     <React.Fragment>
       <PrototypeConfirmationModal
@@ -15111,13 +15017,6 @@ function ProfitAndLossReportPage({ onBack }) {
         </div>
       </div>
       <div ref={reportScrollRef} className="canvas-widget-scroll pnl-report-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", paddingBottom: 24 }}>
-      {compareMode ? (
-        <ProfitAndLossReportTableHeaderOverlay
-          periodColumns={periodColumns}
-          varianceColumns={varianceColumns}
-          bounds={fixedCompareHeaderBounds}
-        />
-      ) : null}
       <div className="pnl-report-card" style={{ border: "1px solid #E2E9ED", borderRadius: 8, backgroundColor: shell.isNazgul ? shell.canvasWidgetBg : "#FFFFFF" }}>
         <div style={{ padding: "8px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid #E2E9ED" }}>
           <ProfitAndLossFilterSelect label="" value="Compact | 100%" width={130} />
@@ -15144,7 +15043,7 @@ function ProfitAndLossReportPage({ onBack }) {
           <div style={{ fontFamily: FONT, fontSize: 20, fontWeight: 600, lineHeight: "28px", color: "#2B3135" }}>Profit and Loss</div>
           <div style={{ marginTop: 4, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: "20px", color: "#607280" }}>{data.periodLabel}</div>
         </div>
-        <table ref={compareTableRef} style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+        <table className={compareMode ? "pnl-report-table--compare" : undefined} style={{ width: "100%", borderCollapse: compareMode ? "separate" : "collapse", tableLayout: "fixed" }}>
           <colgroup>
             <col style={{ width: compareMode ? "38%" : "72%" }} />
             {compareMode ? (
@@ -15160,8 +15059,7 @@ function ProfitAndLossReportPage({ onBack }) {
               <ProfitAndLossReportTableHeader
                 periodColumns={periodColumns}
                 varianceColumns={varianceColumns}
-                headerRowRef={compareHeaderRowRef}
-                hideDateRow={!!fixedCompareHeaderBounds}
+                sticky
               />
             ) : null}
             {compareMode ? (
@@ -16198,8 +16096,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.9.6",
-  b: "1.10.6",
+  a: "1.9.7",
+  b: "1.10.7",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
