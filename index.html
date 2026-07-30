@@ -9430,7 +9430,7 @@ function InboxHeaderButton({ active, onClick }) {
           padding: 4,
           border: "none",
           borderRadius: 6,
-          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -9465,7 +9465,7 @@ function TasksHeaderButton({ onClick, active = false }) {
           padding: 4,
           border: "none",
           borderRadius: 6,
-          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -9502,7 +9502,7 @@ function NotificationsHeaderButton({ onClick, active = false }) {
           padding: 4,
           border: "none",
           borderRadius: 6,
-          backgroundColor: active || hovered ? shell.headerIconHoverBg : "transparent",
+          backgroundColor: hovered ? shell.headerIconHoverBg : "transparent",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -18997,8 +18997,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.1",
-  b: "1.14.1",
+  a: "1.12.2",
+  b: "1.14.2",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
