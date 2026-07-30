@@ -5274,18 +5274,16 @@ const HEADER_UTILITY_AI_ACTIVE_ACCENT = "#236CFF";
 const HEADER_UTILITY_ICON_COLOR = "#21262A";
 // Recolor raster header utility glyphs in light mode.
 const HEADER_UTILITY_ICON_FILTER = "brightness(0) saturate(100%) invert(9%) sepia(8%) saturate(746%) hue-rotate(169deg) brightness(95%) contrast(91%)";
-const HEADER_UTILITY_ICON_ACTIVE_FILTER = "brightness(0) saturate(100%) invert(32%) sepia(42%) saturate(815%) hue-rotate(163deg) brightness(91%) contrast(91%)";
 
 function headerUtilityIconColor(active, shell, variant = "nav") {
   if (variant !== "header") return navIconColor(active, shell);
   if (shell.isNazgul) return shell.iconActive;
-  if (active) return BRAND_PRIMARY;
   return HEADER_UTILITY_ICON_COLOR;
 }
 
 function headerUtilityRasterFilter(active, shell, variant = "nav") {
   if (shell.isNazgul) return "brightness(0) invert(1)";
-  if (variant === "header") return active ? HEADER_UTILITY_ICON_ACTIVE_FILTER : HEADER_UTILITY_ICON_FILTER;
+  if (variant === "header") return HEADER_UTILITY_ICON_FILTER;
   return MONO_ICON_FILTER;
 }
 
@@ -19063,8 +19061,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.3",
-  b: "1.14.3",
+  a: "1.12.4",
+  b: "1.14.4",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
