@@ -443,11 +443,12 @@
   .customer-detail-field-input:focus.is-keyboard-focused{border-color:#D5DEE3;background:#FFFFFF}
   .customer-detail-field-input--title{font-size:16px;font-weight:500;height:32px;min-height:32px;padding:0 8px}
   .app-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-  .app-list-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:transparent;transition:background-color .1s ease}
-  .app-list-item--pinned-l0{position:relative;min-height:40px;box-sizing:border-box}
-  .app-list-item--pinned-l0.has-row-actions{padding-right:142px}
-  .app-list-item--pinned-l0 .app-list-row-actions{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin-left:0;width:132px;justify-content:flex-end}
+  .app-list-item{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:8px;background:transparent;transition:background-color .1s ease;box-sizing:border-box}
+  .app-list-item--pinned-l0{position:relative;min-height:32px}
+  .app-list-item--pinned-l0.has-row-actions{padding-right:44px}
+  .app-list-item--pinned-l0 .app-list-row-actions{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin-left:0;width:auto;justify-content:flex-end}
   .app-list-item:hover{background:rgba(22,88,122,0.08)}
+  .app-list-item--draggable{cursor:grab;touch-action:none}
   .app-list-grip{width:20px;height:20px;display:flex;align-items:center;justify-content:center;opacity:.4;flex-shrink:0}
   .app-list-grip svg{width:20px;height:20px}
   .app-list-l1-group .app-list-grip{opacity:1}
@@ -455,15 +456,17 @@
   .app-list-check img{width:20px;height:20px}
   .app-list-icon{width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:visible}
   .app-list-icon img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
-  .app-list-name{font-size:16px;font-weight:400;color:#2B3135;line-height:1.5}
+  .app-list-name{font-size:14px;font-weight:400;color:#2B3135;line-height:1.3}
   .app-list--single-app-icon .app-list-item{align-items:center}
   .app-list--single-app-icon .app-list-icon{flex-shrink:0}
   .app-list-row-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
-  .app-list-edit-btn{opacity:0;transition:opacity 150ms ease}
-  .app-list-item:hover .app-list-edit-btn,.app-list-item.is-editing-l1 .app-list-edit-btn{opacity:1}
   .app-list-item--l1{margin-left:28px}
   .app-list-l1-default-label{font-size:12px;font-weight:400;color:#6A737A;line-height:1.5;white-space:nowrap;flex-shrink:0;margin-left:auto}
   .app-list-l1-group{display:flex;flex-direction:column;gap:4px;padding:2px 0 8px}
+  .app-list--l1-bulk-customize .app-list-item--pinned-l0.is-bulk-l1-customize{background:transparent}
+  .app-list--l1-bulk-customize .app-list-item--pinned-l0.is-bulk-l1-customize:hover{background:transparent}
+  .app-list--l1-bulk-customize .app-list-item--pinned-l0 .app-list-grip{opacity:1}
+  .app-list--l1-bulk-customize .app-list-item--pinned-l0 .app-list-row-actions{display:none}
   .app-list-icon-btn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;border-radius:4px;color:#8A9499;cursor:pointer;padding:0;flex-shrink:0}
   .app-list-icon-btn:hover{background:rgba(22,88,122,0.08);color:#2B3135}
   .modal-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px;border-top:1px solid #e2e9ed;flex-shrink:0}
@@ -2476,11 +2479,13 @@ const getDefaultL1PagesForL0 = (l0Name) => {
 const resolveL1PagesForL0 = (l0Name, l1OrderByL0) => {
   const defaults = getDefaultL1PagesForL0(l0Name);
   const saved = l1OrderByL0 && l1OrderByL0[l0Name];
-  if (!Array.isArray(saved) || saved.length === 0) return defaults;
-  const defaultSet = new Set(defaults);
-  const merged = saved.filter((page) => defaultSet.has(page));
-  defaults.forEach((page) => { if (!saved.includes(page)) merged.push(page); });
-  return merged;
+  if (!Array.isArray(saved)) return defaults;
+  const seen = new Set();
+  return saved.filter((page) => {
+    if (!page || seen.has(page)) return false;
+    seen.add(page);
+    return true;
+  });
 };
 
 const reportsNavConfig = [
@@ -4709,12 +4714,18 @@ function SubItems({
     : items;
   const visibleItems = normalizedSearch && matchedItems.length > 0 ? matchedItems : items;
   const reorderEnabled = enableReorder && !normalizedSearch && !!l0Name;
+  const showEmptyDropTarget = reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && visibleItems.length === 0;
   useEffect(() => {
     if (contentRef.current) setHeight(effectiveOpen ? contentRef.current.scrollHeight : 0);
   }, [effectiveOpen, visibleItems]);
   return (
     <div style={{ overflow: "hidden", transition: `height 220ms cubic-bezier(0.4, 0, 0.2, 1)`, height: height + "px" }}>
       <div ref={contentRef} style={{ display: "flex", flexDirection: "column", gap: NAV_INLINE_EXPAND_ITEM_GAP, paddingTop: NAV_INLINE_EXPAND_TOP_INSET }}>
+        {showEmptyDropTarget ? (
+          <div aria-hidden="true" style={{ position: "relative", minHeight: NAV_ROW_MIN_H, marginLeft: rowMarginH, marginRight: rowMarginH }}>
+            <div style={{ position: "absolute", left: 10, right: 10, top: "50%", borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
+          </div>
+        ) : null}
         {visibleItems.map((item, index) => {
           const resultKey = searchKeyPrefix ? (searchKeyPrefix + "::" + item) : "";
           return (
@@ -4741,8 +4752,8 @@ function SubItems({
               }}
               isReorderDragging={reorderEnabled && l1DragL0 === l0Name && l1DragItem === item}
               isReorderHolding={reorderEnabled && l1DragHoldL0 === l0Name && l1DragHoldItem === item}
-              showReorderDropBefore={reorderEnabled && l1DragL0 === l0Name && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === index}
-              showReorderDropAfter={reorderEnabled && l1DragL0 === l0Name && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === visibleItems.length && index === visibleItems.length - 1}
+              showReorderDropBefore={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === index}
+              showReorderDropAfter={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === visibleItems.length && index === visibleItems.length - 1}
               onReorderPointerDown={reorderEnabled && typeof onStartL1Drag === "function" ? (event) => onStartL1Drag(event, l0Name, item) : null}
             />
           );
@@ -5713,6 +5724,14 @@ function HomeCustomizeIcon() {
         opacity: shell.isNazgul ? 0.9 : 1,
       }}
     />
+  );
+}
+
+function ModalEditIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M17.3 2.3a1 1 0 0 1 1.4 0l3 3a1 1 0 0 1 0 1.4l-12 12a1 1 0 0 1-.7.3H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 .3-.7l12-12ZM6 18h2.59L18 8.59 15.41 6 6 15.41V18ZM19 7.41L16.59 5 18 3.59 20.41 6 19 7.41Z" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -7137,7 +7156,7 @@ function BookmarksEditorSection({ bookmarkItems, onToggleBookmark }) {
         <span className="app-list-grip" aria-hidden="true">
           <svg viewBox="0 0 16 16" fill="#8a9499"><circle cx="5.5" cy="3" r="1.3"/><circle cx="10.5" cy="3" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="13" r="1.3"/><circle cx="10.5" cy="13" r="1.3"/></svg>
         </span>
-        <span className="app-list-name" style={{ fontSize: 14 }}>{renderHighlightedText(page, query)}</span>
+        <span className="app-list-name">{renderHighlightedText(page, query)}</span>
         <span aria-hidden="true" style={{ marginLeft: "auto", flexShrink: 0, width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", color: bookmarked ? "#16587A" : "#8A9499" }}>
           <BookmarkToggleIcon filled={bookmarked} />
         </span>
@@ -7407,6 +7426,64 @@ function NavRowPinTrailingControl({ pinned, label, onToggle }) {
   );
 }
 
+const MODAL_DRAG_GHOST_SCALE = 0.8;
+const MODAL_DRAG_EDGE_SCROLL_SIZE = 56;
+const MODAL_DRAG_EDGE_SCROLL_MAX_STEP = 13;
+
+function tickModalDragEdgeScroll(clientY, scrollEl) {
+  if (!scrollEl) return;
+  const rect = scrollEl.getBoundingClientRect();
+  const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+  if (maxScroll <= 0) return;
+  const zone = MODAL_DRAG_EDGE_SCROLL_SIZE;
+  if (clientY >= rect.bottom - zone) {
+    const dist = Math.max(0, rect.bottom - clientY);
+    const intensity = 1 - Math.min(dist, zone) / zone;
+    scrollEl.scrollTop = Math.min(maxScroll, scrollEl.scrollTop + Math.max(1, Math.ceil(MODAL_DRAG_EDGE_SCROLL_MAX_STEP * intensity)));
+    return;
+  }
+  if (clientY <= rect.top + zone) {
+    const dist = Math.max(0, clientY - rect.top);
+    const intensity = 1 - Math.min(dist, zone) / zone;
+    scrollEl.scrollTop = Math.max(0, scrollEl.scrollTop - Math.max(1, Math.ceil(MODAL_DRAG_EDGE_SCROLL_MAX_STEP * intensity)));
+  }
+}
+
+function ModalListDragGhost({ ghost, gripIcon }) {
+  if (!ghost || typeof ReactDOM.createPortal !== "function") return null;
+  return ReactDOM.createPortal(
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        left: ghost.x,
+        top: ghost.y,
+        width: ghost.width,
+        opacity: 0.4,
+        transform: "scale(" + MODAL_DRAG_GHOST_SCALE + ")",
+        transformOrigin: "left top",
+        pointerEvents: "none",
+        zIndex: 20000,
+      }}
+    >
+      {ghost.kind === "l0" ? (
+        <div className="app-list-item app-list-item--pinned-l0" style={{ width: "100%", boxSizing: "border-box" }}>
+          <span className="app-list-grip" aria-hidden="true" style={{ opacity: 1 }}>{gripIcon}</span>
+          <span className="app-list-icon">{ghost.iconNode}</span>
+          <span className="app-list-name" style={{ flex: 1, minWidth: 0 }}>{ghost.name}</span>
+        </div>
+      ) : (
+        <div className="app-list-item app-list-item--l1" style={{ width: "100%", boxSizing: "border-box", marginLeft: 0 }}>
+          <span className="app-list-grip" aria-hidden="true">{gripIcon}</span>
+          <span className="app-list-name" style={{ flex: 1, minWidth: 0 }}>{ghost.page}</span>
+          {ghost.showDefaultLabel ? <span className="app-list-l1-default-label">Default page</span> : null}
+        </div>
+      )}
+    </div>,
+    document.body
+  );
+}
+
 // Pinned-apps editor (Customize modal): drag to reorder within and between pinned
 // and More apps. Dropping into pinned pins the app; dropping into More apps unpins it.
 function PinnedAppsEditor({
@@ -7419,6 +7496,9 @@ function PinnedAppsEditor({
   onSaveL1Order = null,
   onRestoreL1OrderForL0 = null,
   showPinButton = true,
+  bulkL1Customize = false,
+  onBulkL1CustomizeChange = null,
+  scrollContainerRef = null,
 }) {
   const shell = useShell();
   const byName = React.useMemo(() => Object.fromEntries(apps.map((a) => [a.name, a])), [apps]);
@@ -7431,11 +7511,74 @@ function PinnedAppsEditor({
   const [draftL1Order, setDraftL1Order] = useState([]);
   const [l1DragPage, setL1DragPage] = useState(null);
   const [l1DropIndex, setL1DropIndex] = useState(null);
+  const [l1DragL0, setL1DragL0] = useState(null);
+  const [bulkL1Orders, setBulkL1Orders] = useState({});
+  const [bulkL1Drag, setBulkL1Drag] = useState(null);
+  const [bulkL1DropTarget, setBulkL1DropTarget] = useState(null);
+  const [dragGhost, setDragGhost] = useState(null);
   const rowsRef = React.useRef(new Map());
   const l1RowsRef = React.useRef(new Map());
   const l0SectionRef = React.useRef(new Map());
+  const dragGhostOffsetRef = React.useRef({ offsetX: 0, offsetY: 0 });
+  const dragPointerYRef = React.useRef(0);
+  const stopEdgeScrollRef = React.useRef(null);
   const canReorder = typeof onReorder === "function";
   const canEditL1 = typeof getL1PagesForL0 === "function" && typeof onSaveL1Order === "function";
+
+  const stopDragEdgeScroll = () => {
+    if (stopEdgeScrollRef.current) {
+      stopEdgeScrollRef.current();
+      stopEdgeScrollRef.current = null;
+    }
+  };
+  const startDragEdgeScroll = () => {
+    stopDragEdgeScroll();
+    const scrollEl = scrollContainerRef && scrollContainerRef.current;
+    if (!scrollEl) return;
+    let rafId = null;
+    const tick = () => {
+      tickModalDragEdgeScroll(dragPointerYRef.current, scrollEl);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    stopEdgeScrollRef.current = () => cancelAnimationFrame(rafId);
+  };
+
+  const beginModalListDrag = () => {
+    document.body.classList.add("app-dragging");
+    document.body.style.userSelect = "none";
+  };
+  const endModalListDrag = () => {
+    stopDragEdgeScroll();
+    document.body.classList.remove("app-dragging");
+    document.body.style.userSelect = "";
+    document.body.style.cursor = "";
+  };
+  const initGhostFromRow = (rowEl, clientX, clientY, ghostBase) => {
+    const rect = rowEl.getBoundingClientRect();
+    const offsetX = clientX - rect.left;
+    const offsetY = clientY - rect.top;
+    dragGhostOffsetRef.current = { offsetX, offsetY };
+    return {
+      ...ghostBase,
+      width: rect.width,
+      x: clientX - offsetX * MODAL_DRAG_GHOST_SCALE,
+      y: clientY - offsetY * MODAL_DRAG_GHOST_SCALE,
+    };
+  };
+  const updateGhostPosition = (clientX, clientY) => {
+    setDragGhost((prev) => {
+      if (!prev) return null;
+      const { offsetX, offsetY } = dragGhostOffsetRef.current;
+      return {
+        ...prev,
+        x: clientX - offsetX * MODAL_DRAG_GHOST_SCALE,
+        y: clientY - offsetY * MODAL_DRAG_GHOST_SCALE,
+      };
+    });
+  };
+
+  useEffect(() => () => endModalListDrag(), []);
 
   const pinIcon = (isPinned) => <PinToggleIcon filled={isPinned} />;
   const gripIcon = (
@@ -7447,12 +7590,53 @@ function PinnedAppsEditor({
     </div>
   );
 
+  const l1RowKey = (l0Name, page) => l0Name + "::" + page;
+
   const cancelL1Edit = React.useCallback(() => {
     setEditingL0(null);
     setDraftL1Order([]);
     setL1DragPage(null);
     setL1DropIndex(null);
+    setL1DragL0(null);
   }, []);
+
+  const cancelBulkL1Customize = React.useCallback(() => {
+    setBulkL1Orders({});
+    setBulkL1Drag(null);
+    setBulkL1DropTarget(null);
+    if (typeof onBulkL1CustomizeChange === "function") onBulkL1CustomizeChange(false);
+  }, [onBulkL1CustomizeChange]);
+
+  useEffect(() => {
+    if (!bulkL1Customize) {
+      setBulkL1Orders({});
+      setBulkL1Drag(null);
+      setBulkL1DropTarget(null);
+      setDragGhost(null);
+      endModalListDrag();
+      return;
+    }
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelBulkL1Customize();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [bulkL1Customize, cancelBulkL1Customize]);
+
+  useEffect(() => {
+    if (!bulkL1Customize || !canEditL1) return;
+    const orders = {};
+    apps.forEach((app) => {
+      const pages = getL1PagesForL0(app.name);
+      if (pages.length) orders[app.name] = pages.slice();
+    });
+    setBulkL1Orders(orders);
+    cancelL1Edit();
+  }, [bulkL1Customize, apps, canEditL1, getL1PagesForL0, cancelL1Edit]);
 
   const l1OrderMatchesDefault = React.useCallback((l0Name, order) => {
     if (typeof getDefaultL1PagesForL0 !== "function") return true;
@@ -7462,7 +7646,7 @@ function PinnedAppsEditor({
   }, [getDefaultL1PagesForL0]);
 
   const startL1Edit = (appName) => {
-    if (!canEditL1) return;
+    if (!canEditL1 || bulkL1Customize) return;
     const pages = getL1PagesForL0(appName);
     if (!pages || pages.length === 0) return;
     setEditingL0(appName);
@@ -7540,26 +7724,40 @@ function PinnedAppsEditor({
     onReorder(pinnedOrder, unpinnedOrder);
   };
 
-  const onPointerDownGrip = (e, name) => {
-    if (!canReorder || editingL0) return;
+  const onPointerDownL0Row = (e, app) => {
+    if (!canReorder) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest(".app-list-icon-btn") || e.target.closest("button")) return;
     e.preventDefault();
     e.stopPropagation();
+    const name = app.name;
     const fromPinned = pinnedSet.has(name);
     setDragName(name);
     setDropTarget({
       section: fromPinned ? "pinned" : "unpinned",
       index: fromPinned ? pinned.findIndex((p) => p.name === name) : unpinned.findIndex((p) => p.name === name),
     });
-    const prevCursor = document.body.style.cursor;
-    const prevUserSelect = document.body.style.userSelect;
-    document.body.style.cursor = "grabbing";
-    document.body.style.userSelect = "none";
-    const move = (ev) => setDropTarget(computeDropTarget(ev.clientY));
+    const rowEl = rowsRef.current.get(name);
+    if (rowEl) {
+      setDragGhost(initGhostFromRow(rowEl, e.clientX, e.clientY, {
+        kind: "l0",
+        name: app.name,
+        iconNode: app.iconNode,
+      }));
+    }
+    beginModalListDrag();
+    startDragEdgeScroll();
+    dragPointerYRef.current = e.clientY;
+    const move = (ev) => {
+      dragPointerYRef.current = ev.clientY;
+      setDropTarget(computeDropTarget(ev.clientY));
+      updateGhostPosition(ev.clientX, ev.clientY);
+    };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      document.body.style.cursor = prevCursor;
-      document.body.style.userSelect = prevUserSelect;
+      endModalListDrag();
+      setDragGhost(null);
       setDropTarget((target) => {
         applyDrop(name, target);
         return null;
@@ -7570,72 +7768,132 @@ function PinnedAppsEditor({
     window.addEventListener("pointerup", up);
   };
 
-  const computeL1DropIndex = (clientY) => {
-    for (let i = 0; i < draftL1Order.length; i++) {
-      const page = draftL1Order[i];
-      const el = l1RowsRef.current.get(page);
+  const findL0SectionAtPointer = (clientX, clientY) => {
+    let match = null;
+    l0SectionRef.current.forEach((el, name) => {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) match = name;
+    });
+    return match;
+  };
+
+  const computeBulkL1DropTarget = (clientX, clientY, fallbackL0) => {
+    const l0Name = findL0SectionAtPointer(clientX, clientY) || fallbackL0;
+    if (!l0Name) return null;
+    const pages = bulkL1Orders[l0Name] || [];
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const el = l1RowsRef.current.get(l1RowKey(l0Name, page));
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) return { l0Name, index: i };
+    }
+    return { l0Name, index: pages.length };
+  };
+
+  const moveBulkL1Page = (fromL0, page, toL0, dropIndex) => {
+    if (!fromL0 || !toL0 || !page) return;
+    setBulkL1Orders((prev) => {
+      if (fromL0 === toL0) {
+        const list = (prev[fromL0] || []).slice();
+        const from = list.indexOf(page);
+        if (from === -1) return prev;
+        list.splice(from, 1);
+        let target = dropIndex;
+        if (from < target) target -= 1;
+        list.splice(Math.max(0, Math.min(target, list.length)), 0, page);
+        if (canEditL1) onSaveL1Order(fromL0, list);
+        return { ...prev, [fromL0]: list };
+      }
+      const next = { ...prev };
+      const fromList = (next[fromL0] || []).filter((item) => item !== page);
+      const toList = (next[toL0] || []).filter((item) => item !== page);
+      const target = Math.max(0, Math.min(dropIndex, toList.length));
+      toList.splice(target, 0, page);
+      next[fromL0] = fromList;
+      next[toL0] = toList;
+      if (canEditL1) {
+        onSaveL1Order(fromL0, fromList);
+        onSaveL1Order(toL0, toList);
+      }
+      return next;
+    });
+  };
+
+  const computeL1DropIndex = (clientY, l0Name, pages) => {
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const el = l1RowsRef.current.get(l1RowKey(l0Name, page));
       if (!el) continue;
       const r = el.getBoundingClientRect();
       if (clientY < r.top + r.height / 2) return i;
     }
-    return draftL1Order.length;
+    return pages.length;
   };
 
-  const onPointerDownL1Grip = (e, page) => {
-    if (!editingL0) return;
-    const editingApp = editingL0;
+  const onPointerDownL1Row = (e, page, l0Name) => {
+    if (!bulkL1Customize) return;
+    if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    setL1DragPage(page);
-    setL1DropIndex(draftL1Order.indexOf(page));
-    const prevCursor = document.body.style.cursor;
-    const prevUserSelect = document.body.style.userSelect;
-    document.body.style.cursor = "grabbing";
-    document.body.style.userSelect = "none";
-    const move = (ev) => setL1DropIndex(computeL1DropIndex(ev.clientY));
+    const pages = bulkL1Orders[l0Name] || [];
+    setBulkL1Drag({ l0Name, page });
+    setBulkL1DropTarget({ l0Name, index: pages.indexOf(page) });
+    const rowEl = l1RowsRef.current.get(l1RowKey(l0Name, page));
+    if (rowEl) {
+      setDragGhost(initGhostFromRow(rowEl, e.clientX, e.clientY, {
+        kind: "l1",
+        page,
+        showDefaultLabel: pages.indexOf(page) === 0,
+      }));
+    }
+    beginModalListDrag();
+    startDragEdgeScroll();
+    dragPointerYRef.current = e.clientY;
+    const move = (ev) => {
+      dragPointerYRef.current = ev.clientY;
+      setBulkL1DropTarget(computeBulkL1DropTarget(ev.clientX, ev.clientY, l0Name));
+      updateGhostPosition(ev.clientX, ev.clientY);
+    };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      document.body.style.cursor = prevCursor;
-      document.body.style.userSelect = prevUserSelect;
-      setL1DropIndex((targetIndex) => {
-        setDraftL1Order((prev) => {
-          const from = prev.indexOf(page);
-          if (from === -1 || targetIndex == null) return prev;
-          let idx = targetIndex;
-          const next = prev.slice();
-          next.splice(from, 1);
-          if (from < idx) idx -= 1;
-          next.splice(Math.max(0, Math.min(idx, next.length)), 0, page);
-          if (canEditL1) onSaveL1Order(editingApp, next);
-          return next;
-        });
+      endModalListDrag();
+      setDragGhost(null);
+      setBulkL1DropTarget((target) => {
+        if (target) moveBulkL1Page(l0Name, page, target.l0Name, target.index);
         return null;
       });
-      setL1DragPage(null);
+      setBulkL1Drag(null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
 
-  const renderL1Editor = (appName) => {
-    if (editingL0 !== appName) return null;
+  const renderL1Editor = (appName, opts = {}) => {
+    const bulkMode = !!opts.bulkMode;
+    const pages = bulkMode ? (bulkL1Orders[appName] || []) : (editingL0 === appName ? draftL1Order : []);
+    if (!bulkMode && editingL0 !== appName) return null;
+    const draggingPage = bulkMode ? bulkL1Drag?.page : l1DragPage;
+    const draggingL0 = bulkMode ? bulkL1Drag?.l0Name : l1DragL0;
+    const dropTarget = bulkMode ? bulkL1DropTarget : (l1DropIndex == null ? null : { l0Name: appName, index: l1DropIndex });
+    const showEmptyDrop = bulkMode && !pages.length && bulkL1Drag && dropTarget && dropTarget.l0Name === appName;
+    const canDragL1 = bulkMode || editingL0 === appName;
+    if (!pages.length && !showEmptyDrop) return null;
     return (
       <div className="app-list-l1-group">
-        {draftL1Order.map((page, i) => (
+        {showEmptyDrop ? <DropLine /> : null}
+        {pages.map((page, i) => (
           <React.Fragment key={appName + ":l1:" + page}>
-            {l1DragPage && l1DropIndex === i ? <DropLine /> : null}
+            {draggingPage && dropTarget && dropTarget.l0Name === appName && dropTarget.index === i ? <DropLine /> : null}
             <div
-              ref={(el) => { if (el) l1RowsRef.current.set(page, el); else l1RowsRef.current.delete(page); }}
-              className="app-list-item app-list-item--l1"
-              style={{ opacity: l1DragPage === page ? 0.4 : 1 }}
+              ref={(el) => { const key = l1RowKey(appName, page); if (el) l1RowsRef.current.set(key, el); else l1RowsRef.current.delete(key); }}
+              className={"app-list-item app-list-item--l1" + (canDragL1 ? " app-list-item--draggable" : "")}
+              onPointerDown={canDragL1 ? (e) => onPointerDownL1Row(e, page, appName) : undefined}
+              style={{ opacity: draggingPage === page && draggingL0 === appName ? 0.4 : 1 }}
             >
-              <span
-                className="app-list-grip"
-                aria-hidden="true"
-                onPointerDown={(e) => onPointerDownL1Grip(e, page)}
-                style={{ cursor: l1DragPage ? "grabbing" : "grab", touchAction: "none" }}
-              >
+              <span className="app-list-grip" aria-hidden="true">
                 {gripIcon}
               </span>
               <span className="app-list-name" style={{ flex: 1, minWidth: 0 }}>{page}</span>
@@ -7643,7 +7901,7 @@ function PinnedAppsEditor({
             </div>
           </React.Fragment>
         ))}
-        {l1DragPage && l1DropIndex === draftL1Order.length ? <DropLine /> : null}
+        {draggingPage && dropTarget && dropTarget.l0Name === appName && dropTarget.index === pages.length ? <DropLine /> : null}
       </div>
     );
   };
@@ -7651,9 +7909,9 @@ function PinnedAppsEditor({
   const renderRow = (app, opts) => {
     const isPinned = !!opts.pinned;
     const isDragging = dragName === app.name;
-    const isEditing = editingL0 === app.name;
-    const canShowEdit = canEditL1 && (!editingL0 || isEditing) && getL1PagesForL0(app.name).length > 0;
-    const hasRowActions = canShowEdit || (showPinButton && typeof onToggle === "function");
+    const showL1List = bulkL1Customize;
+    const canDragL0 = canReorder;
+    const hasRowActions = showPinButton && typeof onToggle === "function";
     return (
       <div
         key={app.name}
@@ -7661,14 +7919,14 @@ function PinnedAppsEditor({
       >
         <div
           ref={(el) => { if (el) rowsRef.current.set(app.name, el); else rowsRef.current.delete(app.name); }}
-          className={"app-list-item app-list-item--pinned-l0" + (isEditing ? " is-editing-l1" : "") + (hasRowActions ? " has-row-actions" : "")}
+          className={"app-list-item app-list-item--pinned-l0" + (bulkL1Customize ? " is-bulk-l1-customize" : "") + (hasRowActions ? " has-row-actions" : "") + (canDragL0 ? " app-list-item--draggable" : "")}
+          onPointerDown={canDragL0 ? (e) => onPointerDownL0Row(e, app) : undefined}
           style={{ width: "100%", opacity: isDragging ? 0.4 : 1 }}
         >
           <span
             className="app-list-grip"
             aria-hidden="true"
-            onPointerDown={canReorder && !editingL0 ? (e) => onPointerDownGrip(e, app.name) : undefined}
-            style={{ cursor: (canReorder && !editingL0) ? (dragName ? "grabbing" : "grab") : "default", touchAction: "none", opacity: (canReorder && !editingL0) ? 1 : 0.35, pointerEvents: isEditing ? "none" : "auto" }}
+            style={{ opacity: canDragL0 || bulkL1Customize ? 1 : 0.35, pointerEvents: "none" }}
           >
             {gripIcon}
           </span>
@@ -7676,100 +7934,56 @@ function PinnedAppsEditor({
           <span className="app-list-name" style={{ flex: 1, minWidth: 0 }}>{app.name}</span>
           {hasRowActions ? (
             <div className="app-list-row-actions">
-              {isEditing ? (
-                <React.Fragment>
-                  <button
-                    type="button"
-                    className="btn-tertiary"
-                    disabled={l1OrderMatchesDefault(app.name, draftL1Order)}
-                    onClick={(e) => { e.stopPropagation(); restoreL1Edit(); }}
-                    style={{
-                      flexShrink: 0,
-                      whiteSpace: "nowrap",
-                      opacity: l1OrderMatchesDefault(app.name, draftL1Order) ? 0.45 : 1,
-                      cursor: l1OrderMatchesDefault(app.name, draftL1Order) ? "default" : "pointer",
-                    }}
-                  >
-                    Restore
-                  </button>
-                  <button type="button" className="btn-modal-secondary-sm" onClick={(e) => { e.stopPropagation(); closeL1Edit(); }}>
-                    Done
-                  </button>
-                </React.Fragment>
-              ) : (
-                <React.Fragment>
-                  {canShowEdit ? (
-                    <button
-                      type="button"
-                      className="app-list-edit-btn"
-                      aria-label={"Edit pages in " + app.name}
-                      onClick={(e) => { e.stopPropagation(); startL1Edit(app.name); }}
-                      style={{
-                        flexShrink: 0,
-                        border: "none",
-                        background: "transparent",
-                        color: shell.isNazgul ? "#7cbcff" : "#16587A",
-                        fontFamily: FONT,
-                        fontSize: 12,
-                        fontWeight: 400,
-                        lineHeight: 1.3,
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      Edit
-                    </button>
-                  ) : null}
-                  {showPinButton && typeof onToggle === "function" ? (
-                    <Tooltip
-                      label={isPinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED}
-                      enabled={true}
-                      placement="left"
-                      offsetX={8}
-                      showDelayMs={NAV_PIN_HINT_TOOLTIP_DELAY_MS}
-                    >
-                      <button
-                        type="button"
-                        className="app-list-icon-btn"
-                        onClick={(e) => { e.stopPropagation(); onToggle(app.name); }}
-                        aria-pressed={isPinned}
-                        aria-label={(isPinned ? "Unpin " : "Pin ") + app.name}
-                        style={{ color: isPinned ? "#16587A" : undefined }}
-                      >
-                        {pinIcon(isPinned)}
-                      </button>
-                    </Tooltip>
-                  ) : null}
-                </React.Fragment>
-              )}
+              <Tooltip
+                label={isPinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED}
+                enabled={true}
+                placement="left"
+                offsetX={8}
+                showDelayMs={NAV_PIN_HINT_TOOLTIP_DELAY_MS}
+              >
+                <button
+                  type="button"
+                  className="app-list-icon-btn"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation(); onToggle(app.name); }}
+                  aria-pressed={isPinned}
+                  aria-label={(isPinned ? "Unpin " : "Pin ") + app.name}
+                  style={{ color: isPinned ? "#16587A" : undefined }}
+                >
+                  {pinIcon(isPinned)}
+                </button>
+              </Tooltip>
             </div>
           ) : null}
         </div>
-        {renderL1Editor(app.name)}
+        {showL1List ? renderL1Editor(app.name, { bulkMode: bulkL1Customize }) : null}
       </div>
     );
   };
 
   return (
-    <div className="app-list app-list--single-app-icon" style={{ marginTop: 0 }}>
-      {pinned.map((app, i) => (
-        <React.Fragment key={"pin-frag:" + app.name}>
-          {dragName && dropTarget && dropTarget.section === "pinned" && dropTarget.index === i ? <DropLine /> : null}
-          {renderRow(app, { pinned: true })}
-        </React.Fragment>
-      ))}
-      {dragName && dropTarget && dropTarget.section === "pinned" && dropTarget.index === pinned.length ? <DropLine /> : null}
-      {unpinned.length > 0 && showPinButton ? (
-        <div className="section-title" style={{ padding: "12px 10px 4px" }}>More apps</div>
-      ) : null}
-      {unpinned.map((app, i) => (
-        <React.Fragment key={"more-frag:" + app.name}>
-          {dragName && dropTarget && dropTarget.section === "unpinned" && dropTarget.index === i ? <DropLine /> : null}
-          {renderRow(app, { pinned: false })}
-        </React.Fragment>
-      ))}
-      {dragName && dropTarget && dropTarget.section === "unpinned" && dropTarget.index === unpinned.length ? <DropLine /> : null}
-    </div>
+    <React.Fragment>
+      <div className={"app-list app-list--single-app-icon" + (bulkL1Customize ? " app-list--l1-bulk-customize" : "")} style={{ marginTop: 0 }}>
+        {pinned.map((app, i) => (
+          <React.Fragment key={"pin-frag:" + app.name}>
+            {dragName && dropTarget && dropTarget.section === "pinned" && dropTarget.index === i ? <DropLine /> : null}
+            {renderRow(app, { pinned: true })}
+          </React.Fragment>
+        ))}
+        {dragName && dropTarget && dropTarget.section === "pinned" && dropTarget.index === pinned.length ? <DropLine /> : null}
+        {unpinned.length > 0 && showPinButton ? (
+          <div className="section-title" style={{ padding: "12px 10px 4px" }}>More apps</div>
+        ) : null}
+        {unpinned.map((app, i) => (
+          <React.Fragment key={"more-frag:" + app.name}>
+            {dragName && dropTarget && dropTarget.section === "unpinned" && dropTarget.index === i ? <DropLine /> : null}
+            {renderRow(app, { pinned: false })}
+          </React.Fragment>
+        ))}
+        {dragName && dropTarget && dropTarget.section === "unpinned" && dropTarget.index === unpinned.length ? <DropLine /> : null}
+      </div>
+      <ModalListDragGhost ghost={dragGhost} gripIcon={gripIcon} />
+    </React.Fragment>
   );
 }
 
@@ -8543,8 +8757,15 @@ function CustomizeModal({
   const [customPresence, setCustomPresence] = useState("#228B07");
   const [customNotify, setCustomNotify] = useState("#E8554E");
   const [windowGradient, setWindowGradient] = useState(false);
+  const [l1BulkCustomize, setL1BulkCustomize] = useState(false);
+  const canEditL1Pages = typeof getL1PagesForL0 === "function" && typeof onSaveL1Order === "function";
+
+  React.useEffect(() => {
+    if (!open) setL1BulkCustomize(false);
+  }, [open]);
 
   const restoreDefaults = () => {
+    setL1BulkCustomize(false);
     setModalTab("navigation");
     const defaultShortcuts = { ...DEFAULT_KB_SHORTCUTS };
     if (typeof onKeyboardShortcutsChange === "function") onKeyboardShortcutsChange(defaultShortcuts);
@@ -8565,6 +8786,7 @@ function CustomizeModal({
   };
 
   const modalShellRef = useRef(null);
+  const modalContentRef = useRef(null);
   const [lockedModalMinHeight, setLockedModalMinHeight] = useState(null);
 
   useLayoutEffect(() => {
@@ -8754,7 +8976,27 @@ function CustomizeModal({
       ) : null}
       {showPinnedApps ? (
         <div>
-          <div className="section-title section-title--sticky">Pinned</div>
+          <div className="section-title section-title--sticky" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <span>Pinned</span>
+            {canEditL1Pages ? (
+              <button
+                type="button"
+                className="btn-modal-secondary-sm"
+                onClick={() => {
+                  if (l1BulkCustomize) setL1BulkCustomize(false);
+                  else setL1BulkCustomize(true);
+                }}
+                style={{ flexShrink: 0, gap: 6 }}
+              >
+                {l1BulkCustomize ? "Done" : (
+                  <React.Fragment>
+                    <ModalEditIcon />
+                    Edit
+                  </React.Fragment>
+                )}
+              </button>
+            ) : null}
+          </div>
           <PinnedAppsEditor
             apps={pinnedAppList}
             pinnedNames={pinnedNavApps}
@@ -8764,6 +9006,9 @@ function CustomizeModal({
             getDefaultL1PagesForL0={getDefaultL1PagesForL0}
             onSaveL1Order={onSaveL1Order}
             onRestoreL1OrderForL0={onRestoreL1OrderForL0}
+            bulkL1Customize={l1BulkCustomize}
+            onBulkL1CustomizeChange={setL1BulkCustomize}
+            scrollContainerRef={modalContentRef}
           />
         </div>
       ) : null}
@@ -8780,6 +9025,7 @@ function CustomizeModal({
             getDefaultL1PagesForL0={getDefaultL1PagesForL0}
             onSaveL1Order={onSaveL1Order}
             onRestoreL1OrderForL0={onRestoreL1OrderForL0}
+            scrollContainerRef={modalContentRef}
           />
         </div>
       ) : null}
@@ -8902,6 +9148,7 @@ function CustomizeModal({
           </div>
           <div
             className="modal-content"
+            ref={modalContentRef}
             style={(modalTab === "bookmarks" || modalTab === "keyboard") ? { display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden" } : undefined}
           >
             {modalTab === "keyboard" ? (
@@ -19151,8 +19398,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.8",
-  b: "1.14.8",
+  a: "1.12.9",
+  b: "1.14.9",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -19346,6 +19593,10 @@ function App({ conceptId = "a" }) {
   const l1RowRegistryRef = React.useRef(new Map());
   const l1DragStateRef = React.useRef(null);
   const l1DragHoldTimerRef = React.useRef(null);
+  const l1DragExpandTimerRef = React.useRef(null);
+  const l1DragHoverL0Ref = React.useRef(null);
+  const l1DragAutoOpenedL0sRef = React.useRef(new Set());
+  const l1DragInitiallyOpenL0sRef = React.useRef(new Set());
   const l1DragConsumedClickRef = React.useRef(false);
   const [appDragName, setAppDragName] = useState(null);
   const [appDragHoldName, setAppDragHoldName] = useState(null);
@@ -21444,6 +21695,7 @@ function App({ conceptId = "a" }) {
   const APP_DRAG_THRESHOLD_PX = 6;
   const APP_DRAG_GHOST_SCALE = 0.8;
   const NAV_L0_DRAG_HOLD_MS = 150;
+  const NAV_L1_DRAG_EXPAND_DELAY_MS = 350;
   const isPointInRect = (x, y, rect) => (
     x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
   );
@@ -21602,31 +21854,110 @@ function App({ conceptId = "a" }) {
     if (el) l1RowRegistryRef.current.set(key, { el, index, l0Name, itemName });
     else l1RowRegistryRef.current.delete(key);
   }, []);
-  const computeL1DropTargetFromY = (clientY, l0Name) => {
+  const isAppL0Expanded = (l0Name) => (
+    allowMultipleOpenInB ? !!openAppsByName[l0Name] : openApp === l0Name
+  );
+  const expandAppL0ForL1Drag = (l0Name) => {
+    if (!l0Name || isAppL0Expanded(l0Name)) return;
+    if (allowMultipleOpenInB) {
+      setOpenAppsByName((prev) => ({ ...prev, [l0Name]: true }));
+    } else {
+      setOpenApp(l0Name);
+      setOpenAppsByName({});
+      setOpenPlatformSections({});
+    }
+    l1DragAutoOpenedL0sRef.current.add(l0Name);
+  };
+  const collapseAppL0ForL1Drag = (l0Name) => {
+    if (!l0Name || l1DragInitiallyOpenL0sRef.current.has(l0Name)) return;
+    if (allowMultipleOpenInB) {
+      setOpenAppsByName((prev) => ({ ...prev, [l0Name]: false }));
+    } else {
+      setOpenApp((prev) => (prev === l0Name ? null : prev));
+    }
+    l1DragAutoOpenedL0sRef.current.delete(l0Name);
+  };
+  const snapshotInitiallyOpenAppL0s = () => {
+    const openSet = new Set();
+    APP_L0_NAMES.forEach((name) => {
+      if (isAppL0Expanded(name)) openSet.add(name);
+    });
+    l1DragInitiallyOpenL0sRef.current = openSet;
+    l1DragAutoOpenedL0sRef.current = new Set();
+  };
+  const findAppL0AtPointer = (clientX, clientY) => {
+    let match = null;
+    appRowRegistryRef.current.forEach((entry, name) => {
+      if (!entry?.el || name === "Reports") return;
+      const rect = entry.el.getBoundingClientRect();
+      if (isPointInRect(clientX, clientY, rect)) match = name;
+    });
+    return match;
+  };
+  const clearL1DragHoverExpandTimer = () => {
+    clearTimeout(l1DragExpandTimerRef.current);
+    l1DragExpandTimerRef.current = null;
+  };
+  const updateL1DragHoverL0 = (hoveredL0) => {
+    if (hoveredL0 === l1DragHoverL0Ref.current) return;
+    const previousL0 = l1DragHoverL0Ref.current;
+    if (previousL0) collapseAppL0ForL1Drag(previousL0);
+    l1DragHoverL0Ref.current = hoveredL0;
+    clearL1DragHoverExpandTimer();
+    if (!hoveredL0) return;
+    l1DragExpandTimerRef.current = setTimeout(() => {
+      l1DragExpandTimerRef.current = null;
+      if (l1DragHoverL0Ref.current !== hoveredL0) return;
+      expandAppL0ForL1Drag(hoveredL0);
+    }, NAV_L1_DRAG_EXPAND_DELAY_MS);
+  };
+  const cleanupL1DragHoverExpand = (keepOpenL0 = null) => {
+    clearL1DragHoverExpandTimer();
+    l1DragAutoOpenedL0sRef.current.forEach((name) => {
+      if (name !== keepOpenL0) collapseAppL0ForL1Drag(name);
+    });
+    l1DragHoverL0Ref.current = null;
+    l1DragAutoOpenedL0sRef.current = new Set();
+    l1DragInitiallyOpenL0sRef.current = new Set();
+  };
+  const computeL1DropTargetFromPointer = (clientX, clientY, fallbackL0) => {
+    const l0Name = findAppL0AtPointer(clientX, clientY) || fallbackL0;
+    if (!l0Name) return null;
     const rows = [...l1RowRegistryRef.current.values()]
       .filter((row) => row.l0Name === l0Name)
       .sort((a, b) => a.index - b.index);
-    if (!rows.length) return null;
+    if (!rows.length) return { l0Name, index: 0 };
     for (let i = 0; i < rows.length; i++) {
       const rect = rows[i].el.getBoundingClientRect();
       if (clientY < rect.top + rect.height / 2) return { l0Name, index: i };
     }
     return { l0Name, index: rows.length };
   };
-  const moveL1Item = (l0Name, itemName, dropIndex) => {
-    const current = getAppSubItems(l0Name);
-    const from = current.indexOf(itemName);
-    if (from === -1) return;
-    const next = current.slice();
-    next.splice(from, 1);
-    let target = dropIndex;
-    if (from < target) target -= 1;
-    next.splice(target, 0, itemName);
-    saveL1OrderForL0(l0Name, next);
+  const moveL1Item = (fromL0, itemName, toL0, dropIndex) => {
+    if (!fromL0 || !toL0 || !itemName) return;
+    if (fromL0 === toL0) {
+      const current = getAppSubItems(fromL0);
+      const from = current.indexOf(itemName);
+      if (from === -1) return;
+      const next = current.slice();
+      next.splice(from, 1);
+      let target = dropIndex;
+      if (from < target) target -= 1;
+      next.splice(target, 0, itemName);
+      saveL1OrderForL0(fromL0, next);
+      return;
+    }
+    const fromList = getAppSubItems(fromL0).filter((page) => page !== itemName);
+    saveL1OrderForL0(fromL0, fromList);
+    const toList = getAppSubItems(toL0).filter((page) => page !== itemName);
+    const target = Math.max(0, Math.min(dropIndex, toList.length));
+    toList.splice(target, 0, itemName);
+    saveL1OrderForL0(toL0, toList);
   };
-  const endL1PointerDrag = () => {
+  const endL1PointerDrag = (keepOpenL0 = null) => {
     clearTimeout(l1DragHoldTimerRef.current);
     l1DragHoldTimerRef.current = null;
+    cleanupL1DragHoverExpand(keepOpenL0);
     setL1DragHoldL0(null);
     setL1DragHoldItem(null);
     l1DragStateRef.current = null;
@@ -21648,25 +21979,32 @@ function App({ conceptId = "a" }) {
       setL1DragHoldItem(null);
       document.body.style.cursor = "";
       st.dragging = true;
+      snapshotInitiallyOpenAppL0s();
       setL1DragL0(st.l0Name);
       setL1DragItem(st.itemName);
-      setL1DropTarget(computeL1DropTargetFromY(e.clientY, st.l0Name));
+      updateL1DragHoverL0(findAppL0AtPointer(e.clientX, e.clientY));
+      setL1DropTarget(computeL1DropTargetFromPointer(e.clientX, e.clientY, st.l0Name));
       document.body.style.userSelect = "none";
     }
     e.preventDefault();
-    setL1DropTarget(computeL1DropTargetFromY(e.clientY, st.l0Name));
+    updateL1DragHoverL0(findAppL0AtPointer(e.clientX, e.clientY));
+    setL1DropTarget(computeL1DropTargetFromPointer(e.clientX, e.clientY, st.l0Name));
   };
   const handleL1PointerUp = (e) => {
     const st = l1DragStateRef.current;
+    let dropL0 = null;
     if (st && st.dragging) {
-      const target = computeL1DropTargetFromY(e.clientY, st.l0Name);
-      if (target) moveL1Item(st.l0Name, st.itemName, target.index);
+      const target = computeL1DropTargetFromPointer(e.clientX, e.clientY, st.l0Name);
+      if (target) {
+        moveL1Item(st.l0Name, st.itemName, target.l0Name, target.index);
+        dropL0 = target.l0Name;
+      }
       l1DragConsumedClickRef.current = true;
     }
     setL1DragL0(null);
     setL1DragItem(null);
     setL1DropTarget(null);
-    endL1PointerDrag();
+    endL1PointerDrag(dropL0);
   };
   const startL1PointerDrag = (e, l0Name, itemName) => {
     if (!isConceptA || collapsed || appDragName || appDragHoldName) return;
