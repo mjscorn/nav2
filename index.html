@@ -64,6 +64,14 @@
     box-shadow: none;
   }
   html, body, #root { width: 100%; height: 100%; overflow: hidden; }
+  .passcode-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F0F4F6;padding:24px}
+  .passcode-gate-card{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .passcode-gate-title{font-family:'Avenir Next','Avenir Next forINTUIT',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:20px;font-weight:500;line-height:1.3;color:#2B3135}
+  .passcode-gate-fields{display:flex;align-items:center;justify-content:center;gap:10px}
+  .passcode-gate-digit{width:52px;height:56px;border:1px solid #C3CED5;border-radius:8px;background:#FFFFFF;color:#2B3135;font-family:'Avenir Next','Avenir Next forINTUIT',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:24px;font-weight:500;line-height:1;text-align:center;padding:0;caret-color:#16587A}
+  .passcode-gate-digit:focus{border-color:#16587A;outline:none}
+  .passcode-gate-digit.is-error{border-color:#B0203C}
+  .passcode-gate-error{font-family:'Avenir Next','Avenir Next forINTUIT',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:13px;font-weight:400;line-height:1.3;color:#B0203C;min-height:18px}
   body.app-dragging,
   body.app-dragging * {
     cursor: grabbing !important;
@@ -19521,8 +19529,133 @@ function ConceptBSpokePageRow({
   );
 }
 
+const PASSCODE_STORAGE_KEY = "nav2-passcode-unlocked-at";
+const PASSCODE_SESSION_MS = 60 * 60 * 1000;
+
+function isMjscornPublicDeploy() {
+  return typeof window !== "undefined" && window.location.hostname === "mjscorn.github.io";
+}
+
+function getDailyPasscode() {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  return dd + mm;
+}
+
+function isPasscodeSessionValid() {
+  if (!isMjscornPublicDeploy()) return true;
+  try {
+    const unlockedAt = Number(localStorage.getItem(PASSCODE_STORAGE_KEY));
+    if (!Number.isFinite(unlockedAt)) return false;
+    return Date.now() - unlockedAt < PASSCODE_SESSION_MS;
+  } catch {
+    return false;
+  }
+}
+
+function savePasscodeSession() {
+  try {
+    localStorage.setItem(PASSCODE_STORAGE_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage failures in private browsing.
+  }
+}
+
+function PasscodeGate({ onUnlock }) {
+  const [digits, setDigits] = useState(["", "", "", ""]);
+  const [error, setError] = useState(false);
+  const inputRefs = React.useRef([]);
+
+  useEffect(() => {
+    inputRefs.current[0]?.focus();
+  }, []);
+
+  const submitDigits = (nextDigits) => {
+    if (nextDigits.some((digit) => digit === "")) return;
+    if (nextDigits.join("") === getDailyPasscode()) {
+      savePasscodeSession();
+      setError(false);
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setDigits(["", "", "", ""]);
+    window.requestAnimationFrame(() => inputRefs.current[0]?.focus());
+  };
+
+  const applyDigits = (raw) => {
+    const cleaned = String(raw || "").replace(/\D/g, "").slice(0, 4);
+    const next = ["", "", "", ""];
+    cleaned.split("").forEach((digit, index) => { next[index] = digit; });
+    setDigits(next);
+    setError(false);
+    if (cleaned.length === 4) submitDigits(next);
+    else if (cleaned.length > 0) inputRefs.current[cleaned.length]?.focus();
+  };
+
+  const onDigitChange = (index, value) => {
+    const digit = value.replace(/\D/g, "").slice(-1);
+    const next = digits.slice();
+    next[index] = digit;
+    setDigits(next);
+    setError(false);
+    if (digit && index < 3) inputRefs.current[index + 1]?.focus();
+    if (digit) submitDigits(next);
+  };
+
+  const onDigitKeyDown = (index, event) => {
+    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      event.preventDefault();
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  return (
+    <div className="passcode-gate" role="dialog" aria-modal="true" aria-labelledby="passcodeGateTitle">
+      <div className="passcode-gate-card">
+        <h1 className="passcode-gate-title" id="passcodeGateTitle">Passcode</h1>
+        <div className="passcode-gate-fields" onPaste={(event) => { event.preventDefault(); applyDigits(event.clipboardData.getData("text")); }}>
+          {digits.map((digit, index) => (
+            <input
+              key={index}
+              ref={(el) => { inputRefs.current[index] = el; }}
+              className={"passcode-gate-digit" + (error ? " is-error" : "")}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={1}
+              value={digit}
+              aria-label={"Passcode digit " + (index + 1)}
+              onChange={(event) => onDigitChange(index, event.target.value)}
+              onKeyDown={(event) => onDigitKeyDown(index, event)}
+            />
+          ))}
+        </div>
+        <div className="passcode-gate-error" aria-live="polite">{error ? "Incorrect passcode" : ""}</div>
+      </div>
+    </div>
+  );
+}
+
 function PrototypeRoot() {
+  const passcodeRequired = typeof window !== "undefined" && window.location.hostname === "mjscorn.github.io";
+  const [passcodeUnlocked, setPasscodeUnlocked] = useState(() => !passcodeRequired || isPasscodeSessionValid());
   const [selectedConcept, setSelectedConcept] = useState(null);
+
+  useEffect(() => {
+    if (!passcodeRequired) return undefined;
+    const id = window.setInterval(() => {
+      setPasscodeUnlocked(isPasscodeSessionValid());
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, [passcodeRequired]);
+
+  if (passcodeRequired && !passcodeUnlocked) {
+    return <PasscodeGate onUnlock={() => setPasscodeUnlocked(true)} />;
+  }
+
   if (!selectedConcept) {
     return <ConceptCoverScreen onSelect={setSelectedConcept} />;
   }
