@@ -1214,6 +1214,8 @@
     --inv-surface-muted: #F8FAFB;
     --inv-kiwi-10: #DFF6D9;
     --inv-card-gutter: 16px;
+    --inv-trowser-footer-height: 57px;
+    --inv-trowser-form-footer-gap: 20px;
     position: fixed;
     inset: 0;
     z-index: 3500;
@@ -1235,6 +1237,9 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+  .new-invoice-trowser-inner:not(:has(.payroll-run-trowser-body)) {
+    position: relative;
   }
   .new-invoice-trowser-header {
     flex-shrink: 0;
@@ -1275,15 +1280,21 @@
   .new-invoice-trowser-body {
     flex: 1;
     min-height: 0;
-    overflow: auto;
-    background: #7A93A2;
-    -webkit-overflow-scrolling: touch;
-  }
-  .new-invoice-trowser-canvas {
-    padding: 16px 20px 24px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    background: #7A93A2;
+  }
+  .new-invoice-trowser-canvas {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 20px 24px;
+    box-sizing: border-box;
+  }
+  .new-invoice-trowser-inner:not(:has(.payroll-run-trowser-body)) .new-invoice-trowser-canvas {
+    padding-bottom: calc(var(--inv-trowser-form-footer-gap) + var(--inv-trowser-footer-height));
   }
   .new-invoice-send-error {
     width: 100%;
@@ -1305,6 +1316,13 @@
     border-top: 1px solid var(--inv-border);
     background: #FFFFFF;
   }
+  .new-invoice-trowser-inner:not(:has(.payroll-run-trowser-body)) > .new-invoice-trowser-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+  }
   .new-invoice-trowser-footer-actions {
     display: flex;
     justify-content: flex-end;
@@ -1318,6 +1336,7 @@
     box-shadow: 0 4px 8px rgba(43, 49, 53, 0.08);
     overflow: hidden;
     background: #FFFFFF;
+    height: auto;
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   }
   .new-invoice-section { width: 100%; box-sizing: border-box; }
@@ -2234,7 +2253,7 @@ const NAV_GLYPH = 20;
 const NOTIFICATIONS_THIN_PATH = "M9 0C9.5523 0 10 0.44772 10 1V1.07227C13.3922 1.55758 16 4.47359 16 8V12.9814C16 12.9931 16.0034 13.005 16.0098 13.0146L16.998 14.4971C17.6514 15.4772 18 16.6287 18 17.8066L17.9941 17.9287C17.933 18.5305 17.4245 19 16.8066 19H10.7305C10.3845 19.5973 9.73989 20 9 20C8.26011 20 7.61553 19.5973 7.26953 19H1.19336C0.575493 19 0.0669946 18.5305 0.00585938 17.9287L0 17.8066C0 16.7023 0.306177 15.621 0.882812 14.6826L1.00195 14.4971L1.99023 13.0146C1.99661 13.005 1.99999 12.9931 2 12.9814V8C2 4.4736 4.6078 1.55758 8 1.07227V1C8 0.44772 8.4477 0 9 0ZM9 2.5C5.96243 2.5 3.5 4.96243 3.5 8V12.9814C3.49999 13.2892 3.40892 13.5905 3.23828 13.8467L2.25 15.3291C1.81781 15.9775 1.56399 16.7261 1.51074 17.5H16.4893C16.436 16.7261 16.1822 15.9775 15.75 15.3291L14.7617 13.8467C14.5911 13.5906 14.5 13.2893 14.5 12.9814V8C14.5 4.96243 12.0376 2.5 9 2.5Z";
 const NOTIFICATIONS_THIN_OFFSET_X = (NAV_ICON - 18) / 2;
 const NOTIFICATIONS_THIN_OFFSET_Y = (NAV_ICON - 20) / 2;
-const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.3922 3.55758 19 6.47359 19 10V14.9814C19 14.9931 19.0034 15.005 19.0098 15.0146L19.998 16.4971C20.6514 17.4772 21 18.6287 21 19.8066L20.9941 19.9287C20.933 20.5305 20.4245 21 19.8066 21H13.7305C13.3845 21.5973 12.7399 22 12 22C11.2601 22 10.6155 21.5973 10.2695 21H4.19336C3.57549 21 3.06699 20.5305 3.00586 19.9287L3 19.8066C3 18.7023 3.30618 17.621 3.88281 16.6826L4.00195 16.4971L4.99023 15.0146C4.99661 15.005 4.99999 14.9931 5 14.9814V10C5 6.4736 7.6078 3.55758 11 3.07227V3C11 2.44772 11.4477 2 12 2Z";
+const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.3922 3.55758 19 6.47359 19 10V14.9814C19 14.9931 19.0034 15.005 19.0098 15.0146L19.998 16.4971C20.6514 17.4772 21 18.6287 21 19.8066L20.9941 19.9287C20.933 20.5305 20.4245 21 19.8066 21H13.7305C13.3845 21.5973 12.7399 22 12 22C11.2601 22 10.6155 21.5973 10.2695 21H4.19336C3.57549 21 3.06699 20.5305 3.00586 19.9287L3 19.8066C3 18.7023 3.30618 17.621 3.88281 16.6826L4.00195 16.4971L4.99023 15.0146C4.99661 15.005 4.99999 14.9931 5 14.9814V10C5 6.4736 7.6078 3.55758 11 3.07227V3C11 2.44772 11.4477 2 12 2ZM11.2832 5.05176C8.86152 5.39822 7 7.48342 7 10V14.9834C6.99963 15.3648 6.89248 15.7614 6.66113 16.1133L6.6543 16.124L5.66602 17.6064L5.58691 17.7295L5.45117 17.9678C5.28085 18.2935 5.15748 18.6411 5.08301 19H18.915C18.8122 18.505 18.6172 18.0312 18.334 17.6064L17.3457 16.124L17.3408 16.1162C17.1066 15.7612 17.0004 15.3626 17 14.9834V10C17 7.48341 15.1385 5.39822 12.7168 5.05176L12 4.94922L11.2832 5.05176Z";
 // Filled clipboard art uses more of the 24×24 canvas than the thin outline — scale to match.
 const TASKS_FILLED_OPTICAL_SCALE = 13.34 / 16;
 const BOOKMARK_GLYPH = 18;
@@ -2531,6 +2550,11 @@ const COMPANY_MARK_LETTER_SPACING = -1.1;
 const COMPANY_MARK_SWITCHER_FONT_WEIGHT = 500;
 const COMPANY_MARK_SWITCHER_TEXT_Y = 16;
 const COMPANY_MARK_SWITCHER_TEXT_DY = -0.35;
+const COMPANY_MARK_SWITCHER_LIST_FONT_WEIGHT = 400;
+const COMPANY_MARK_SWITCHER_LIST_TEXT_Y = 16;
+const COMPANY_MARK_SWITCHER_LIST_TEXT_DY = -0.35;
+const COMPANY_MARK_PROFILE_FONT_SIZE = 13;
+const COMPANY_MARK_PROFILE_LETTER_SPACING = -0.9;
 const COMPANY_MARK_PROFILE_FONT_WEIGHT = 400;
 const COMPANY_MARK_PROFILE_TEXT_Y = 16;
 const COMPANY_MARK_PROFILE_TEXT_DY = -0.35;
@@ -2554,6 +2578,23 @@ const COMPANY_MARK_SPECS = {
 
 function getCompanyMarkSpec(companyId) {
   return COMPANY_MARK_SPECS[companyId] || { bg: "#003E31", accent: "#FFFFFF", letters: "NM" };
+}
+
+function isDarkCompanyMarkBg(hex) {
+  const clean = String(hex || "").replace("#", "");
+  if (!clean) return true;
+  const expand = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+  const r = parseInt(expand.slice(0, 2), 16);
+  const g = parseInt(expand.slice(2, 4), 16);
+  const b = parseInt(expand.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.55;
+}
+
+function resolveCompanyMarkAccent(spec, { bg, usePrimaryStyle = false, useSwitcherListStyle = false } = {}) {
+  if (usePrimaryStyle) return "#FFFFFF";
+  if (useSwitcherListStyle && isDarkCompanyMarkBg(bg)) return "#FFFFFF";
+  return spec.accent;
 }
 
 function resolveCompanyId(companyName) {
@@ -4621,7 +4662,7 @@ function CompanyRow({ companyId, name, sku, isActive, onClick }) {
         backgroundColor: rowBg,
         transition: "background-color 150ms ease",
       }}>
-      <CompanyMarkIcon companyId={companyId || "northmain"} size={NAV_ICON} />
+      <CompanyMarkIcon companyId={companyId || "northmain"} size={NAV_ICON} useSwitcherListStyle={true} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
         <span style={{
           fontSize: 13, fontWeight: isActive ? boostedWeight(500) : 400, color: shell.textPrimary,
@@ -8905,23 +8946,32 @@ function formatRealmIdGrouped(id) {
   return padded.match(/.{1,4}/g).join(" ");
 }
 
-function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimaryStyle = false, useProfileStyle = false }) {
+function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimaryStyle = false, useProfileStyle = false, useSwitcherListStyle = false }) {
   const spec = getCompanyMarkSpec(companyId);
   const bg = usePrimaryStyle ? PRIMARY_BTN_BG : spec.bg;
-  const accent = usePrimaryStyle ? "#FFFFFF" : spec.accent;
+  const accent = resolveCompanyMarkAccent(spec, { bg, usePrimaryStyle, useSwitcherListStyle });
   const stroke = usePrimaryStyle ? "#FFFFFF" : (spec.stroke || "white");
   const strokeOpacity = usePrimaryStyle ? 0.25 : (spec.strokeOpacity == null ? 0.4 : spec.strokeOpacity);
+  const useCenteredText = useProfileStyle || usePrimaryStyle || useSwitcherListStyle;
   const textY = useProfileStyle
     ? COMPANY_MARK_PROFILE_TEXT_Y
-    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_Y : 16.5);
+    : (usePrimaryStyle
+      ? COMPANY_MARK_SWITCHER_TEXT_Y
+      : (useSwitcherListStyle ? COMPANY_MARK_SWITCHER_LIST_TEXT_Y : 16.5));
   const textDy = useProfileStyle
     ? COMPANY_MARK_PROFILE_TEXT_DY
-    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_TEXT_DY : 0);
-  const textBaseline = useProfileStyle || usePrimaryStyle ? "central" : "middle";
+    : (usePrimaryStyle
+      ? COMPANY_MARK_SWITCHER_TEXT_DY
+      : (useSwitcherListStyle ? COMPANY_MARK_SWITCHER_LIST_TEXT_DY : 0));
+  const textBaseline = useCenteredText ? "central" : "middle";
   const textWeight = useProfileStyle
     ? COMPANY_MARK_PROFILE_FONT_WEIGHT
-    : (usePrimaryStyle ? COMPANY_MARK_SWITCHER_FONT_WEIGHT : 600);
-  const textFamily = useProfileStyle ? FONT : FONT_DEMI;
+    : (usePrimaryStyle
+      ? COMPANY_MARK_SWITCHER_FONT_WEIGHT
+      : (useSwitcherListStyle ? COMPANY_MARK_SWITCHER_LIST_FONT_WEIGHT : 600));
+  const textFamily = (useProfileStyle || useSwitcherListStyle) ? FONT : FONT_DEMI;
+  const fontSize = useProfileStyle ? COMPANY_MARK_PROFILE_FONT_SIZE : COMPANY_MARK_FONT_SIZE;
+  const letterSpacing = useProfileStyle ? COMPANY_MARK_PROFILE_LETTER_SPACING : COMPANY_MARK_LETTER_SPACING;
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden style={{ display: "block", flexShrink: 0 }}>
       <path d="M0 16C0 7.16344 7.16344 0 16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16Z" fill={bg} />
@@ -8935,8 +8985,8 @@ function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimarySt
         fill={accent}
         fontFamily={textFamily}
         fontWeight={textWeight}
-        fontSize={COMPANY_MARK_FONT_SIZE}
-        letterSpacing={COMPANY_MARK_LETTER_SPACING}
+        fontSize={fontSize}
+        letterSpacing={letterSpacing}
       >
         {spec.letters}
       </text>
@@ -8944,7 +8994,7 @@ function CompanyMarkSvg({ companyId = "northmain", size = NAV_ICON, usePrimarySt
   );
 }
 
-function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false, useProfileStyle = false }) {
+function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph = true, usePrimaryStyle = false, useProfileStyle = false, useSwitcherListStyle = false }) {
   const glyphSize = fitNavGlyph ? navGlyphSize(size) : size;
   const useHolder = fitNavGlyph && glyphSize < size;
 
@@ -8954,6 +9004,7 @@ function CompanyMarkIcon({ companyId = "northmain", size = NAV_ICON, fitNavGlyph
       size={markSize}
       usePrimaryStyle={usePrimaryStyle}
       useProfileStyle={useProfileStyle}
+      useSwitcherListStyle={useSwitcherListStyle}
     />
   );
 
@@ -19100,8 +19151,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.7",
-  b: "1.14.7",
+  a: "1.12.8",
+  b: "1.14.8",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
