@@ -22,14 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.9** | *pending deploy* |
-| B | **1.14.9** | *pending deploy* |
+| A | **1.12.9** | *`500a577`* |
+| B | **1.14.9** | *`500a577`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.12.9 / 1.14.9 | *pending deploy* | Customize modal bulk page edit (Edit button), full-row drag with scaled ghosts and edge auto-scroll; Concept A cross-L0 L1 reorder with hover-to-expand |
+| 1.12.9 / 1.14.9 | *`500a577`* | Customize modal bulk page edit (Edit button), full-row drag with scaled ghosts and edge auto-scroll; Concept A cross-L0 L1 reorder with hover-to-expand |
 | 1.12.8 / 1.14.8 | *`5ea9198`* | Thicker-stroke active notifications bell; company switcher/profile mark typography; invoice trowser canvas scroll with fixed footer and 20px form gap |
 | 1.12.6 / 1.14.6 | *`b8149bd`* | Payroll run scenario swaps Sam Patel and Alex Kim order; pre-fill Alex Kim with 80 hours |
 | 1.12.5 / 1.14.5 | *`05d4efc`* | Remove auto-focus from AI panel and company switcher search fields on open |
