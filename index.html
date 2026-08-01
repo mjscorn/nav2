@@ -390,7 +390,7 @@
   .sidebar-item.act{font-weight:500;background:color-mix(in srgb, #16587A 12%, #FFFFFF)}
   .sidebar-item:hover:not(.act){background:color-mix(in srgb, #16587A 8%, #FFFFFF)}
   .sidebar-item-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#2B3135}
-  .modal-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:1px 30px 1px 1px;min-height:0;scrollbar-width:thin;scrollbar-color:transparent transparent}
+  .modal-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:24px;padding:1px 30px 1px 1px;min-height:0;scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
   .modal-content:hover,.modal-content:focus-within{scrollbar-color:#c3ced5 transparent}
   .modal-content::-webkit-scrollbar{width:6px}
   .modal-content::-webkit-scrollbar-thumb{background:transparent;border-radius:3px;transition:background .2s ease}
@@ -400,6 +400,36 @@
   .modal-nav-customize .section-desc{font-size:14px;line-height:1.5}
   .modal-nav-customize .section-behavior-radio-label{font-size:14px;line-height:1.3}
   .modal-nav-customize .checkbox-label{font-size:14px;line-height:1.3}
+  .landing-page-combobox{position:relative;flex:1;min-width:0;font-family:'Avenir Next','Avenir Next forINTUIT',-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+  .landing-page-combobox-trigger{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;border:1px solid #c3ced5;border-radius:6px;padding:0 8px 0 10px;background:#fff;cursor:pointer;min-height:34px;font-family:inherit;font-size:14px;font-weight:400;line-height:1.3;color:#2B3135;text-align:left;transition:border-color 150ms ease,box-shadow 150ms ease}
+  .landing-page-combobox-trigger:hover:not(:disabled){border-color:#859299}
+  .landing-page-combobox-trigger.is-open{border-color:#16587A;box-shadow:inset 0 0 0 1px #16587A;border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .landing-page-combobox-value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .landing-page-combobox-chevron{flex-shrink:0;width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:#5a6b76;pointer-events:none;transition:transform 150ms ease}
+  .landing-page-combobox-trigger.is-open .landing-page-combobox-chevron{transform:rotate(180deg)}
+  .landing-page-combobox-menu{position:fixed;z-index:5200;box-sizing:border-box;max-height:280px;display:flex;flex-direction:column;overflow:hidden;border-radius:0 0 8px 8px;border:1px solid #BABEC5;border-top:none;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.06);font-family:'Avenir Next','Avenir Next forINTUIT',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#2B3135}
+  .landing-page-combobox-search-wrap{flex-shrink:0;padding:8px 10px;border-bottom:1px solid #e2e9ed}
+  .landing-page-combobox-search-wrap .kb-search{margin:0}
+  .landing-page-combobox-list{flex:1;min-height:0;overflow-y:auto;padding:4px 0}
+  .landing-page-combobox-section{font-size:14px;font-weight:500;color:#2B3135;line-height:1.3;padding:8px 12px 4px}
+  .landing-page-combobox-option{display:flex;align-items:center;gap:8px;padding:4px 10px;margin:0 4px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;color:#2B3135;cursor:pointer}
+  .landing-page-combobox-option.is-active{background:rgba(22,88,122,0.08)}
+  .landing-page-combobox-option.is-selected{font-weight:500}
+  .landing-page-combobox-empty{font-size:14px;font-weight:400;color:#6b7280;line-height:1.4;padding:8px 12px}
+  .modal--nazgul .landing-page-combobox-trigger{background:#21262A;border-color:rgba(255,255,255,0.18);color:#E8EAED}
+  .modal--nazgul .landing-page-combobox-trigger:hover:not(:disabled){border-color:rgba(255,255,255,0.28)}
+  .modal--nazgul .landing-page-combobox-trigger.is-open{border-color:rgba(255,255,255,0.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.42);border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .landing-page-combobox-menu--nazgul{background:#2d333b;border-color:rgba(255,255,255,0.12);color:#E8EAED}
+  .landing-page-combobox-menu--nazgul .landing-page-combobox-search-wrap{border-bottom-color:rgba(255,255,255,0.12)}
+  .landing-page-combobox-menu--nazgul .kb-search{background:#21262A;border-color:rgba(255,255,255,0.18);color:#E8EAED}
+  .landing-page-combobox-menu--nazgul .kb-search:focus-within{border-color:rgba(255,255,255,0.42)}
+  .landing-page-combobox-menu--nazgul .kb-search svg{color:#9AA0A6}
+  .landing-page-combobox-menu--nazgul .kb-search input{color:#E8EAED}
+  .landing-page-combobox-menu--nazgul .kb-search input::placeholder{color:#8B9499}
+  .landing-page-combobox-menu--nazgul .landing-page-combobox-section{color:#E8EAED}
+  .landing-page-combobox-menu--nazgul .landing-page-combobox-option{color:#E8EAED}
+  .landing-page-combobox-menu--nazgul .landing-page-combobox-option.is-active{background:rgba(255,255,255,0.08)}
+  .landing-page-combobox-menu--nazgul .landing-page-combobox-empty{color:#9AA0A6}
   .section-title--sticky{position:sticky;top:-1px;z-index:2;background:#fff;margin-top:-1px;padding-top:9px;padding-bottom:8px}
   .section-desc{font-size:16px;font-weight:400;color:#2B3135;line-height:1.5;margin-top:4px}
   .illus-cards{display:flex;gap:24px;margin-top:16px}
@@ -512,9 +542,10 @@
   .kb-search{display:flex;align-items:center;gap:8px;height:36px;border:1px solid #c3ced5;border-radius:8px;padding:0 12px;background:#fff;box-sizing:border-box}
   .kb-search:has(input:focus:not(.is-keyboard-focused)){border:1px solid rgba(22,88,122,0.80)}
   .kb-search:has(input:focus.is-keyboard-focused){outline:2px solid var(--tab-focus-outline);outline-offset:1px}
-  .kb-search input:focus{outline:none;box-shadow:none}
+  .kb-search input:focus,
+  .kb-search input:focus.is-keyboard-focused{border:none!important;outline:none!important;box-shadow:none!important}
   .kb-search svg{width:14px;height:14px;flex-shrink:0;color:#6b7280}
-  .kb-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#2B3135}
+  .kb-search input{flex:1;min-width:0;border:none!important;outline:none;background:transparent;appearance:none;-webkit-appearance:none;font-family:inherit;font-size:14px;color:#2B3135;box-shadow:none!important}
   .kb-scroll{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;padding:1px 4px 1px 1px}
   .kb-scroll::-webkit-scrollbar{width:6px}
   .kb-scroll::-webkit-scrollbar-thumb{background:#c3ced5;border-radius:3px}
@@ -4087,6 +4118,199 @@ function DNavPanelToggleIcon({ expanded, size = NAV_ICON, color = NAV_TEXT_INACT
   );
 }
 
+const AFFORDANCE_HINT_SHOW_DELAY_MS = 400;
+const AFFORDANCE_HINT_MARGIN = 12;
+const AFFORDANCE_HINT_GAP = 8;
+
+function measureAffordanceHintSize(lines) {
+  const textLines = (lines || []).map((line) => String(line || ""));
+  const cacheKey = textLines.join("\n");
+  if (!measureAffordanceHintSize._cache) measureAffordanceHintSize._cache = new Map();
+  if (measureAffordanceHintSize._cache.has(cacheKey)) return measureAffordanceHintSize._cache.get(cacheKey);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  ctx.font = "400 12px " + FONT;
+  const lineHeight = Math.ceil(12 * 1.35);
+  const width = Math.max(...textLines.map((line) => ctx.measureText(line).width), 0) + 20;
+  const height = lineHeight * Math.max(textLines.length, 1) + 12;
+  const size = { width, height };
+  measureAffordanceHintSize._cache.set(cacheKey, size);
+  return size;
+}
+
+function computeAffordanceHintPos(anchorRect, tipSize, placement = "right") {
+  const margin = AFFORDANCE_HINT_MARGIN;
+  const gap = AFFORDANCE_HINT_GAP;
+  const { width: tipW, height: tipH } = tipSize;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  if (placement === "below") {
+    let left = anchorRect.left + anchorRect.width / 2;
+    const halfW = tipW / 2;
+    left = Math.max(margin + halfW, Math.min(left, vw - margin - halfW));
+    let top = anchorRect.bottom + gap;
+    if (top + tipH > vh - margin) top = anchorRect.top - gap - tipH;
+    top = Math.max(margin, Math.min(top, vh - margin - tipH));
+    return { top, left, transform: "translateX(-50%)" };
+  }
+
+  let top = anchorRect.top + anchorRect.height / 2;
+  const halfH = tipH / 2;
+  top = Math.max(margin + halfH, Math.min(top, vh - margin - halfH));
+
+  let left = anchorRect.right + gap;
+  let transform = "translateY(-50%)";
+  if (left + tipW > vw - margin) {
+    left = anchorRect.left - gap;
+    transform = "translate(-100%, -50%)";
+  }
+  if (left < margin) {
+    left = margin;
+    transform = transform.includes("-100%") ? "translate(-100%, -50%)" : "translateY(-50%)";
+  }
+  return { top, left, transform };
+}
+
+function NavExpandAffordanceHint({
+  enabled = true,
+  shortcutCombo = DEFAULT_KB_SHORTCUTS["action:nav-toggle"],
+  placement = "right",
+  showDelayMs = AFFORDANCE_HINT_SHOW_DELAY_MS,
+  onPointerEnter = null,
+  onPointerLeave = null,
+  onPointerDown = null,
+  style = null,
+  children,
+}) {
+  const [hintVisible, setHintVisible] = useState(false);
+  const [hintPos, setHintPos] = useState({ top: 0, left: 0, transform: "translateY(-50%)" });
+  const hintTimerRef = useRef(null);
+  const elRef = useRef(null);
+  const shortcutPhrase = kbFormatComboSpaced(shortcutCombo) + " to expand or collapse.";
+  const hintLines = React.useMemo(() => [shortcutPhrase, "Click to expand."], [shortcutPhrase]);
+  const hintPlacement = placement === "cursor" ? "right" : placement;
+
+  const clearHintTimer = () => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  };
+
+  const hideHint = () => {
+    clearHintTimer();
+    setHintVisible(false);
+  };
+
+  useEffect(() => () => clearHintTimer(), []);
+
+  useEffect(() => {
+    const onDismiss = () => hideHint();
+    document.addEventListener("hybrid-nav-dismiss-tooltips", onDismiss);
+    return () => document.removeEventListener("hybrid-nav-dismiss-tooltips", onDismiss);
+  }, []);
+
+  const showHint = React.useCallback(() => {
+    if (!enabled || !elRef.current) return;
+    const anchorRect = elRef.current.getBoundingClientRect();
+    const tipSize = measureAffordanceHintSize(hintLines);
+    setHintPos(computeAffordanceHintPos(anchorRect, tipSize, hintPlacement));
+    setHintVisible(true);
+  }, [enabled, hintLines, hintPlacement]);
+
+  const handleEnter = (event) => {
+    if (typeof onPointerEnter === "function") onPointerEnter(event);
+    if (!enabled) return;
+    clearHintTimer();
+    hintTimerRef.current = setTimeout(showHint, showDelayMs);
+  };
+
+  const handleLeave = (event) => {
+    hideHint();
+    if (typeof onPointerLeave === "function") onPointerLeave(event);
+  };
+
+  const handleDown = (event) => {
+    hideHint();
+    if (typeof onPointerDown === "function") onPointerDown(event);
+  };
+
+  const hintNode = hintVisible && enabled ? (
+    <div
+      role="tooltip"
+      style={{
+        position: "fixed",
+        top: hintPos.top,
+        left: hintPos.left,
+        transform: hintPos.transform,
+        backgroundColor: "#2B2D30",
+        color: "#FFFFFF",
+        fontSize: 12,
+        fontFamily: FONT,
+        fontWeight: 400,
+        lineHeight: 1.35,
+        padding: "6px 10px",
+        borderRadius: 5,
+        pointerEvents: "none",
+        zIndex: 10000,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
+        animation: (hintPlacement === "below" ? "tooltipInBelow" : "tooltipIn") + " 150ms ease-out",
+      }}
+    >
+      <div style={{ whiteSpace: "nowrap" }}>{hintLines[0]}</div>
+      <div>{hintLines[1]}</div>
+    </div>
+  ) : null;
+
+  return (
+    <React.Fragment>
+      <div
+        ref={elRef}
+        onPointerEnter={handleEnter}
+        onPointerLeave={handleLeave}
+        onPointerDown={handleDown}
+        style={style}
+      >
+        {children}
+      </div>
+      {hintNode && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(hintNode, document.body) : hintNode}
+    </React.Fragment>
+  );
+}
+
+function NavHeaderExpandButton({ onClick }) {
+  const shell = useShell();
+  const iconColor = shell.isNazgul ? shell.textSecondary : shell.navIconInactive;
+  return (
+    <button
+      type="button"
+      className="nav-menu-toggle-btn"
+      aria-label="Expand navigation"
+      onClick={onClick}
+      style={{
+        flexShrink: 0,
+        width: NAV_ICON + 8,
+        minHeight: NAV_ICON + 8,
+        margin: 0,
+        padding: NAV_ITEM_ICON_INSET,
+        border: "none",
+        borderRadius: 6,
+        backgroundColor: "transparent",
+        ["--nav-menu-toggle-hover-bg"]: shell.hoverBg,
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxSizing: "border-box",
+        transition: "background-color 150ms ease",
+      }}
+    >
+      <DNavPanelToggleIcon expanded={false} size={NAV_ICON} color={iconColor} />
+    </button>
+  );
+}
+
 function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = null }) {
   const shell = useShell();
   const iconColor = shell.isNazgul ? shell.textSecondary : shell.navIconInactive;
@@ -4150,36 +4374,59 @@ function HeaderMenuToggleButton({ open, onClick, buttonRef, navIconSideMargin = 
   return buttonEl;
 }
 
-function QbNavBrandMark({ collapsed = false, alignWithNavIconColumn = false }) {
+function QbNavBrandMark({ collapsed = false, alignWithNavIconColumn = false, onClick = null }) {
   const shell = useShell();
   const logoSrc = shell.isNazgul ? iconSkuLogoQbDark : iconSkuLogoQb;
   const logoHeight = collapsed ? 20 : 24;
   const iconColumnWidth = NAV_ICON + 8;
-  return (
-    <div
-      aria-hidden="true"
+  const boxStyle = {
+    flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: alignWithNavIconColumn ? "center" : "flex-start",
+    width: alignWithNavIconColumn ? iconColumnWidth : undefined,
+    minWidth: iconColumnWidth,
+    height: iconColumnWidth,
+    boxSizing: "border-box",
+  };
+  const logoEl = (
+    <img
+      src={logoSrc}
+      alt=""
       style={{
-        flexShrink: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: alignWithNavIconColumn ? "center" : "flex-start",
-        width: alignWithNavIconColumn ? iconColumnWidth : undefined,
-        minWidth: iconColumnWidth,
-        height: iconColumnWidth,
-        boxSizing: "border-box",
+        height: logoHeight,
+        width: "auto",
+        display: "block",
+        maxWidth: alignWithNavIconColumn || collapsed ? NAV_ICON : "none",
+        objectFit: "contain",
       }}
-    >
-      <img
-        src={logoSrc}
-        alt=""
+    />
+  );
+  if (typeof onClick === "function") {
+    return (
+      <button
+        type="button"
+        aria-label="Go to default landing page"
+        onClick={onClick}
+        className="nav-menu-toggle-btn"
         style={{
-          height: logoHeight,
-          width: "auto",
-          display: "block",
-          maxWidth: alignWithNavIconColumn || collapsed ? NAV_ICON : "none",
-          objectFit: "contain",
+          ...boxStyle,
+          margin: 0,
+          padding: 0,
+          border: "none",
+          borderRadius: 6,
+          backgroundColor: "transparent",
+          ["--nav-menu-toggle-hover-bg"]: shell.hoverBg,
+          cursor: "pointer",
         }}
-      />
+      >
+        {logoEl}
+      </button>
+    );
+  }
+  return (
+    <div aria-hidden="true" style={boxStyle}>
+      {logoEl}
     </div>
   );
 }
@@ -5426,10 +5673,15 @@ function OmniAiPanelIconButton({ isOpen = false, onClick, variant = "header", st
   );
 }
 
-function PanelResizeHandleHint({ enabled = true, isResizing = false, onMouseEnter, onMouseLeave, onMouseDown, style, children }) {
+function PanelResizeHandleHint({ enabled = true, isResizing = false, showDelayMs = AFFORDANCE_HINT_SHOW_DELAY_MS, onMouseEnter, onMouseLeave, onMouseDown, style, children }) {
   const [hintVisible, setHintVisible] = useState(false);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [hintPos, setHintPos] = useState({ top: 0, left: 0, transform: "translateY(-50%)" });
   const hintTimerRef = useRef(null);
+  const elRef = useRef(null);
+  const hintLines = React.useMemo(
+    () => [kbFormatComboSpaced(DEFAULT_KB_SHORTCUTS["action:nav-toggle"]) + " to expand or collapse.", "Drag to resize."],
+    []
+  );
 
   const clearHintTimer = () => {
     if (hintTimerRef.current) {
@@ -5449,16 +5701,19 @@ function PanelResizeHandleHint({ enabled = true, isResizing = false, onMouseEnte
 
   useEffect(() => () => clearHintTimer(), []);
 
+  const showHint = React.useCallback(() => {
+    if (!enabled || isResizing || !elRef.current) return;
+    const anchorRect = elRef.current.getBoundingClientRect();
+    const tipSize = measureAffordanceHintSize(hintLines);
+    setHintPos(computeAffordanceHintPos(anchorRect, tipSize, "right"));
+    setHintVisible(true);
+  }, [enabled, isResizing, hintLines]);
+
   const handleEnter = (event) => {
     if (typeof onMouseEnter === "function") onMouseEnter(event);
     if (!enabled || isResizing) return;
     clearHintTimer();
-    setCursorPos({ x: event.clientX, y: event.clientY });
-    hintTimerRef.current = setTimeout(() => setHintVisible(true), 600);
-  };
-
-  const handleMove = (event) => {
-    setCursorPos({ x: event.clientX, y: event.clientY });
+    hintTimerRef.current = setTimeout(showHint, showDelayMs);
   };
 
   const handleLeave = (event) => {
@@ -5476,9 +5731,9 @@ function PanelResizeHandleHint({ enabled = true, isResizing = false, onMouseEnte
       role="tooltip"
       style={{
         position: "fixed",
-        top: cursorPos.y,
-        left: cursorPos.x + 12,
-        transform: "translateY(-50%)",
+        top: hintPos.top,
+        left: hintPos.left,
+        transform: hintPos.transform,
         backgroundColor: "#2B2D30",
         color: "#FFFFFF",
         fontSize: 12,
@@ -5493,16 +5748,16 @@ function PanelResizeHandleHint({ enabled = true, isResizing = false, onMouseEnte
         animation: "tooltipIn 150ms ease-out",
       }}
     >
-      <div style={{ whiteSpace: "nowrap" }}>⌘ + \ to expand or collapse.</div>
-      <div>Drag to resize.</div>
+      <div style={{ whiteSpace: "nowrap" }}>{hintLines[0]}</div>
+      <div>{hintLines[1]}</div>
     </div>
   ) : null;
 
   return (
     <React.Fragment>
       <div
+        ref={elRef}
         onMouseEnter={handleEnter}
-        onMouseMove={handleMove}
         onMouseLeave={handleLeave}
         onMouseDown={handleDown}
         style={style}
@@ -6882,6 +7137,25 @@ function kbFormatCombo(c) {
   }
   return [c.ctrl ? "Ctrl" : "", c.alt ? "Alt" : "", c.shift ? "Shift" : "", c.meta ? "Win" : "", kbDisplayKey(c.key)].filter(Boolean).join("+");
 }
+function kbFormatComboSpaced(c) {
+  if (!c) return "";
+  if (KB_IS_MAC) {
+    const parts = [];
+    if (c.ctrl) parts.push("⌃");
+    if (c.alt) parts.push("⌥");
+    if (c.shift) parts.push("⇧");
+    if (c.meta) parts.push("⌘");
+    parts.push(kbDisplayKey(c.key));
+    return parts.join(" + ");
+  }
+  const parts = [];
+  if (c.ctrl) parts.push("Ctrl");
+  if (c.alt) parts.push("Alt");
+  if (c.shift) parts.push("Shift");
+  if (c.meta) parts.push("Win");
+  parts.push(kbDisplayKey(c.key));
+  return parts.join(" + ");
+}
 // Grouped destinations a shortcut can be recorded for, built from prototype nav data.
 function buildShortcutDestinationGroups() {
   const groups = [
@@ -6913,6 +7187,25 @@ function buildShortcutLabelMap() {
   return map;
 }
 const PLATFORM_BOOKMARK_PAGES = ["Home", "Discovery", "Integrations"];
+const DEFAULT_LANDING_PAGE = "Home";
+
+function resolveLandingPageOwner(pageName) {
+  if (!pageName || pageName === "Home") return { kind: "fixed", name: "Home" };
+  if (pageName === "Dashboard") return { kind: "report", l1: "Dashboards" };
+  if (PLATFORM_BOOKMARK_PAGES.includes(pageName)) return { kind: "fixed", name: pageName };
+  if (inboxNavItems.includes(pageName)) return { kind: "inbox", page: pageName };
+  for (const entry of reportsNavConfig) {
+    if (entry.name === pageName && !entry.children) return { kind: "report", l1: pageName };
+    if (entry.children && entry.children.includes(pageName)) {
+      return { kind: "report", l1: "Financial planning", l2: pageName };
+    }
+  }
+  for (const appName of APP_L0_NAMES) {
+    const subs = appSubItemsWithDefault(appName);
+    if (subs.includes(pageName)) return { kind: "app", app: appName, page: pageName };
+  }
+  return { kind: "fixed", name: "Home" };
+}
 
 // Map customize-modal display section + page label to bookmarkItems { sectionLabel, targetPage }.
 function resolveBookmarkRoute(displaySection, pageLabel) {
@@ -7051,7 +7344,7 @@ function KeyboardShortcutsSection({ shortcuts, onChange }) {
       </div>
       <div className="kb-search">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="7" r="4.5" /><line x1="10.5" y1="10.5" x2="14" y2="14" strokeLinecap="round" /></svg>
-        <input type="text" placeholder="Search pages" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search pages" />
+        <input type="text" className="prototype-borderless-input" placeholder="Search pages" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search pages" />
       </div>
       <div className="kb-scroll">
         {visibleGroups.length === 0 ? (
@@ -7232,7 +7525,7 @@ function BookmarksEditorSection({ bookmarkItems, onToggleBookmark }) {
         </div>
         <div className="kb-search" style={{ flexShrink: 0, margin: "6px 0 4px" }}>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="7" r="4.5" /><line x1="10.5" y1="10.5" x2="14" y2="14" strokeLinecap="round" /></svg>
-          <input type="text" placeholder="Search pages" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search pages" />
+          <input type="text" className="prototype-borderless-input" placeholder="Search pages" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search pages" />
         </div>
         {renderGroups(visiblePageGroups, "pg", "No pages match your search.")}
       </div>
@@ -7240,18 +7533,19 @@ function BookmarksEditorSection({ bookmarkItems, onToggleBookmark }) {
   );
 }
 
-// Grouped, type-ahead combobox for picking a page (e.g. Default landing page).
-// Shows a persistent down-chevron; clicking opens a grouped list; typing filters it.
+// Grouped type-ahead picker for Default landing page.
+// Stable trigger button; menu is portaled and attached flush below the trigger.
 function LandingPageCombobox({ groups, value, onChange }) {
   const shell = useShell();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(-1);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 0 });
   const wrapRef = useRef(null);
-  const inputRef = useRef(null);
+  const menuRef = useRef(null);
+  const searchRef = useRef(null);
   const q = query.trim().toLowerCase();
 
-  // Filtered groups (and a flat list of selectable pages for keyboard nav).
   const filteredGroups = React.useMemo(() => {
     if (!q) return groups;
     return groups
@@ -7260,138 +7554,166 @@ function LandingPageCombobox({ groups, value, onChange }) {
   }, [groups, q]);
   const flatPages = React.useMemo(() => filteredGroups.flatMap((g) => g.pages), [filteredGroups]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const onDocClick = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        setOpen(false);
-        setQuery("");
-      }
-    };
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
-  }, [open]);
+  const updateMenuPos = React.useCallback(() => {
+    if (!wrapRef.current) return;
+    const r = wrapRef.current.getBoundingClientRect();
+    setMenuPos({ top: r.bottom - 1, left: r.left, width: r.width });
+  }, []);
 
-  const commit = (page) => {
-    onChange(page);
+  const closeMenu = React.useCallback(() => {
     setOpen(false);
     setQuery("");
     setActiveIdx(-1);
-  };
+  }, []);
 
-  const openMenu = () => {
+  const openMenu = React.useCallback(() => {
+    updateMenuPos();
     setOpen(true);
     setActiveIdx(-1);
+    requestAnimationFrame(() => {
+      updateMenuPos();
+      searchRef.current?.focus({ preventScroll: true });
+    });
+  }, [updateMenuPos]);
+
+  const commit = React.useCallback((page) => {
+    onChange(page);
+    closeMenu();
+  }, [onChange, closeMenu]);
+
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    updateMenuPos();
+    const onLayout = () => updateMenuPos();
+    window.addEventListener("resize", onLayout);
+    window.addEventListener("scroll", onLayout, true);
+    return () => {
+      window.removeEventListener("resize", onLayout);
+      window.removeEventListener("scroll", onLayout, true);
+    };
+  }, [open, updateMenuPos, filteredGroups.length]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onDocPointerDown = (e) => {
+      const target = e.target;
+      if (wrapRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      closeMenu();
+    };
+    document.addEventListener("mousedown", onDocPointerDown);
+    return () => document.removeEventListener("mousedown", onDocPointerDown);
+  }, [open, closeMenu]);
+
+  const onTriggerKeyDown = (e) => {
+    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!open) openMenu();
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      closeMenu();
+    }
   };
 
-  const onKeyDown = (e) => {
+  const onSearchKeyDown = (e) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (!open) { openMenu(); return; }
       setActiveIdx((i) => Math.min(i + 1, flatPages.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIdx((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
-      if (open && activeIdx >= 0 && flatPages[activeIdx]) {
+      if (activeIdx >= 0 && flatPages[activeIdx]) {
         e.preventDefault();
         commit(flatPages[activeIdx]);
       }
     } else if (e.key === "Escape") {
-      setOpen(false);
-      setQuery("");
+      e.preventDefault();
+      closeMenu();
+      wrapRef.current?.querySelector("button")?.focus({ preventScroll: true });
     }
   };
 
-  const chevron = (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={shell.isNazgul ? "#9AA0A6" : "#5a6b76"} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ transition: "transform .15s ease", transform: open ? "rotate(180deg)" : "none" }}>
-      <polyline points="4 6 8 10 12 6" />
-    </svg>
-  );
+  const menuNode = open ? (
+    <div
+      ref={menuRef}
+      id="landing-combobox-list"
+      role="listbox"
+      className={"landing-page-combobox-menu" + (shell.isNazgul ? " landing-page-combobox-menu--nazgul" : "")}
+      style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
+    >
+      <div className="landing-page-combobox-search-wrap">
+        <div className="kb-search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><line x1="10.5" y1="10.5" x2="14" y2="14" strokeLinecap="round" /></svg>
+          <input
+            ref={searchRef}
+            type="text"
+            className="prototype-borderless-input"
+            value={query}
+            placeholder="Search pages"
+            onChange={(e) => { setQuery(e.target.value); setActiveIdx(-1); }}
+            onKeyDown={onSearchKeyDown}
+            aria-label="Search landing pages"
+            aria-controls="landing-combobox-list"
+          />
+        </div>
+      </div>
+      <div className="landing-page-combobox-list">
+        {flatPages.length === 0 ? (
+          <div className="landing-page-combobox-empty">
+            No pages match “{query.trim()}”.
+          </div>
+        ) : (
+          filteredGroups.map((g) => (
+            <div key={g.section}>
+              <div className="landing-page-combobox-section">{g.section}</div>
+              {g.pages.map((p) => {
+                const idx = flatPages.indexOf(p);
+                const isActive = idx === activeIdx;
+                const isSelected = p === value;
+                return (
+                  <div
+                    key={g.section + "::" + p}
+                    role="option"
+                    aria-selected={isSelected}
+                    className={"landing-page-combobox-option" + (isActive ? " is-active" : "") + (isSelected ? " is-selected" : "")}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onMouseDown={(e) => { e.preventDefault(); commit(p); }}
+                  >
+                    <span style={{ flex: 1 }}>{p}</span>
+                    {isSelected ? (
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#16587A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4.5" /></svg>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  ) : null;
 
   return (
-    <div ref={wrapRef} style={{ position: "relative", flex: 1 }}>
-      <div
-        style={{
-          display: "flex", alignItems: "center", gap: 6, boxSizing: "border-box",
-          border: shell.isNazgul
-            ? ("1px solid " + (open ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.18)"))
-            : ("1px solid " + (open ? "#16587A" : "#c3ced5")), borderRadius: 6,
-          padding: "0 8px 0 10px", background: shell.isNazgul ? "#21262A" : "#fff", cursor: "text",
-          boxShadow: open ? (shell.isNazgul ? "0 0 0 1px rgba(255,255,255,0.18)" : "0 0 0 1px #16587A") : "none",
-        }}
-        onClick={() => { if (!open) openMenu(); inputRef.current && inputRef.current.focus(); }}
+    <div ref={wrapRef} className="landing-page-combobox">
+      <button
+        type="button"
+        className={"landing-page-combobox-trigger" + (open ? " is-open" : "")}
+        aria-label="Default landing page"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls={open ? "landing-combobox-list" : undefined}
+        onClick={() => { if (open) closeMenu(); else openMenu(); }}
+        onKeyDown={onTriggerKeyDown}
       >
-        <input
-          ref={inputRef}
-          type="text"
-          value={open ? query : value}
-          placeholder={open ? value : ""}
-          onChange={(e) => { setQuery(e.target.value); if (!open) setOpen(true); setActiveIdx(-1); }}
-          onFocus={openMenu}
-          onKeyDown={onKeyDown}
-          style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 14, color: shell.textPrimary, border: "none", outline: "none", background: "transparent", padding: "7px 0" }}
-          aria-label="Default landing page"
-          aria-expanded={open}
-          role="combobox"
-          aria-controls="landing-combobox-list"
-        />
-        <span
-          aria-hidden="true"
-          onClick={(e) => { e.stopPropagation(); if (open) { setOpen(false); setQuery(""); } else { openMenu(); inputRef.current && inputRef.current.focus(); } }}
-          style={{ flexShrink: 0, width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-        >
-          {chevron}
+        <span className="landing-page-combobox-value">{value}</span>
+        <span className="landing-page-combobox-chevron" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="4 6 8 10 12 6" />
+          </svg>
         </span>
-      </div>
-      {open && (
-        <div
-          id="landing-combobox-list"
-          role="listbox"
-          style={{
-            position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 30,
-            maxHeight: 280, overflowY: "auto", background: shell.popoverBg,
-            border: shell.popoverBorder, borderRadius: 8,
-            boxShadow: shell.popoverShadow, padding: "4px 0",
-          }}
-        >
-          {flatPages.length === 0 ? (
-            <div style={{ fontFamily: FONT, fontSize: 13, color: shell.textSecondary, padding: "8px 12px" }}>No pages match “{query.trim()}”.</div>
-          ) : (
-            filteredGroups.map((g) => (
-              <div key={g.section}>
-                <div style={{ fontFamily: FONT_DEMI, fontSize: 11, fontWeight: 600, letterSpacing: ".02em", textTransform: "uppercase", color: shell.textSecondary, padding: "8px 12px 4px" }}>{g.section}</div>
-                {g.pages.map((p) => {
-                  const idx = flatPages.indexOf(p);
-                  const isActive = idx === activeIdx;
-                  const isSelected = p === value;
-                  return (
-                    <div
-                      key={g.section + "::" + p}
-                      role="option"
-                      aria-selected={isSelected}
-                      onMouseEnter={() => setActiveIdx(idx)}
-                      onMouseDown={(e) => { e.preventDefault(); commit(p); }}
-                      style={{
-                        display: "flex", alignItems: "center", gap: 8,
-                        fontFamily: FONT, fontSize: 14, color: shell.textPrimary,
-                        padding: "7px 12px", cursor: "pointer",
-                        background: isActive ? (shell.isNazgul ? "rgba(255,255,255,0.1)" : "rgba(133,146,153,.16)") : "transparent",
-                        fontWeight: isSelected ? 600 : 400,
-                      }}
-                    >
-                      <span style={{ flex: 1 }}>{p}</span>
-                      {isSelected && (
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#16587A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 8.5 6.5 12 13 4.5" /></svg>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))
-          )}
-        </div>
-      )}
+      </button>
+      {menuNode && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(menuNode, document.body) : null}
     </div>
   );
 }
@@ -8734,6 +9056,8 @@ function CustomizeModal({
   onRestoreL1OrderForL0 = null,
   navPageEditorApps = null,
   showNavPageEditor = false,
+  landingPage = DEFAULT_LANDING_PAGE,
+  onLandingPageChange = null,
 }) {
   const [modalTab, setModalTab] = useState("navigation");
   // When the modal opens, jump to the requested tab (e.g. "bookmarks" from "Add new").
@@ -8741,8 +9065,9 @@ function CustomizeModal({
     if (open) setModalTab(initialTab || "navigation");
   }, [open, initialTab]);
   const [appearanceTab, setAppearanceTab] = useState("theme");
-  const DEFAULT_LANDING_PAGE = "Home";
-  const [landingPage, setLandingPage] = useState(DEFAULT_LANDING_PAGE);
+  const setLandingPage = (next) => {
+    if (typeof onLandingPageChange === "function") onLandingPageChange(next);
+  };
   // Pinned apps: when the host provides pinnableApps/pinnedApps/onTogglePinnedApp, the
   // Pinned section reflects and controls the real left-nav. Otherwise fall back to the
   // generic CUSTOMIZE_NAV_APPS list with local state (legacy/standalone).
@@ -8800,23 +9125,28 @@ function CustomizeModal({
     setCustomPresence("#228B07");
     setCustomNotify("#E8554E");
     setWindowGradient(false);
+    setLandingPage(DEFAULT_LANDING_PAGE);
   };
 
   const modalShellRef = useRef(null);
   const modalContentRef = useRef(null);
   const [lockedModalMinHeight, setLockedModalMinHeight] = useState(null);
+  const navModalHeightCapturedRef = useRef(false);
 
   useLayoutEffect(() => {
     if (!open) {
       setLockedModalMinHeight(null);
+      navModalHeightCapturedRef.current = false;
       return;
     }
     if (!lockModalHeight && modalTab !== "navigation") return;
+    if (modalTab === "navigation" && navModalHeightCapturedRef.current) return;
     const el = modalShellRef.current;
     if (!el) return;
     const capture = () => {
       const h = Math.ceil(el.getBoundingClientRect().height);
       setLockedModalMinHeight((prev) => (prev == null ? h : Math.max(prev, h)));
+      if (modalTab === "navigation") navModalHeightCapturedRef.current = true;
     };
     capture();
     let raf2 = null;
@@ -8922,7 +9252,7 @@ function CustomizeModal({
 
   const navBody = (
     <>
-      <div style={{ marginBottom: 8 }}>
+      <div style={{ marginBottom: 8, overflowAnchor: "none" }}>
         <div className="section-title">Default landing page</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
           <LandingPageCombobox groups={landingPageGroups} value={landingPage} onChange={setLandingPage} />
@@ -8935,6 +9265,9 @@ function CustomizeModal({
           >
             Restore
           </button>
+        </div>
+        <div className="section-desc" style={{ marginTop: 8, marginBottom: 0, fontSize: 12, color: "#6b7280" }}>
+          Where you land when you sign in and click the QuickBooks logo.
         </div>
       </div>
       {showSectionBehavior ? (
@@ -19415,8 +19748,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.10",
-  b: "1.14.10",
+  a: "1.12.11",
+  b: "1.14.11",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -19849,6 +20182,7 @@ function App({ conceptId = "a" }) {
   const [homeWidgetsVisible, setHomeWidgetsVisible] = useState(true);
   const [hybridHomeWelcomeIntro, setHybridHomeWelcomeIntro] = useState(false);
   const [customizeModalOpen, setCustomizeModalOpen] = useState(false);
+  const [landingPage, setLandingPage] = useState(DEFAULT_LANDING_PAGE);
   const [kbShortcuts, setKbShortcuts] = useState(() => ({ ...DEFAULT_KB_SHORTCUTS }));
   const [customizeInitialTab, setCustomizeInitialTab] = useState("navigation");
   const openCustomizeModal = (tab = "navigation") => {
@@ -22503,6 +22837,13 @@ function App({ conceptId = "a" }) {
     if (isVariantC || !collapsed) return;
     collapseNavToIconPeek();
   }, [isVariantC, collapsed, collapseNavToIconPeek]);
+  const expandNavFromHeader = React.useCallback(() => {
+    if (isVariantC) return;
+    setCreateFlyoutOpen(false);
+    setCreateHoverSuspended(true);
+    setCollapsed(false);
+    setCollapsedNavPeekActive(false);
+  }, [isVariantC]);
   React.useEffect(() => {
     if (isVariantC) return;
     const wasOpen = prevRightUtilityPanelOpenRef.current;
@@ -22811,6 +23152,43 @@ function App({ conceptId = "a" }) {
     handleFixedClick(l0Name);
     restoreNavCollapsed();
   };
+  const navigateToLandingPage = React.useCallback(() => {
+    const target = resolveLandingPageOwner(landingPage);
+    const keepCollapsed = collapsed;
+    const restoreNavCollapsed = () => {
+      if (keepCollapsed) setCollapsed(true);
+    };
+
+    if (target.kind === "fixed") {
+      handleFixedClick(target.name);
+      restoreNavCollapsed();
+      return;
+    }
+    if (target.kind === "inbox") {
+      handleInboxSubClick(target.page);
+      setPanelSelectionByL0((prev) => ({ ...prev, Inbox: target.page }));
+      restoreNavCollapsed();
+      return;
+    }
+    if (target.kind === "report") {
+      if (target.l2) {
+        setReportsFinancialPlanningExpanded(true);
+        handleReportClick(target.l1, target.l2);
+        setPanelSelectionByL0((prev) => ({ ...prev, Reports: target.l2 }));
+      } else {
+        setStandardReportDetailTitle(null);
+        handleReportClick(target.l1);
+        setPanelSelectionByL0((prev) => ({ ...prev, Reports: target.l1 }));
+      }
+      restoreNavCollapsed();
+      return;
+    }
+    if (target.kind === "app") {
+      setPanelSelectionByL0((prev) => ({ ...prev, [target.app]: target.page }));
+      handleSubItemClick(target.app, target.page);
+      restoreNavCollapsed();
+    }
+  }, [landingPage, collapsed, handleFixedClick, handleInboxSubClick, handleReportClick, handleSubItemClick]);
   const handleBreadcrumbClick = (crumb, index, breadcrumbs) => {
     if (crumb === "Financial planning" && breadcrumbs[0] === "Reports") {
       const defaultPage = getFinancialPlanningDefaultPage();
@@ -23403,6 +23781,8 @@ function App({ conceptId = "a" }) {
         onResetL1Order={resetL1Order}
         showNavPageEditor={isVariantC}
         navPageEditorApps={isVariantC ? appNavItems.filter((it) => !it.isThirdParty).map((it) => ({ name: it.name, iconNode: it.iconFn(false) })) : null}
+        landingPage={landingPage}
+        onLandingPageChange={setLandingPage}
       />
       <PrototypeConfirmationModal
         open={addThirdPartyAppModalOpen}
@@ -23462,30 +23842,57 @@ function App({ conceptId = "a" }) {
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
             {usesNavBrandHeaderLayout ? (
-              <div
-                style={{
-                  flexShrink: 0,
-                  boxSizing: "border-box",
-                  height: CANVAS_GLOBAL_HEADER_HEIGHT,
-                  paddingTop: 8,
-                  paddingBottom: 8,
-                  paddingLeft: navBrandHeaderIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
-                  paddingRight: navBrandHeaderIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: navBrandHeaderIconOnlyLayout ? "center" : "space-between",
-                  gap: 4,
-                  backgroundColor: navFlyoutSurface,
-                }}
-              >
-                {navBrandHeaderIconOnlyLayout ? null : <QbNavBrandMark collapsed={collapsed} alignWithNavIconColumn />}
-                <HeaderMenuToggleButton
-                  open={menuActive}
-                  buttonRef={headerMenuButtonRef}
-                  onClick={toggleNavMenu}
-                  navIconSideMargin={navBrandHeaderIconOnlyLayout ? collapsedNavIconSideMargin : null}
-                />
-              </div>
+              navBrandHeaderIconOnlyLayout ? (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                    height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    backgroundColor: navFlyoutSurface,
+                  }}
+                >
+                  <div style={{ marginLeft: collapsedNavIconSideMargin, marginRight: collapsedNavIconSideMargin }}>
+                    <QbNavBrandMark
+                      collapsed={true}
+                      alignWithNavIconColumn
+                      onClick={navigateToLandingPage}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                    height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    paddingLeft: NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                    paddingRight: NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 4,
+                    backgroundColor: navFlyoutSurface,
+                  }}
+                >
+                  <QbNavBrandMark
+                    collapsed={collapsed}
+                    alignWithNavIconColumn
+                    onClick={navigateToLandingPage}
+                  />
+                  <HeaderMenuToggleButton
+                    open={menuActive}
+                    buttonRef={headerMenuButtonRef}
+                    onClick={toggleNavMenu}
+                  />
+                </div>
+              )
             ) : null}
             <div style={{ flex: 1, minHeight: 0, marginTop: usesNavBrandHeaderLayout ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
@@ -24094,30 +24501,57 @@ function App({ conceptId = "a" }) {
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
             {usesNavBrandHeaderLayout ? (
-              <div
-                style={{
-                  flexShrink: 0,
-                  boxSizing: "border-box",
-                  height: CANVAS_GLOBAL_HEADER_HEIGHT,
-                  paddingTop: 8,
-                  paddingBottom: 8,
-                  paddingLeft: navBrandHeaderIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
-                  paddingRight: navBrandHeaderIconOnlyLayout ? 0 : NAV_ITEM_ROW_MARGIN_CONCEPT_B,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: navBrandHeaderIconOnlyLayout ? "center" : "space-between",
-                  gap: 4,
-                  backgroundColor: navFlyoutSurface,
-                }}
-              >
-                {navBrandHeaderIconOnlyLayout ? null : <QbNavBrandMark collapsed={collapsed} alignWithNavIconColumn />}
-                <HeaderMenuToggleButton
-                  open={menuActive}
-                  buttonRef={headerMenuButtonRef}
-                  onClick={toggleNavMenu}
-                  navIconSideMargin={navBrandHeaderIconOnlyLayout ? collapsedNavIconSideMargin : null}
-                />
-              </div>
+              navBrandHeaderIconOnlyLayout ? (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                    height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    backgroundColor: navFlyoutSurface,
+                  }}
+                >
+                  <div style={{ marginLeft: collapsedNavIconSideMargin, marginRight: collapsedNavIconSideMargin }}>
+                    <QbNavBrandMark
+                      collapsed={true}
+                      alignWithNavIconColumn
+                      onClick={navigateToLandingPage}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    flexShrink: 0,
+                    boxSizing: "border-box",
+                    height: CANVAS_GLOBAL_HEADER_HEIGHT,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    paddingLeft: NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                    paddingRight: NAV_ITEM_ROW_MARGIN_CONCEPT_B,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 4,
+                    backgroundColor: navFlyoutSurface,
+                  }}
+                >
+                  <QbNavBrandMark
+                    collapsed={collapsed}
+                    alignWithNavIconColumn
+                    onClick={navigateToLandingPage}
+                  />
+                  <HeaderMenuToggleButton
+                    open={menuActive}
+                    buttonRef={headerMenuButtonRef}
+                    onClick={toggleNavMenu}
+                  />
+                </div>
+              )
             ) : null}
             <div style={{ flex: 1, minHeight: 0, marginTop: usesNavBrandHeaderLayout ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
@@ -25144,13 +25578,29 @@ function App({ conceptId = "a" }) {
                   overflow: "visible",
                 }}
               >
-                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? 0 : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
+                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? (collapsed ? GLOBAL_HEADER_LEFT_GAP : 0) : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
                   {!usesNavBrandHeaderLayout ? (
                     <HeaderMenuToggleButton
                       open={menuActive}
                       buttonRef={headerMenuButtonRef}
                       onClick={toggleNavMenu}
                     />
+                  ) : collapsed ? (
+                    <div
+                      style={{
+                        flexShrink: 0,
+                        width: NAV_ICON + 8,
+                        ...aCompanySwitcherSlotMotionStyle(true),
+                      }}
+                    >
+                      <NavExpandAffordanceHint
+                        shortcutCombo={kbShortcuts["action:nav-toggle"]}
+                        placement="below"
+                        style={{ width: "100%" }}
+                      >
+                        <NavHeaderExpandButton onClick={expandNavFromHeader} />
+                      </NavExpandAffordanceHint>
+                    </div>
                   ) : null}
                   <div style={{ minWidth: 0, flex: usesNavBrandHeaderLayout ? "0 1 auto" : "1 1 auto", overflow: "hidden" }}>
                     <CompanySwitcher
@@ -26127,8 +26577,9 @@ function App({ conceptId = "a" }) {
       </div>
       </div>
       {!isVariantC && collapsed && hybridNavHidden ? (
-        <div
-          aria-label="Show navigation"
+        <NavExpandAffordanceHint
+          shortcutCombo={kbShortcuts["action:nav-toggle"]}
+          placement="right"
           onPointerEnter={() => {
             setCollapsedPeekEdgeHovered(true);
             showCollapsedNavPeek();
@@ -26145,16 +26596,18 @@ function App({ conceptId = "a" }) {
             cursor: "pointer",
           }}
         >
-          <NavEdgeGrabber
-            hovered={collapsedPeekEdgeHovered}
-            style={{
-              position: "absolute",
-              left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
-              top: "50%",
-              transform: "translateY(-50%)",
-            }}
-          />
-        </div>
+          <div aria-label="Show navigation" style={{ width: "100%", height: "100%" }}>
+            <NavEdgeGrabber
+              hovered={collapsedPeekEdgeHovered}
+              style={{
+                position: "absolute",
+                left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
+                top: "50%",
+                transform: "translateY(-50%)",
+              }}
+            />
+          </div>
+        </NavExpandAffordanceHint>
       ) : null}
     </div>
     {appDragGhost && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(

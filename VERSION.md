@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.10** | *`497a079`* |
-| B | **1.14.10** | *`497a079`* |
+| A | **1.12.11** | *`1ce82d5`* |
+| B | **1.14.11** | *`1ce82d5`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.12.11 / 1.14.11 | *`1ce82d5`* | Collapsed-nav expand affordances, default landing page combobox rebuild, tooltip and search focus polish |
 | 1.12.10 / 1.14.10 | *`497a079`* | Rename bulk L1 control to Reorder all with grip icon; match navigation customize tab typography to 14px nav sizing |
 | 1.12.9 / 1.14.9 | *`500a577`* | Customize modal bulk page edit (Edit button), full-row drag with scaled ghosts and edge auto-scroll; Concept A cross-L0 L1 reorder with hover-to-expand |
 | 1.12.8 / 1.14.8 | *`5ea9198`* | Thicker-stroke active notifications bell; company switcher/profile mark typography; invoice trowser canvas scroll with fixed footer and 20px form gap |
