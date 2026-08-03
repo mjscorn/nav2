@@ -2224,6 +2224,9 @@ const FONT_DEMI = "'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkM
 
 const NAV_EXPANDED = 240;
 const NAV_COLLAPSED = 48;
+const CONCEPT_A_COLLAPSED_COVER_CHEVRON = 14;
+const CONCEPT_A_COLLAPSED_COVER_PAD = 7;
+const CONCEPT_A_COLLAPSED_COVER_WIDTH = CONCEPT_A_COLLAPSED_COVER_PAD * 2 + CONCEPT_A_COLLAPSED_COVER_CHEVRON;
 const COLLAPSED_NAV_PEEK_GRABBER_INSET = 4;
 const COLLAPSED_NAV_PEEK_GRABBER_THICKNESS = 4;
 const COLLAPSED_NAV_PEEK_GRABBER_GAP = 4;
@@ -3475,6 +3478,15 @@ function NavEdgeGrabber({ hovered = false, active = false, style = null }) {
         ...(style || {}),
       }}
     />
+  );
+}
+
+// Spotify-style reveal chevron for Concept A collapsed cover strip.
+function CollapsedNavRevealChevron({ color, size = CONCEPT_A_COLLAPSED_COVER_CHEVRON }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+      <path d="M5.5 3L10.5 8L5.5 13" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -19748,7 +19760,7 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.12.11",
+  a: "1.13.0",
   b: "1.14.11",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
@@ -20588,15 +20600,22 @@ function App({ conceptId = "a" }) {
 
   const collapsedNavPeekVisible = !isVariantC && collapsed && collapsedNavPeekActive;
   const hybridNavHidden = !isVariantC && collapsed && !collapsedNavPeekActive;
+  // Concept A: narrow opaque chevron strip when fully collapsed; expands to icon rail on hover.
+  // Concept B still collapses fully to width 0 + edge grabber.
+  const hideHybridNavRail = hybridNavHidden && !isConceptA;
   const navWidth = isVariantC
     ? (collapsed ? NAV_COLLAPSED : NAV_EXPANDED)
-    : (hybridNavHidden ? 0 : (collapsed ? NAV_COLLAPSED : (isConceptB ? bNavDefaultWidth : bNavWidth)));
+    : (hideHybridNavRail
+      ? 0
+      : (collapsed
+        ? (isConceptA && !collapsedNavPeekActive ? CONCEPT_A_COLLAPSED_COVER_WIDTH : NAV_COLLAPSED)
+        : (isConceptB ? bNavDefaultWidth : bNavWidth)));
   const allowMultipleOpenInB = !isVariantC && sectionBehavior === "multiple";
   const rowNavigatesOnClickInB = !isVariantC && rowBehavior === "navigateAndOpen";
   const moreAppsShowAll = !isVariantC && moreAppsBehavior === "alwaysShowAll";
   const canvasLeftInset = 6;
   const hybridCanvasInset = 6;
-  const hybridCanvasLeftPadding = (!isVariantC && hybridNavHidden)
+  const hybridCanvasLeftPadding = hideHybridNavRail
     ? COLLAPSED_NAV_PEEK_EDGE_WIDTH
     : (isVariantC ? canvasLeftInset : hybridCanvasInset);
   const collapsedNavFlyoutSuppressesTooltips = collapsed && (!!hoverFlyoutNavName || createFlyoutOpen);
@@ -23834,9 +23853,9 @@ function App({ conceptId = "a" }) {
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            opacity: hybridNavHidden ? 0 : 1,
-            visibility: hybridNavHidden ? "hidden" : "visible",
-            pointerEvents: hybridNavHidden ? "none" : "auto",
+            opacity: hideHybridNavRail ? 0 : 1,
+            visibility: hideHybridNavRail ? "hidden" : "visible",
+            pointerEvents: hideHybridNavRail ? "none" : "auto",
             transition: bNavResizing ? "none" : "width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, visibility 180ms ease",
           }}
         >
@@ -23856,12 +23875,22 @@ function App({ conceptId = "a" }) {
                     backgroundColor: navFlyoutSurface,
                   }}
                 >
-                  <div style={{ marginLeft: collapsedNavIconSideMargin, marginRight: collapsedNavIconSideMargin }}>
-                    <QbNavBrandMark
-                      collapsed={true}
-                      alignWithNavIconColumn
-                      onClick={navigateToLandingPage}
-                    />
+                  <div style={{ marginLeft: collapsedNavIconSideMargin, marginRight: collapsedNavIconSideMargin, width: NAV_ICON + 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {isConceptA ? (
+                      <NavExpandAffordanceHint
+                        shortcutCombo={kbShortcuts["action:nav-toggle"]}
+                        placement="right"
+                        style={{ width: "100%", display: "flex", justifyContent: "center" }}
+                      >
+                        <NavHeaderExpandButton onClick={expandNavFromHeader} />
+                      </NavExpandAffordanceHint>
+                    ) : (
+                      <QbNavBrandMark
+                        collapsed={true}
+                        alignWithNavIconColumn
+                        onClick={navigateToLandingPage}
+                      />
+                    )}
                   </div>
                 </div>
               ) : (
@@ -24396,6 +24425,49 @@ function App({ conceptId = "a" }) {
             onMouseDown={beginBNavResize}
           />
         ) : null}
+        {isConceptA && collapsed ? (
+          <NavExpandAffordanceHint
+            enabled={!collapsedNavPeekActive}
+            shortcutCombo={kbShortcuts["action:nav-toggle"]}
+            placement="right"
+            onPointerEnter={() => {
+              setCollapsedPeekEdgeHovered(true);
+              showCollapsedNavPeek();
+            }}
+            onPointerLeave={() => setCollapsedPeekEdgeHovered(false)}
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 120,
+              boxSizing: "border-box",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingLeft: CONCEPT_A_COLLAPSED_COVER_PAD,
+              paddingRight: CONCEPT_A_COLLAPSED_COVER_PAD,
+              backgroundColor: navFlyoutSurface,
+              opacity: collapsedNavPeekActive ? 0 : 1,
+              pointerEvents: collapsedNavPeekActive ? "none" : "auto",
+              transition: "opacity " + COLLAPSED_NAV_PEEK_SLIDE_MS + "ms ease",
+              cursor: "pointer",
+            }}
+          >
+            <div
+              aria-label="Show navigation"
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CollapsedNavRevealChevron
+                color={collapsedPeekEdgeHovered ? shell.navIconActive : shell.navIconInactive}
+              />
+            </div>
+          </NavExpandAffordanceHint>
+        ) : null}
           </div>
       ) : null}
       <div
@@ -24493,9 +24565,9 @@ function App({ conceptId = "a" }) {
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
-            opacity: hybridNavHidden ? 0 : 1,
-            visibility: hybridNavHidden ? "hidden" : "visible",
-            pointerEvents: hybridNavHidden ? "none" : "auto",
+            opacity: hideHybridNavRail ? 0 : 1,
+            visibility: hideHybridNavRail ? "hidden" : "visible",
+            pointerEvents: hideHybridNavRail ? "none" : "auto",
             transition: bNavResizing ? "none" : "width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, visibility 180ms ease",
           }}
         >
@@ -25578,14 +25650,14 @@ function App({ conceptId = "a" }) {
                   overflow: "visible",
                 }}
               >
-                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? (collapsed ? GLOBAL_HEADER_LEFT_GAP : 0) : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
+                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? ((collapsed && !isConceptA) ? GLOBAL_HEADER_LEFT_GAP : 0) : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
                   {!usesNavBrandHeaderLayout ? (
                     <HeaderMenuToggleButton
                       open={menuActive}
                       buttonRef={headerMenuButtonRef}
                       onClick={toggleNavMenu}
                     />
-                  ) : collapsed ? (
+                  ) : collapsed && !isConceptA ? (
                     <div
                       style={{
                         flexShrink: 0,
@@ -26576,7 +26648,7 @@ function App({ conceptId = "a" }) {
         ) : null}
       </div>
       </div>
-      {!isVariantC && collapsed && hybridNavHidden ? (
+      {!isVariantC && !isConceptA && collapsed && hybridNavHidden ? (
         <NavExpandAffordanceHint
           shortcutCombo={kbShortcuts["action:nav-toggle"]}
           placement="right"

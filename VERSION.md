@@ -22,13 +22,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.12.11** | *`050e751`* |
+| A | **1.13.0** | *pending* |
 | B | **1.14.11** | *`050e751`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.13.0 / 1.14.11 | *pending* | Concept A Spotify-style collapsed strip with hover peek; expand control moves to icon-rail logo slot |
 | 1.12.11 / 1.14.11 | *`050e751`* | Collapsed-nav expand affordances, default landing page combobox rebuild, tooltip and search focus polish |
 | 1.12.10 / 1.14.10 | *`497a079`* | Rename bulk L1 control to Reorder all with grip icon; match navigation customize tab typography to 14px nav sizing |
 | 1.12.9 / 1.14.9 | *`500a577`* | Customize modal bulk page edit (Edit button), full-row drag with scaled ghosts and edge auto-scroll; Concept A cross-L0 L1 reorder with hover-to-expand |
