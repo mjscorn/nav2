@@ -690,6 +690,33 @@
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     color: #2B3135;
   }
+  .omni-panel-root--flat-on-nav .omni-panel-header {
+    height: 32px;
+    min-height: 32px;
+    padding-left: 0;
+    padding-right: 0;
+    border-bottom: none;
+  }
+  .omni-panel-root--flat-on-nav .omni-panel-content {
+    padding-top: 20px;
+  }
+  .omni-panel-root--flat-on-nav .omni-panel-transcript {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .omni-panel-root--flat-on-nav .omni-panel-turn {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .omni-panel-root--flat-on-nav .omni-panel-starter {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .omni-panel-root--flat-on-nav .omni-panel-input-wrap {
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
   .omni-panel-header {
     height: 49px;
     padding: 0 16px;
@@ -845,7 +872,7 @@
     text-decoration: underline;
   }
   .omni-panel-input-wrap {
-    padding: 16px 24px 24px;
+    padding: 16px 24px 16px;
     flex-shrink: 0;
     text-align: center;
   }
@@ -854,7 +881,7 @@
     margin: 0;
   }
   .omni-panel-input {
-    border-radius: 100vw;
+    border-radius: 8px;
     border: 1px solid #d5dee3;
     background: #fff;
     padding: 12px 20px;
@@ -936,13 +963,6 @@
     border-radius: 4px;
     flex-shrink: 0;
   }
-  .omni-panel-disclaimer {
-    margin: 12px 0 0;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 18px;
-    color: #607280;
-  }
   .bank-tx-panel-footer {
     display: flex;
     align-items: center;
@@ -1014,6 +1034,7 @@
   }
 
   .concept-cover {
+    position: relative;
     width: 100%;
     height: 100%;
     display: flex;
@@ -1112,6 +1133,29 @@
     font-weight: 600;
     color: #16587A;
   }
+  .concept-cover-ia-link {
+    position: absolute;
+    right: 80px;
+    bottom: 32px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #16587A;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .concept-cover-ia-link:hover {
+    color: #0E3F57;
+  }
+  .concept-cover-ia-link:focus-visible {
+    outline: 2px solid #16587A;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
   .nav-rail--concept-b .profile-flyout-row-btn {
     width: calc(100% - 20px) !important;
     margin-left: 10px !important;
@@ -1138,6 +1182,7 @@
     padding: 4px 8px;
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 14px;
+    font-weight: 300;
     line-height: 1.3;
     color: #2B3135;
     transition: background-color 150ms ease;
@@ -1160,13 +1205,13 @@
     border: none;
     border-radius: 4px;
     background: transparent;
-    color: #6B6C72;
+    color: #2B3135;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     padding: 0;
-    margin: 0;
+    margin: 0 0 0 auto;
     cursor: pointer;
     flex-shrink: 0;
     transition: opacity 140ms ease;
@@ -1182,7 +1227,7 @@
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 14px;
     line-height: 1.3;
-    font-weight: 500;
+    font-weight: 400;
     color: #6B6C72;
     white-space: nowrap;
     overflow: hidden;
@@ -1197,7 +1242,7 @@
   }
   .concept-b-spoke-page-btn.is-active {
     background: color-mix(in srgb, #16587A 12%, #F0F4F6);
-    font-weight: 500;
+    font-weight: 400;
   }
   .concept-b-spoke-panel-track {
     flex-shrink: 0;
@@ -2139,11 +2184,12 @@ const iiDot = "";
 const iiUnion = "";
 // ─── Tokens ───
 
-const NAV_TEXT_INACTIVE = "#2B3135";
+const NAV_TEXT_INACTIVE = "#859299";
 const NAV_CHEVRON_HINT = "#9BA4AC";
 const NAV_TEXT_ACTIVE = "#2B3135";
-const NAV_ICON_FILTER_INACTIVE = "brightness(0) saturate(100%) invert(16%) sepia(11%) saturate(445%) hue-rotate(162deg) brightness(92%) contrast(90%)";
-const NAV_ICON_FILTER_ACTIVE = NAV_ICON_FILTER_INACTIVE;
+const NAV_L0_TEXT_COLOR = "#2B3135";
+const NAV_ICON_FILTER_INACTIVE = "brightness(0) saturate(100%) invert(54%) sepia(10%) saturate(480%) hue-rotate(169deg) brightness(93%) contrast(86%)";
+const NAV_ICON_FILTER_ACTIVE = "brightness(0) saturate(100%) invert(16%) sepia(11%) saturate(445%) hue-rotate(162deg) brightness(92%) contrast(90%)";
 const TEXT_PRIMARY = "#2B3135";
 const TEXT_SECONDARY = "#2B3135";
 const TEXT_ACTIVE = "#2B3135";
@@ -2166,6 +2212,12 @@ const CANVAS_WIDGET_ROW_COUNT = 6;
 const HOME_WIDGET_HEIGHT = 260;
 const HOME_FUNNEL_CARD_ACCENT = PRIMARY_BTN_BG;
 const HOME_FUNNEL_CARD_GRAY = "#C3CED5";
+const HOME_FUNNEL_TRUNCATE_TEXT = {
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+};
 const HOME_FUNNEL_PAYMENT_REQUEST_OPTIONS = [
   { value: "invoice", label: "Invoice" },
   { value: "payment-link", label: "Payment link" },
@@ -2224,15 +2276,22 @@ const FONT_DEMI = "'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkM
 
 const NAV_EXPANDED = 240;
 const NAV_COLLAPSED = 48;
-const CONCEPT_A_COLLAPSED_COVER_CHEVRON = 14;
-const CONCEPT_A_COLLAPSED_COVER_PAD = 7;
-const CONCEPT_A_COLLAPSED_COVER_WIDTH = CONCEPT_A_COLLAPSED_COVER_PAD * 2 + CONCEPT_A_COLLAPSED_COVER_CHEVRON;
+const CONCEPT_A_COLLAPSED_COVER_CHEVRON_H = 14;
+const CONCEPT_A_COLLAPSED_COVER_CHEVRON_W = 8;
+const CONCEPT_A_COLLAPSED_COVER_PAD = 8;
+const CONCEPT_A_COLLAPSED_COVER_WIDTH = CONCEPT_A_COLLAPSED_COVER_PAD * 2 + CONCEPT_A_COLLAPSED_COVER_CHEVRON_W;
 const COLLAPSED_NAV_PEEK_GRABBER_INSET = 4;
 const COLLAPSED_NAV_PEEK_GRABBER_THICKNESS = 4;
 const COLLAPSED_NAV_PEEK_GRABBER_GAP = 4;
 const COLLAPSED_NAV_PEEK_EDGE_WIDTH = COLLAPSED_NAV_PEEK_GRABBER_INSET + COLLAPSED_NAV_PEEK_GRABBER_THICKNESS + COLLAPSED_NAV_PEEK_GRABBER_GAP;
 const COLLAPSED_NAV_PEEK_GRABBER_MAX_HEIGHT = 60;
 const COLLAPSED_NAV_PEEK_SLIDE_MS = 220;
+const IA_RETHINK_COLLAPSED_MAIN_INSET = 40;
+const IA_RETHINK_OPEN_CANVAS_PADDING = 40;
+const IA_RETHINK_SURFACE_BG = "#F8FAFB";
+const IA_RETHINK_CANVAS_BG = "#FFFFFF";
+const IA_RETHINK_PANEL_OPEN_MAIN_INSET = 20;
+const IA_RETHINK_UTILITY_PANEL_INSET = 20;
 const NAV_EDGE_GRABBER_CENTER_FROM_EDGE = COLLAPSED_NAV_PEEK_GRABBER_INSET + (COLLAPSED_NAV_PEEK_GRABBER_THICKNESS / 2);
 const NAV_DEFAULT_WIDTH_GUIDE_OPACITY = 0.54;
 const L1_PANEL_DEFAULT_WIDTH = NAV_EXPANDED - NAV_COLLAPSED;
@@ -2318,11 +2377,11 @@ const NAV_PIN_HINT_PINNED = "Unpin to hide";
 const NAV_PIN_HINT_UNPINNED = "Pin to always show";
 const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
 const NAV_L0_FONT_SIZE = 14;
-const NAV_L0_FONT_WEIGHT = 400;
+const NAV_L0_FONT_WEIGHT = 500;
 const NAV_L0_FONT_WEIGHT_ACTIVE = 500;
 const NAV_L1_FONT_SIZE = 14;
-const NAV_L1_FONT_WEIGHT = 400;
-const NAV_L1_FONT_WEIGHT_ACTIVE = 500;
+const NAV_L1_FONT_WEIGHT = 300;
+const NAV_L1_FONT_WEIGHT_ACTIVE = 400;
 const NAV_LABEL_LINE_HEIGHT = 1.3;
 const NAV_ICON_COLUMN_LEFT = NAV_ITEM_ROW_MARGIN + NAV_ITEM_ICON_INSET;
 const HEADER_SLOT_PADDING_LEFT = 10;
@@ -2340,6 +2399,8 @@ const NAV_ZONE_TRAILING_PADDING = 12;
 const NAV_ZONE_LEADING_PADDING = NAV_SCROLL_TOP_PADDING;
 // Extra offset before a new nav block inside a gap-8 column (trailing + leading; flex gap is separate).
 const NAV_ZONE_BLOCK_OFFSET = NAV_ZONE_TRAILING_PADDING + NAV_ZONE_LEADING_PADDING;
+// Visual break between nav zones (e.g. Bookmarks → Reports): zone padding + scroll column gap.
+const NAV_L1_SECTION_GAP = NAV_ZONE_BLOCK_OFFSET + NAV_GROUP_ITEM_GAP;
 // Inline expand: inset below L0 row to first child; gap between sibling children.
 const NAV_INLINE_EXPAND_TOP_INSET = 6;
 const NAV_INLINE_EXPAND_ITEM_GAP = 4;
@@ -2423,16 +2484,26 @@ function navGlyphSvgStyle(extra) {
 }
 function navRailIconFilter(active, shell) {
   if (shell.isNazgul) return "brightness(0) invert(1)";
-  return active ? NAV_ICON_FILTER_ACTIVE : NAV_ICON_FILTER_INACTIVE;
+  return NAV_ICON_FILTER_ACTIVE;
 }
 function navRailAppIconFilter(isActive, shell) {
   // Active app icons use filled artwork — skip uniform recolor filters so the inner glyph can show the nav surface.
   if (isActive) return "none";
   if (shell.isNazgul) return "brightness(0) invert(1)";
-  return NAV_ICON_FILTER_INACTIVE;
+  return NAV_ICON_FILTER_ACTIVE;
 }
 function navIconColor(active, shell) {
   return active ? shell.navIconActive : shell.navIconInactive;
+}
+function navL0TextColor(shell, isActive = false) {
+  if (shell.isNazgul) return isActive ? shell.navTextActive : shell.navTextInactive;
+  return NAV_L0_TEXT_COLOR;
+}
+function navL1TextColor(shell, isActive = false) {
+  return navL0TextColor(shell, isActive);
+}
+function navL1IconColor(shell, isActive = false) {
+  return navL0TextColor(shell, isActive);
 }
 function navRailImgStyle(extra) {
   const s = NAV_RAIL_IMG_DRAW_SCALE;
@@ -2454,7 +2525,7 @@ function navRailImgStyle(extra) {
 
 // ─── Sub-items ───
 const appSubItems = {
-  Accounting: ["Bank transactions", "Integration transactions", "Receipts", "Reconcile", "Rules", "Chart of accounts", "Recurring transactions", "Revenue recognition", "Fixed assets", "My accountant", "Live Experts"],
+  Accounting: ["Bank transactions", "Receipts", "Integration transactions", "Reconcile", "Rules", "Recurring transactions", "Chart of accounts", "Revenue recognition", "Fixed assets", "My accountant", "Live Experts"],
   "Expenses and Bills": ["Overview", "Expense transactions", "Vendors", "Bills", "Bill payments", "Mileage", "Expense claims", "Contractors", "1099s"],
   "Sales & Get Paid": ["Overview", "Sales transactions", "Invoices", "Payment links", "Sales orders", "Sales channels", "QuickBooks payouts", "Products & services"],
   "Business & Sales Tax": ["Overview", "Sales tax returns", "Sales tax categories", "Economic nexus", "Sales tax settings", "Tax summary", "Year-end filing", "Prep for taxes"],
@@ -2466,6 +2537,26 @@ const appSubItems = {
   Lending: ["Overview", "Term loan", "Line of credit", "Credit cards", "QuickBooks Checking", "PPP Center"],
   Marketing: ["Clients", "Client invitations", "Benefits", "Training"],
 };
+
+const APP_L1_SECTION_GAP_BEFORE = {
+  Accounting: new Set(["Rules"]),
+};
+
+function appL1ShowsSectionGapBefore(l0Name, label) {
+  return !!(label && APP_L1_SECTION_GAP_BEFORE[l0Name] && APP_L1_SECTION_GAP_BEFORE[l0Name].has(label));
+}
+
+function appL1SectionGapMargin(inlineSiblingGap = 0) {
+  return Math.max(0, NAV_L1_SECTION_GAP - inlineSiblingGap);
+}
+
+function mapAppL1PanelEntries(l0Name, labels, mapEntry) {
+  return labels.map((label) => ({
+    ...mapEntry(label),
+    sectionGapBefore: appL1ShowsSectionGapBefore(l0Name, label),
+    sectionGapPx: NAV_L1_SECTION_GAP,
+  }));
+}
 
 const APP_L0_NAMES = [
   "Accounting",
@@ -2480,6 +2571,127 @@ const APP_L0_NAMES = [
   "Lending",
   "Marketing",
 ];
+
+// IA rethink — L0 groups and L1 page routing.
+const IA_RETHINK_HOME_SEGMENTS = ["Overview", "Tasks"];
+const IA_RETHINK_TASKS_HAS_BADGE = true;
+const IA_RETHINK_NAV_SECTION_GAP = 10;
+const IA_RETHINK_PAYROLL_ENTITLED = true;
+
+const IA_REORDER_L0_ORDER = [
+  "Home",
+  "Bookmarks",
+  "Business overview",
+  "Get paid and pay",
+  "Transactions",
+  "Payroll and team",
+  "Bookkeeping",
+  "More",
+];
+
+const IA_REORDER_L1_BY_L0 = {
+  Home: [],
+  "Business overview": [
+    { label: "Reports", kind: "report", l1: "Standard reports" },
+    { label: "Cash flow", kind: "report", l1: "Financial planning", l2: "Cash flow overview" },
+    { label: "Planner / budgets", kind: "report", l1: "Financial planning", l2: "Budgets" },
+  ],
+  "Get paid and pay": [
+    { label: "Customers", kind: "sub", app: "Customer Hub", page: "Customers" },
+    { label: "Invoices", kind: "sub", app: "Sales & Get Paid", page: "Invoices" },
+    { label: "Estimates", kind: "sub", app: "Customer Hub", page: "Estimates" },
+    { label: "Payments", kind: "sub", app: "Sales & Get Paid", page: "QuickBooks payouts" },
+    { label: "Products and services", kind: "sub", app: "Sales & Get Paid", page: "Products & services" },
+    { label: "Projects", kind: "sub", app: "Projects", page: "Projects" },
+    { label: "Vendors", kind: "sub", app: "Expenses and Bills", page: "Vendors", sectionGapBefore: true },
+    { label: "Bills", kind: "sub", app: "Expenses and Bills", page: "Bills" },
+    { label: "Purchase orders", kind: "sub", app: "Inventory", page: "Purchase orders" },
+  ],
+  Transactions: [
+    { label: "Bank transactions", kind: "sub", app: "Accounting", page: "Bank transactions" },
+    { label: "Receipts", kind: "sub", app: "Accounting", page: "Receipts" },
+    { label: "Rules", kind: "sub", app: "Accounting", page: "Rules" },
+    { label: "Connected accounts", kind: "sub", app: "Accounting", page: "Integration transactions" },
+  ],
+  "Payroll and team": [
+    { label: "Run payroll", kind: "sub", app: "Payroll", page: "Overview" },
+    { label: "Employees", kind: "sub", app: "Payroll", page: "Employees" },
+    { label: "Contractors", kind: "sub", app: "Payroll", page: "Contractors" },
+    { label: "Time", kind: "sub", app: "Team and Time", page: "Time entries" },
+    { label: "HR and benefits", kind: "sub", app: "Payroll", page: "Benefits" },
+  ],
+  Bookkeeping: [
+    { label: "Reconcile", kind: "sub", app: "Accounting", page: "Reconcile" },
+    { label: "Chart of accounts", kind: "sub", app: "Accounting", page: "Chart of accounts" },
+    { label: "Journal entries", kind: "sub", app: "Accounting", page: "Recurring transactions" },
+    { label: "Close the books", kind: "sub", app: "Accounting", page: "My accountant" },
+    { label: "Live Bookkeeping", kind: "sub", app: "Accounting", page: "Live Experts" },
+    { label: "My accountant", kind: "sub", app: "Accounting", page: "My accountant" },
+  ],
+  More: [
+    { label: "Sales tax", kind: "sub", app: "Business & Sales Tax", page: "Sales tax returns" },
+    { label: "Payroll tax", kind: "sub", app: "Payroll", page: "Payroll taxes" },
+    { label: "Income tax", kind: "sub", app: "Business & Sales Tax", page: "Prep for taxes" },
+    { label: "Mileage", kind: "sub", app: "Expenses and Bills", page: "Mileage" },
+    { label: "Capital", kind: "sub", app: "Lending", page: "Overview" },
+    { label: "Insurance", kind: "sub", app: "Team and Time", page: "Workers' comp" },
+    { label: "Apps", kind: "appstore" },
+  ],
+};
+
+function iaGetPickableL1Entries(l0Name) {
+  return (IA_REORDER_L1_BY_L0[l0Name] || []).filter((entry) => entry.kind);
+}
+
+function iaGetBookmarkMatchRoutes(l0Name, entry) {
+  if (!entry || !entry.kind) return [];
+  const routes = [{ sectionLabel: l0Name, targetPage: entry.label }];
+  if (entry.kind === "sub" && entry.app && entry.page) {
+    routes.push({ sectionLabel: entry.app, targetPage: entry.page });
+  }
+  if (entry.kind === "report") {
+    if (entry.l2) routes.push({ sectionLabel: "Reports", targetPage: entry.l2 });
+    if (entry.l1) routes.push({ sectionLabel: "Reports", targetPage: entry.l1 });
+  }
+  if (entry.kind === "appstore") {
+    routes.push({ sectionLabel: "App Store", targetPage: "Discovery" });
+  }
+  const seen = new Set();
+  return routes.filter((route) => {
+    const key = route.sectionLabel + "::" + route.targetPage;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function iaIsEntryBookmarked(l0Name, entry, bookmarkItems) {
+  return iaGetBookmarkMatchRoutes(l0Name, entry).some((route) =>
+    bookmarkItems.some((b) => b.sectionLabel === route.sectionLabel && b.targetPage === route.targetPage)
+  );
+}
+
+function iaToggleEntryBookmark(l0Name, entry, bookmarkItems, addL1Bookmark, removeL1Bookmark) {
+  const routes = iaGetBookmarkMatchRoutes(l0Name, entry);
+  const existing = routes.find((route) =>
+    bookmarkItems.some((b) => b.sectionLabel === route.sectionLabel && b.targetPage === route.targetPage)
+  );
+  if (existing) {
+    removeL1Bookmark(existing.sectionLabel, existing.targetPage);
+    return;
+  }
+  const primary = routes[0];
+  if (primary) addL1Bookmark(primary.sectionLabel, primary.targetPage);
+}
+
+function iaGetFirstPickableL1(l0Name) {
+  const pickable = iaGetPickableL1Entries(l0Name);
+  return pickable.length > 0 ? pickable[0] : null;
+}
+
+const IA_REORDER_SCROLL_L0_NAMES = IA_REORDER_L0_ORDER
+  .filter((name) => name !== "Home" && name !== "Bookmarks")
+  .filter((name) => name !== "Payroll and team" || IA_RETHINK_PAYROLL_ENTITLED);
 
 function estimateHoverNavFlyoutWidth(widthSourceItems) {
   if (!Array.isArray(widthSourceItems) || widthSourceItems.length === 0) return 180;
@@ -2883,9 +3095,9 @@ function ShortcutsIcon({ active, size = NAV_ICON, pulse = false, filledColor = n
   const shell = useShell();
   const glyphSize = bookmarkGlyphSize(size);
   const showFilled = active || pulse;
-  const iconColor = pulse ? BRAND_PRIMARY : (active && filledColor ? filledColor : navIconColor(showFilled, shell));
+  const iconColor = pulse ? BRAND_PRIMARY : (active && filledColor ? filledColor : null);
   return (
-    <div className={pulse ? "bookmarks-nav-icon--burst" : undefined} style={navIconHolderStyle({ width: size, height: size, transform: "translateZ(0)", filter: "none", color: iconColor, opacity: shell.isNazgul ? (showFilled ? 1 : 0.78) : 1 })}>
+    <div className={pulse ? "bookmarks-nav-icon--burst" : undefined} style={navIconHolderStyle({ width: size, height: size, transform: "translateZ(0)", filter: "none", ...(iconColor ? { color: iconColor } : null), opacity: shell.isNazgul ? (showFilled ? 1 : 0.78) : 1 })}>
       {showFilled ? (
         <svg width={glyphSize} height={glyphSize} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={navGlyphSvgStyle({ width: glyphSize, height: glyphSize })}>
           <path fillRule="evenodd" clipRule="evenodd" d="M18 2C19.1046 2 20 2.89543 20 4V21C20 21.7726 19.1729 22.2346 18.5264 21.8818L18.4004 21.7998L12 17L5.59961 21.7998C4.94038 22.294 4 21.824 4 21V4C4 2.89543 4.89543 2 6 2H18Z" fill="currentColor"/>
@@ -2918,7 +3130,7 @@ function ThinStarIcon({ active, size = 14 }) {
 function FeedIcon({ active }) {
   const shell = useShell();
   return (
-    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color: navIconColor(active, shell), opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
       {active ? (
         <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={navGlyphSvgStyle()}>
           <path d="M19 20.25C19.4142 20.25 19.75 20.5858 19.75 21C19.75 21.4142 19.4142 21.75 19 21.75H5C4.58579 21.75 4.25 21.4142 4.25 21C4.25 20.5858 4.58579 20.25 5 20.25H19Z" fill="currentColor"/>
@@ -3015,7 +3227,7 @@ function NineDotsIcon({ active = false }) {
 function MoreAppsIcon({ active }) {
   const shell = useShell();
   return (
-    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color: navIconColor(active, shell), opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
       <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={navGlyphSvgStyle()}>
         <rect x="3" y="3" width="7" height="7" rx="2" stroke="currentColor" strokeWidth="1.5"/>
         <rect x="14" y="3" width="7" height="7" rx="2" stroke="currentColor" strokeWidth="1.5"/>
@@ -3025,6 +3237,131 @@ function MoreAppsIcon({ active }) {
     </div>
   );
 }
+
+function IaRethinkNavIcon({ glyph, active = false }) {
+  const shell = useShell();
+  const s = {
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    fill: "none",
+  };
+  const renderGlyph = () => {
+    switch (glyph) {
+      case "home":
+        return (
+          <path d="M4.5 10.5 12 4.5l7.5 6V19.5a1 1 0 0 1-1 1H14.5v-5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v5H5.5a1 1 0 0 1-1-1v-9Z" {...s} />
+        );
+      case "get-paid":
+        return (
+          <React.Fragment>
+            <circle cx="12" cy="12" r="8" {...s} />
+            <path d="M12 7.75v8.5" {...s} />
+            <path d="M14.4 9.9c-.5-.75-1.3-1.15-2.4-1.15-1.5 0-2.5.9-2.5 2.05 0 1.05.7 1.6 2.25 1.95l.5.1c1.4.3 1.9.7 1.9 1.45 0 .9-.85 1.55-2.15 1.55-1.1 0-1.9-.45-2.35-1.15" {...s} />
+          </React.Fragment>
+        );
+      case "pay":
+        return (
+          <React.Fragment>
+            <rect x="3.5" y="6.5" width="17" height="11" rx="2" {...s} />
+            <path d="M3.5 10.25h17" {...s} />
+            <path d="M7 15h3.5" {...s} />
+          </React.Fragment>
+        );
+      case "banking":
+        return (
+          <React.Fragment>
+            <path d="M4.25 10 12 4.75 19.75 10" {...s} />
+            <path d="M6.5 11.5V18M12 11.5V18M17.5 11.5V18" {...s} />
+            <path d="M5 18.75h14" {...s} />
+            <path d="M4.5 20.5h15" {...s} />
+          </React.Fragment>
+        );
+      case "payroll-team":
+        return (
+          <React.Fragment>
+            <circle cx="9" cy="8.25" r="2.6" {...s} />
+            <path d="M4.6 18.75c.35-2.55 2.15-3.9 4.4-3.9s4.05 1.35 4.4 3.9" {...s} />
+            <circle cx="16.35" cy="8.75" r="2.15" {...s} />
+            <path d="M13.85 18.75c.45-1.85 1.7-2.9 3.05-2.9 1.05 0 1.95.55 2.45 1.45" {...s} />
+          </React.Fragment>
+        );
+      case "reports-insights":
+        return (
+          <React.Fragment>
+            <path d="M6.625 19V12.5M12 19V7.5M17.375 19V10" {...s} />
+            <path d="M5 19.25h14" {...s} />
+          </React.Fragment>
+        );
+      case "taxes":
+        return (
+          <React.Fragment>
+            <circle cx="8.5" cy="8.5" r="2" {...s} />
+            <circle cx="15.5" cy="15.5" r="2" {...s} />
+            <path d="M15.5 7.5 8.5 16.5" {...s} />
+          </React.Fragment>
+        );
+      case "accounting":
+      case "bookkeeping":
+        return (
+          <React.Fragment>
+            <rect x="5.5" y="3.5" width="13" height="17" rx="2" {...s} />
+            <rect x="8" y="6" width="8" height="3.25" rx="0.75" {...s} />
+            <circle cx="9" cy="13" r="0.85" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="13" r="0.85" fill="currentColor" stroke="none" />
+            <circle cx="15" cy="13" r="0.85" fill="currentColor" stroke="none" />
+            <circle cx="9" cy="16.5" r="0.85" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="16.5" r="0.85" fill="currentColor" stroke="none" />
+            <circle cx="15" cy="16.5" r="0.85" fill="currentColor" stroke="none" />
+          </React.Fragment>
+        );
+      case "business-overview":
+        return (
+          <React.Fragment>
+            <path d="M6.625 19V12.5M12 19V7.5M17.375 19V10" {...s} />
+            <path d="M5 19.25h14" {...s} />
+          </React.Fragment>
+        );
+      case "transactions":
+        return (
+          <React.Fragment>
+            <path d="M4.25 10 12 4.75 19.75 10" {...s} />
+            <path d="M6.5 11.5V18M12 11.5V18M17.5 11.5V18" {...s} />
+            <path d="M5 18.75h14" {...s} />
+            <path d="M4.5 20.5h15" {...s} />
+          </React.Fragment>
+        );
+      case "more":
+        return (
+          <React.Fragment>
+            <circle cx="6.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+            <circle cx="17.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+          </React.Fragment>
+        );
+      default:
+        return null;
+    }
+  };
+  return (
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
+      <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={navGlyphSvgStyle()}>
+        {renderGlyph()}
+      </svg>
+    </div>
+  );
+}
+
+const IA_RETHINK_NAV_GLYPH_BY_L0 = {
+  Home: "home",
+  "Business overview": "business-overview",
+  "Get paid and pay": "get-paid",
+  Transactions: "transactions",
+  "Payroll and team": "payroll-team",
+  Bookkeeping: "bookkeeping",
+  More: "more",
+};
 
 // ─── Figma image icon wrappers ───
 function AppIcon({ src, activeSrc, activeSrcDark, srcDark, isActive }) {
@@ -3397,6 +3734,31 @@ function clampOmniPanelWidthPx(widthPx) {
   return Math.min(maxWidthPx, Math.max(OMNI_PANEL_MIN_WIDTH_PX, Math.round(widthPx)));
 }
 
+function getUtilityPanelRootStyle(shell, flatOnNavSurface) {
+  if (flatOnNavSurface) {
+    return {
+      background: IA_RETHINK_SURFACE_BG,
+      border: "none",
+      borderTopLeftRadius: 0,
+      borderTopRightRadius: 0,
+      borderBottomLeftRadius: 0,
+      borderBottomRightRadius: 0,
+      paddingTop: TOP_ROW_VERTICAL_ANCHOR,
+      paddingRight: IA_RETHINK_UTILITY_PANEL_INSET,
+      paddingBottom: IA_RETHINK_UTILITY_PANEL_INSET,
+      paddingLeft: IA_RETHINK_UTILITY_PANEL_INSET,
+      boxSizing: "border-box",
+    };
+  }
+  return {
+    border: D_SURFACE_BORDER,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: HYBRID_OS_CONCENTRIC_CORNER_RADIUS,
+  };
+}
+
 function buildOmniMockAssistantResponses() {
   return [
     { kind: "assistant", text: "I'm reviewing your question and pulling the most relevant details from QuickBooks." },
@@ -3482,11 +3844,75 @@ function NavEdgeGrabber({ hovered = false, active = false, style = null }) {
 }
 
 // Spotify-style reveal chevron for Concept A collapsed cover strip.
-function CollapsedNavRevealChevron({ color, size = CONCEPT_A_COLLAPSED_COVER_CHEVRON }) {
+// ViewBox ink is edge-balanced so left/right pad reads equal around the stroke.
+function CollapsedNavRevealChevron({ color, width = CONCEPT_A_COLLAPSED_COVER_CHEVRON_W, height = CONCEPT_A_COLLAPSED_COVER_CHEVRON_H }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
-      <path d="M5.5 3L10.5 8L5.5 13" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={width} height={height} viewBox="0 0 8 14" fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0, overflow: "visible" }}>
+      <path d="M1.5 1.5L6.5 7L1.5 12.5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function IaRethinkNavResizeEdge({
+  defaultNavWidth,
+  isResizing,
+  isHovered,
+  onMouseEnter,
+  onMouseLeave,
+  onMouseDown,
+}) {
+  const shell = useShell();
+  const dividerColor = isResizing || isHovered ? BRAND_PRIMARY : shell.canvasDivider;
+  return (
+    <React.Fragment>
+      <PanelResizeHandleHint
+        enabled={true}
+        isResizing={isResizing}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onMouseDown={onMouseDown}
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          width: 8,
+          height: "100%",
+          cursor: "col-resize",
+          zIndex: 90,
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 1,
+            backgroundColor: dividerColor,
+            transition: "background-color 150ms ease",
+            pointerEvents: "none",
+          }}
+        />
+      </PanelResizeHandleHint>
+      {isResizing ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: defaultNavWidth - NAV_EDGE_GRABBER_CENTER_FROM_EDGE,
+            width: 1,
+            height: "100%",
+            transform: "translateX(-50%)",
+            backgroundImage: `repeating-linear-gradient(to bottom, ${BRAND_PRIMARY} 0 6px, transparent 6px 12px)`,
+            pointerEvents: "none",
+            opacity: NAV_DEFAULT_WIDTH_GUIDE_OPACITY,
+            zIndex: 89,
+          }}
+        />
+      ) : null}
+    </React.Fragment>
   );
 }
 
@@ -3564,7 +3990,9 @@ function OmniAiSidePanelDock({
   onPromptChange,
   onSubmitPrompt,
   onNewChat,
+  flatOnNavSurface = false,
 }) {
+  const shell = useShell();
   const [loaded, setLoaded] = useState(false);
   const [starterVisible, setStarterVisible] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -3638,7 +4066,7 @@ function OmniAiSidePanelDock({
           minWidth: 0,
         }}
       >
-        <div className={"omni-panel-root" + (loaded ? " loaded" : "")} style={{ border: D_SURFACE_BORDER, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 6, borderBottomRightRadius: HYBRID_OS_CONCENTRIC_CORNER_RADIUS }}>
+        <div className={"omni-panel-root" + (loaded ? " loaded" : "") + (flatOnNavSurface ? " omni-panel-root--flat-on-nav" : "")} style={getUtilityPanelRootStyle(shell, flatOnNavSurface)}>
           <div className="omni-panel-header">
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
               <button type="button" className="omni-panel-icon-btn" aria-label="Expand to full screen" onClick={() => setExpandModalOpen(true)}>
@@ -3707,9 +4135,6 @@ function OmniAiSidePanelDock({
                 </button>
               </div>
             </form>
-            <p className="omni-panel-disclaimer">
-              Intuit Intelligence can make mistakes. Intuit protects privacy and adheres to responsible AI principles.
-            </p>
           </div>
         </div>
       </div>
@@ -3779,14 +4204,14 @@ function OmniAiSidePanelDock({
   );
 }
 
-function UtilitySidePanelPlaceholderWidgets() {
+function UtilitySidePanelPlaceholderWidgets({ contentPadding = 16 }) {
   const shell = useShell();
   return (
     <div
       style={{
         flex: 1,
         minHeight: 0,
-        padding: 16,
+        padding: contentPadding,
         display: "flex",
         flexDirection: "column",
         gap: 12,
@@ -3810,7 +4235,8 @@ function UtilitySidePanelPlaceholderWidgets() {
   );
 }
 
-function UtilitySidePanelDock({ embedded = false, open, onClose, title, widthPx, onWidthPxChange }) {
+function UtilitySidePanelDock({ embedded = false, open, onClose, title, widthPx, onWidthPxChange, flatOnNavSurface = false }) {
+  const shell = useShell();
   const [loaded, setLoaded] = useState(false);
   const [expandModalOpen, setExpandModalOpen] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -3863,7 +4289,7 @@ function UtilitySidePanelDock({ embedded = false, open, onClose, title, widthPx,
           minWidth: 0,
         }}
       >
-        <div className={"omni-panel-root" + (loaded ? " loaded" : "")} style={{ border: D_SURFACE_BORDER, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 6, borderBottomRightRadius: HYBRID_OS_CONCENTRIC_CORNER_RADIUS }}>
+        <div className={"omni-panel-root" + (loaded ? " loaded" : "") + (flatOnNavSurface ? " omni-panel-root--flat-on-nav" : "")} style={getUtilityPanelRootStyle(shell, flatOnNavSurface)}>
           <div className="omni-panel-header">
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
               <button type="button" className="omni-panel-icon-btn" aria-label="Expand to full screen" onClick={() => setExpandModalOpen(true)}>
@@ -3878,7 +4304,7 @@ function UtilitySidePanelDock({ embedded = false, open, onClose, title, widthPx,
             </div>
           </div>
           <div className="omni-panel-content">
-            <UtilitySidePanelPlaceholderWidgets />
+            <UtilitySidePanelPlaceholderWidgets contentPadding={flatOnNavSurface ? 0 : 16} />
           </div>
         </div>
       </div>
@@ -3954,7 +4380,9 @@ function RightUtilityPanelDockShell({
   onWidthPxChange,
   onClose,
   omniAiProps,
+  flatOnNavSurface = false,
 }) {
+  const shell = useShell();
   const [resizing, setResizing] = useState(false);
   const [resizeHandleHovered, setResizeHandleHovered] = useState(false);
   const resizeSessionRef = useRef(null);
@@ -3997,6 +4425,9 @@ function RightUtilityPanelDockShell({
           : "utility";
 
   const dockWidth = open ? widthPx : 0;
+  const shellInset = flatOnNavSurface ? 0 : CANVAS_SHELL_INSET;
+  const resizeEdgeInset = flatOnNavSurface ? 0 : CANVAS_SHELL_INSET;
+  const resizeDividerColor = resizing || resizeHandleHovered ? BRAND_PRIMARY : shell.canvasDivider;
 
   return (
     <div
@@ -4012,6 +4443,7 @@ function RightUtilityPanelDockShell({
         transition: resizing ? "none" : "width 220ms ease-in-out",
         pointerEvents: open ? "auto" : "none",
         visibility: open ? "visible" : "hidden",
+        backgroundColor: flatOnNavSurface ? IA_RETHINK_SURFACE_BG : undefined,
       }}
     >
       {open ? (
@@ -4026,32 +4458,48 @@ function RightUtilityPanelDockShell({
           style={{
             position: "absolute",
             left: -OMNI_RESIZE_HANDLE_WIDTH,
-            top: CANVAS_SHELL_INSET,
-            bottom: CANVAS_SHELL_INSET,
+            top: resizeEdgeInset,
+            bottom: resizeEdgeInset,
             width: OMNI_RESIZE_HANDLE_WIDTH,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: flatOnNavSurface ? "flex-start" : "center",
             cursor: "col-resize",
           }}
         >
-          <div
-            aria-hidden="true"
-            style={{
-              opacity: resizeHandleHovered || resizing ? 1 : 0,
-              transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
-              pointerEvents: "none",
-            }}
-          >
-            <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
-          </div>
+          {flatOnNavSurface ? (
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: 1,
+                backgroundColor: resizeDividerColor,
+                transition: "background-color 150ms ease",
+                pointerEvents: "none",
+              }}
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              style={{
+                opacity: resizeHandleHovered || resizing ? 1 : 0,
+                transition: `opacity ${COLLAPSED_NAV_PEEK_SLIDE_MS}ms ease`,
+                pointerEvents: "none",
+              }}
+            >
+              <NavEdgeGrabber hovered={resizeHandleHovered} active={resizing} />
+            </div>
+          )}
         </div>
       ) : null}
       <div
         style={{
           width: "100%",
           height: "100%",
-          padding: open ? (CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px " + CANVAS_SHELL_INSET + "px 0") : 0,
+          padding: open ? (shellInset + "px " + shellInset + "px " + shellInset + "px 0") : 0,
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
@@ -4061,22 +4509,22 @@ function RightUtilityPanelDockShell({
         <div style={{ position: "relative", flex: 1, minHeight: 0, overflow: "hidden" }}>
           {activePanel === "ai" ? (
             <div key="ai" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
-              <OmniAiSidePanelDock embedded open onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} {...omniAiProps} />
+              <OmniAiSidePanelDock embedded open onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} flatOnNavSurface={flatOnNavSurface} {...omniAiProps} />
             </div>
           ) : null}
           {activePanel === "tasks" ? (
             <div key="tasks" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
-              <UtilitySidePanelDock embedded open title="Tasks" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+              <UtilitySidePanelDock embedded open title="Tasks" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} flatOnNavSurface={flatOnNavSurface} />
             </div>
           ) : null}
           {activePanel === "notifications" ? (
             <div key="notifications" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
-              <UtilitySidePanelDock embedded open title="Notifications" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+              <UtilitySidePanelDock embedded open title="Notifications" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} flatOnNavSurface={flatOnNavSurface} />
             </div>
           ) : null}
           {activePanel === "inbox" ? (
             <div key="inbox" className={"utility-panel-surface" + (swapIn ? " utility-panel-surface--swap-in" : "")}>
-              <UtilitySidePanelDock embedded open title="Inbox" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} />
+              <UtilitySidePanelDock embedded open title="Inbox" onClose={onClose} widthPx={widthPx} onWidthPxChange={onWidthPxChange} flatOnNavSurface={flatOnNavSurface} />
             </div>
           ) : null}
         </div>
@@ -4443,51 +4891,64 @@ function QbNavBrandMark({ collapsed = false, alignWithNavIconColumn = false, onC
   );
 }
 
-function HeaderCreateButton({ open, onClick, buttonRef, iconOnly = false }) {
+function HeaderCreateButton({ open, onClick, buttonRef }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const fg = shell.isNazgul ? "#FFFFFF" : TEXT_PRIMARY;
+  const utilityBorder = shell.isNazgul ? "1px solid rgba(255,255,255,0.42)" : "1px solid #9AA3AA";
   const border = open && shell.isNazgul
     ? "1px solid #D0D7DC"
-    : (shell.isNazgul ? "1px solid rgba(255,255,255,0.5)" : "1px solid " + TEXT_PRIMARY);
+    : (shell.isNazgul ? "1px solid rgba(255,255,255,0.5)" : utilityBorder);
   const activeBg = shell.isNazgul ? "#FFFFFF" : shell.activeRowBg;
   const activeFg = shell.isNazgul ? "#21262A" : TEXT_PRIMARY;
+  const chevronColor = open ? activeFg : fg;
   return (
     <button
       ref={buttonRef}
       type="button"
-      aria-label="Create new"
+      aria-label="New"
       aria-expanded={open}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        height: NAV_ICON + 8,
+        height: HEADER_UTILITY_BUTTON_SIZE,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        gap: iconOnly ? 0 : 6,
-        width: iconOnly ? (NAV_ICON + 8) : "auto",
-        padding: iconOnly ? 0 : "0 10px 0 8px",
+        gap: 4,
+        width: "auto",
+        padding: "0 6px 0 8px",
         margin: 0,
         border: border,
         borderRadius: 6,
-        backgroundColor: iconOnly
-          ? ((open || hovered) ? shell.headerIconHoverBg : "transparent")
-          : (open ? activeBg : (hovered ? shell.hoverBg : "transparent")),
+        backgroundColor: open ? activeBg : (hovered ? shell.hoverBg : "transparent"),
         color: open ? activeFg : fg,
         cursor: "pointer",
         fontFamily: FONT,
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: 400,
         lineHeight: 1.2,
         transition: "background-color 150ms ease, color 150ms ease",
+        flexShrink: 0,
       }}
     >
-      <div style={{ width: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        <CreateNavMarkIcon />
+      <span style={{ whiteSpace: "nowrap" }}>New</span>
+      <div
+        aria-hidden="true"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 12,
+          height: 12,
+          flexShrink: 0,
+          transform: open ? "rotate(180deg)" : "none",
+          transition: "transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        }}
+      >
+        <ChevronDownSvg size={12} color={chevronColor} />
       </div>
-      {!iconOnly ? <span style={{ whiteSpace: "nowrap" }}>Create</span> : null}
     </button>
   );
 }
@@ -4517,6 +4978,7 @@ function HeaderShortcutsButton({ open, onClick, buttonRef, active }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        color: navIconColor(open || active, shell),
         transition: "background-color 150ms ease",
       }}
     >
@@ -5000,36 +5462,175 @@ function SubItems({
         {visibleItems.map((item, index) => {
           const resultKey = searchKeyPrefix ? (searchKeyPrefix + "::" + item) : "";
           return (
+            <React.Fragment key={item}>
+              <SubItem
+                label={item}
+                isActive={activeSubItem === item}
+                onClick={() => {
+                  if (dragClickConsumedRef?.current) {
+                    dragClickConsumedRef.current = false;
+                    return;
+                  }
+                  onSubItemClick(item);
+                }}
+                searchResultKey={resultKey}
+                highlightQuery={searchQuery}
+                onBookmark={typeof onBookmarkSubItem === "function" ? () => onBookmarkSubItem(item) : null}
+                isBookmarked={typeof isSubItemBookmarked === "function" ? !!isSubItemBookmarked(item) : false}
+                isSearchFocused={!!(searchFocusedKey && resultKey && searchFocusedKey === resultKey)}
+                rowMarginH={rowMarginH}
+                marginTop={appL1ShowsSectionGapBefore(l0Name, item) ? appL1SectionGapMargin(NAV_INLINE_EXPAND_ITEM_GAP) : 0}
+                reorderable={reorderEnabled}
+                reorderRowRef={(el) => {
+                  if (typeof onRegisterL1Row === "function") onRegisterL1Row(l0Name, item, el, index);
+                }}
+                isReorderDragging={reorderEnabled && l1DragL0 === l0Name && l1DragItem === item}
+                isReorderHolding={reorderEnabled && l1DragHoldL0 === l0Name && l1DragHoldItem === item}
+                showReorderDropBefore={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === index}
+                showReorderDropAfter={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === visibleItems.length && index === visibleItems.length - 1}
+                onReorderPointerDown={reorderEnabled && typeof onStartL1Drag === "function" ? (event) => onStartL1Drag(event, l0Name, item) : null}
+              />
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function IaNavSubItems({
+  entries,
+  isOpen,
+  activeSubItem,
+  onSubItemClick,
+  collapsed,
+  rowMarginH = NAV_L0_CHILD_ROW_MARGIN,
+  l0Name = "",
+  bookmarkItems = [],
+  onToggleBookmark = null,
+}) {
+  const contentRef = useRef(null);
+  const [height, setHeight] = useState(0);
+  const effectiveOpen = isOpen && !collapsed;
+  useEffect(() => {
+    if (contentRef.current) setHeight(effectiveOpen ? contentRef.current.scrollHeight : 0);
+  }, [effectiveOpen, entries]);
+  return (
+    <div style={{ overflow: "hidden", transition: `height 220ms cubic-bezier(0.4, 0, 0.2, 1)`, height: height + "px" }}>
+      <div ref={contentRef} style={{ display: "flex", flexDirection: "column", gap: NAV_INLINE_EXPAND_ITEM_GAP, paddingTop: NAV_INLINE_EXPAND_TOP_INSET }}>
+        {entries.map((entry) => {
+          if (!entry.kind) return null;
+          const canBookmark = !!l0Name && typeof onToggleBookmark === "function";
+          const isBookmarked = canBookmark && iaIsEntryBookmarked(l0Name, entry, bookmarkItems);
+          return (
             <SubItem
-              key={item}
-              label={item}
-              isActive={activeSubItem === item}
-              onClick={() => {
-                if (dragClickConsumedRef?.current) {
-                  dragClickConsumedRef.current = false;
-                  return;
-                }
-                onSubItemClick(item);
-              }}
-              searchResultKey={resultKey}
-              highlightQuery={searchQuery}
-              onBookmark={typeof onBookmarkSubItem === "function" ? () => onBookmarkSubItem(item) : null}
-              isBookmarked={typeof isSubItemBookmarked === "function" ? !!isSubItemBookmarked(item) : false}
-              isSearchFocused={!!(searchFocusedKey && resultKey && searchFocusedKey === resultKey)}
+              key={entry.label}
+              label={entry.label}
+              isActive={activeSubItem === entry.label}
+              onClick={() => onSubItemClick(entry)}
               rowMarginH={rowMarginH}
-              reorderable={reorderEnabled}
-              reorderRowRef={(el) => {
-                if (typeof onRegisterL1Row === "function") onRegisterL1Row(l0Name, item, el, index);
-              }}
-              isReorderDragging={reorderEnabled && l1DragL0 === l0Name && l1DragItem === item}
-              isReorderHolding={reorderEnabled && l1DragHoldL0 === l0Name && l1DragHoldItem === item}
-              showReorderDropBefore={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === index}
-              showReorderDropAfter={reorderEnabled && l1DragItem && l1DropTarget && l1DropTarget.l0Name === l0Name && l1DropTarget.index === visibleItems.length && index === visibleItems.length - 1}
-              onReorderPointerDown={reorderEnabled && typeof onStartL1Drag === "function" ? (event) => onStartL1Drag(event, l0Name, item) : null}
+              marginTop={entry.sectionGapBefore ? IA_RETHINK_NAV_SECTION_GAP : 0}
+              onBookmark={canBookmark ? () => onToggleBookmark(l0Name, entry) : null}
+              isBookmarked={isBookmarked}
             />
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function IaHomePageSegmentedControl({ value, onChange }) {
+  const shell = useShell();
+  return (
+    <div
+      role="tablist"
+      aria-label="Home view"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: 2,
+        borderRadius: 8,
+        backgroundColor: shell.isNazgul ? "rgba(255,255,255,0.08)" : "#EEF2F5",
+        gap: 2,
+      }}
+    >
+      {IA_RETHINK_HOME_SEGMENTS.map((segment) => {
+        const selected = value === segment;
+        return (
+          <button
+            key={segment}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(segment)}
+            style={{
+              height: 28,
+              padding: "0 12px",
+              border: "none",
+              borderRadius: 6,
+              backgroundColor: selected ? (shell.isNazgul ? "#FFFFFF" : "#FFFFFF") : "transparent",
+              color: selected ? (shell.isNazgul ? "#21262A" : shell.textPrimary) : shell.textSecondary,
+              fontFamily: FONT,
+              fontSize: 13,
+              fontWeight: selected ? 500 : 400,
+              lineHeight: "20px",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              boxShadow: selected ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+              transition: "background-color 150ms ease, color 150ms ease, box-shadow 150ms ease",
+            }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {segment}
+              {segment === "Tasks" && IA_RETHINK_TASKS_HAS_BADGE ? (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    backgroundColor: BRAND_PRIMARY,
+                    flexShrink: 0,
+                  }}
+                />
+              ) : null}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function IaHomeTodosRemindersContent() {
+  const shell = useShell();
+  const todos = [
+    "Review 3 unmatched bank transactions",
+    "Send payment reminder for Invoice #1042",
+    "Approve contractor timesheet for last week",
+    "File Q2 sales tax return",
+  ];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 8 }}>
+      {todos.map((todo) => (
+        <div
+          key={todo}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            minHeight: 48,
+            padding: "10px 14px",
+            borderRadius: 8,
+            border: `1px solid ${shell.canvasDivider}`,
+            backgroundColor: "#FFFFFF",
+          }}
+        >
+          <div style={{ width: 18, height: 18, borderRadius: 4, border: `1.5px solid ${shell.canvasDivider}`, flexShrink: 0 }} />
+          <span style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, lineHeight: "20px", color: shell.textPrimary }}>{todo}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -5077,7 +5678,7 @@ function SubItem({
       }}
       style={{
         position: "absolute",
-        left: NAV_ROW_ICON_SLOT_LEFT,
+        right: 4,
         top: "50%",
         transform: "translateY(-50%)",
         width: NAV_ICON,
@@ -5085,7 +5686,7 @@ function SubItem({
         border: "none",
         borderRadius: 4,
         background: "transparent",
-        color: bookmarkFilled ? BOOKMARK_FILLED_COLOR : navIconColor(isActive, shell),
+        color: bookmarkFilled ? BOOKMARK_FILLED_COLOR : navL1IconColor(shell, isActive),
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -5113,10 +5714,10 @@ function SubItem({
       {showReorderDropBefore ? (
         <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, top: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
       ) : null}
-      {bookmarkButton}
-      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: isActive ? shell.navTextActive : shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, isActive), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: hasBookmark ? NAV_ICON : 0 }}>
         {renderHighlightedText(label, highlightQuery)}
       </span>
+      {bookmarkButton}
       {showReorderDropAfter ? (
         <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, bottom: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
       ) : null}
@@ -5171,9 +5772,9 @@ function FinancialPlanningParentRow({ label, expanded, onClick, rowMarginH = NAV
           pointerEvents: "none",
         }}
       >
-        <ChevronDownIcon expanded={expanded} mode="right-down" />
+        <ChevronDownIcon expanded={expanded} mode="right-down" color={navL1IconColor(shell, false)} />
       </div>
-      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, false), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
     </div>
   );
 }
@@ -5218,7 +5819,7 @@ function AddNewBookmarkRow({ onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN, spok
       <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: shell.isNazgul ? "#E8EAED" : TEXT_PRIMARY }} aria-hidden>
         <AddShortcutPlusIcon size={12} />
       </span>
-      <span style={{ minWidth: 0, flex: 1, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <span style={{ minWidth: 0, flex: 1, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, false), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         Add new
       </span>
     </div>
@@ -5902,6 +6503,9 @@ function HomeFunnelCardHoverCta({ actionLabel, onClick }) {
           width: "100%",
           boxSizing: "border-box",
           justifyContent: "center",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
         }}
       >
         {actionLabel}
@@ -5931,7 +6535,7 @@ function HomeWidgetShell({ title, children, footerAction, minHeight = HOME_WIDGE
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-        <h2 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: shell.textPrimary, textAlign: "left" }}>
+        <h2 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 16, fontWeight: 500, lineHeight: "24px", color: shell.textPrimary, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {title}
         </h2>
         <HomeWidgetOverflowButton label={title} />
@@ -6041,6 +6645,69 @@ function HomeShowHideIcon({ visible }) {
   );
 }
 
+function IaRethinkHomeHero({ homeSegment, onHomeSegmentChange, welcomeIntroActive, onCustomize }) {
+  const shell = useShell();
+  const welcomeBelowSpacing = 20;
+  const welcomeToCreateActionsGap = 24;
+  const welcomeSectionGap = welcomeBelowSpacing + welcomeToCreateActionsGap;
+  const welcomePaddingTop = welcomeSectionGap;
+  const isOverview = homeSegment === "Overview";
+  return (
+    <div style={{ paddingBottom: 4 }}>
+      <div
+        style={{
+          paddingTop: welcomePaddingTop,
+          paddingBottom: isOverview ? welcomeBelowSpacing : 20,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+          animation: welcomeIntroActive ? "hybridHomeWelcomeRise 620ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both" : "none",
+        }}
+      >
+        <div style={{ minWidth: 0, color: shell.textPrimary, fontFamily: FONT, fontWeight: 500, fontSize: 28, lineHeight: "44px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          Welcome back, Drew
+        </div>
+        <div style={{ flexShrink: 0 }}>
+          <IaHomePageSegmentedControl value={homeSegment} onChange={onHomeSegmentChange} />
+        </div>
+      </div>
+      {isOverview ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <HomeCreateActionsRow />
+          </div>
+          <button
+            type="button"
+            onClick={onCustomize}
+            style={{
+              height: 32,
+              padding: "0 12px",
+              borderRadius: 6,
+              border: "1px solid #D5DEE3",
+              background: "#FFFFFF",
+              color: "#2B3135",
+              fontFamily: FONT,
+              fontSize: 13,
+              fontWeight: 400,
+              lineHeight: "20px",
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              flexShrink: 0,
+            }}
+          >
+            <HomeCustomizeIcon />
+            Customize
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function HybridHomeHero({ onCustomize, widgetsVisible, onToggleWidgetsVisible, welcomeIntroActive }) {
   const shell = useShell();
   const welcomeBelowSpacing = 20;
@@ -6087,50 +6754,117 @@ function HybridHomeHero({ onCustomize, widgetsVisible, onToggleWidgetsVisible, w
 
 function HomeCreateActionsRow() {
   const { openNewInvoice } = useNewInvoiceTrowser();
+  const rowRef = useRef(null);
+  const measureRef = useRef(null);
+  const [visibleActionCount, setVisibleActionCount] = useState(HOME_CREATE_ACTIONS.length);
   const handleActionClick = (label) => {
     if (label === "Create invoice") openNewInvoice();
   };
+  const pillStyle = {
+    height: 32,
+    padding: "0 14px",
+    borderRadius: 999,
+    border: "1px solid #D5DEE3",
+    background: "#FFFFFF",
+    color: "#2B3135",
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: "20px",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+    flexShrink: 0,
+  };
+  const showAllStyle = {
+    border: "none",
+    background: "transparent",
+    padding: "6px 4px",
+    margin: 0,
+    cursor: "pointer",
+    fontFamily: FONT,
+    fontSize: 13,
+    fontWeight: 400,
+    lineHeight: "20px",
+    color: PRIMARY_BTN_BG,
+    whiteSpace: "nowrap",
+    flexShrink: 0,
+  };
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const measure = measureRef.current;
+    if (!row || !measure) return undefined;
+
+    const gap = 8;
+    const recompute = () => {
+      const available = row.clientWidth;
+      if (available <= 0) return;
+      const measureChildren = measure.children;
+      const showAllWidth = measureChildren[HOME_CREATE_ACTIONS.length]
+        ? measureChildren[HOME_CREATE_ACTIONS.length].offsetWidth
+        : 0;
+      let used = showAllWidth;
+      let count = 0;
+      for (let i = 0; i < HOME_CREATE_ACTIONS.length; i++) {
+        const pillWidth = measureChildren[i] ? measureChildren[i].offsetWidth : 0;
+        const nextUsed = used + (count > 0 ? gap : 0) + pillWidth;
+        if (nextUsed > available) break;
+        used = nextUsed;
+        count += 1;
+      }
+      setVisibleActionCount((prev) => (prev === count ? prev : count));
+    };
+
+    recompute();
+    window.addEventListener("resize", recompute);
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(recompute);
+      observer.observe(row);
+    }
+    return () => {
+      window.removeEventListener("resize", recompute);
+      if (observer) observer.disconnect();
+    };
+  }, []);
+
   return (
-    <section style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", flexShrink: 0, minWidth: 0 }}>
-      {HOME_CREATE_ACTIONS.map((label) => (
+    <section ref={rowRef} style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 8, flexWrap: "nowrap", flexShrink: 0, minWidth: 0, overflow: "hidden" }}>
+      <div
+        ref={measureRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          pointerEvents: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          height: 0,
+          overflow: "hidden",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {HOME_CREATE_ACTIONS.map((label) => (
+          <button key={label} type="button" tabIndex={-1} style={pillStyle}>
+            {label}
+          </button>
+        ))}
+        <button type="button" tabIndex={-1} style={showAllStyle}>
+          Show all actions
+        </button>
+      </div>
+      {HOME_CREATE_ACTIONS.slice(0, visibleActionCount).map((label) => (
         <button
           key={label}
           type="button"
           onClick={() => handleActionClick(label)}
-          style={{
-            height: 32,
-            padding: "0 14px",
-            borderRadius: 999,
-            border: "1px solid #D5DEE3",
-            background: "#FFFFFF",
-            color: "#2B3135",
-            fontFamily: FONT,
-            fontSize: 13,
-            fontWeight: 400,
-            lineHeight: "20px",
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
+          style={pillStyle}
         >
           {label}
         </button>
       ))}
-      <button
-        type="button"
-        style={{
-          border: "none",
-          background: "transparent",
-          padding: "6px 4px",
-          margin: 0,
-          cursor: "pointer",
-          fontFamily: FONT,
-          fontSize: 13,
-          fontWeight: 400,
-          lineHeight: "20px",
-          color: PRIMARY_BTN_BG,
-          whiteSpace: "nowrap",
-        }}
-      >
+      <button type="button" style={showAllStyle}>
         Show all actions
       </button>
     </section>
@@ -6155,9 +6889,9 @@ function HomeFunnelStatusCard({ label, amount, showGreenStrip, onViewDetails }) 
       }}
     >
       {showGreenStrip ? <div style={{ height: 4, background: HOME_FUNNEL_CARD_ACCENT }} aria-hidden="true" /> : null}
-      <div style={{ padding: "14px 12px", display: "flex", flexDirection: "column", gap: 6, minHeight: showGreenStrip ? 116 : 120, boxSizing: "border-box", justifyContent: "center" }}>
-        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>{label}</span>
-        <span style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#2B3135", fontVariantNumeric: "tabular-nums" }}>{amount}</span>
+      <div style={{ padding: "14px 12px", display: "flex", flexDirection: "column", gap: 6, minWidth: 0, minHeight: showGreenStrip ? 116 : 120, boxSizing: "border-box", justifyContent: "center" }}>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68", ...HOME_FUNNEL_TRUNCATE_TEXT }}>{label}</span>
+        <span style={{ fontFamily: FONT, fontSize: 24, fontWeight: 500, lineHeight: "32px", color: "#2B3135", fontVariantNumeric: "tabular-nums", ...HOME_FUNNEL_TRUNCATE_TEXT }}>{amount}</span>
       </div>
       {showGreenStrip && hovered ? (
         <HomeFunnelCardHoverCta actionLabel="View details" onClick={onViewDetails} />
@@ -6212,10 +6946,10 @@ function HomeFunnelPaymentRequestCard() {
     >
       <div style={{ height: 4, background: HOME_FUNNEL_CARD_GRAY, borderRadius: "8px 8px 0 0" }} aria-hidden="true" />
       <div style={{ flex: 1, padding: "28px 12px 14px", display: "flex", flexDirection: "column", gap: 6, minHeight: 116, minWidth: 0, boxSizing: "border-box" }}>
-        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#425B68" }}>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 500, lineHeight: "18px", color: "#425B68", ...HOME_FUNNEL_TRUNCATE_TEXT }}>
           Create a new request
         </span>
-        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68" }}>
+        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: "#425B68", ...HOME_FUNNEL_TRUNCATE_TEXT }}>
           Start getting paid faster
         </span>
         <div style={{ flex: 1, minHeight: 8 }} />
@@ -6243,7 +6977,7 @@ function HomeFunnelPaymentRequestCard() {
               transition: "background-color 150ms ease, border-color 150ms ease",
             }}
           >
-            <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: selectedOption ? 500 : 400, lineHeight: "20px", color: "#2B3135", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: selectedOption ? 500 : 400, lineHeight: "20px", color: "#2B3135", ...HOME_FUNNEL_TRUNCATE_TEXT }}>
               {displayLabel}
             </span>
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "#859299", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms ease" }}>
@@ -6708,6 +7442,7 @@ function HomeCashFlowWidget({ chartEntered = false }) {
 }
 
 function HomePage({ widgetsVisible = true }) {
+  const shell = useShell();
   const chartEntered = useHomeChartEnter(widgetsVisible);
   if (!widgetsVisible) return null;
   return (
@@ -6750,6 +7485,26 @@ function HomePage({ widgetsVisible = true }) {
           <HomeCashFlowWidget chartEntered={chartEntered} />
         </div>
       </div>
+      {[0, 1].map((rowIndex) => (
+        <div
+          key={"home-mock-widget-row:" + rowIndex}
+          style={{ display: "flex", gap: 20, minWidth: 0, flexShrink: 0 }}
+        >
+          {[0, 1, 2].map((colIndex) => (
+            <div
+              key={"home-mock-widget:" + rowIndex + ":" + colIndex}
+              aria-hidden="true"
+              style={{
+                flex: "1 1 0",
+                minWidth: 0,
+                height: CANVAS_WIDGET_HEIGHT,
+                borderRadius: CANVAS_WIDGET_RADIUS,
+                backgroundColor: shell.canvasWidgetBg,
+              }}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -6899,7 +7654,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null, labelFontWeight = null, labelFontWeightActive = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -7026,6 +7781,9 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
       <div
         className={"nav-item-icon-slot" + ((!useIconSlotChevron && showRowHoverVisual) ? " is-hovered" : "")}
         aria-hidden="true"
+        style={{
+          color: navL0TextColor(shell, showActiveLabel),
+        }}
       >
         {showIconSlotChevron ? (
           <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} />
@@ -7039,8 +7797,8 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         flex: collapsed ? 0 : 1, minWidth: 0,
         marginLeft: collapsed ? 0 : 8,
         fontFamily: FONT,
-        fontWeight: showActiveLabel ? NAV_L0_FONT_WEIGHT_ACTIVE : NAV_L0_FONT_WEIGHT,
-        fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: showActiveLabel ? shell.navTextActive : shell.navTextInactive,
+        fontWeight: showActiveLabel ? (labelFontWeightActive ?? NAV_L0_FONT_WEIGHT_ACTIVE) : (labelFontWeight ?? NAV_L0_FONT_WEIGHT),
+        fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL0TextColor(shell, showActiveLabel),
         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
         opacity: collapsed ? 0 : 1,
         maxWidth: collapsed ? 0 : "none",
@@ -7082,7 +7840,7 @@ function AppsHeader({ collapsed }) {
         paddingLeft: 4, paddingRight: 4, paddingTop: 4, paddingBottom: 4,
         marginLeft: 4, marginRight: 4, cursor: "default",
       }}>
-      <span style={{ flex: 1, fontFamily: FONT, fontWeight: NAV_L0_FONT_WEIGHT, fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive }}>Apps</span>
+      <span style={{ flex: 1, fontFamily: FONT, fontWeight: NAV_L0_FONT_WEIGHT, fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL0TextColor(shell) }}>Apps</span>
       <div style={navIconHolderStyle({ opacity: hovered ? 1 : 0, transition: "opacity 150ms ease", cursor: "pointer" })}>
         <img alt="" src={shell.isNazgul ? iconSlidersHDark : iconSlidersH} style={navRailImgStyle({ opacity: shell.isNazgul ? 0.85 : 1, filter: navRailIconFilter(false, shell) })} />
       </div>
@@ -10053,15 +10811,166 @@ function NavPinnedBottomFocusRow({ visible, delayMs, children }) {
   );
 }
 
-function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, suppressNativeLabelTitle = false, onCustomize, onAddBookmark, onBookmarkCurrentPage }) {
+function ProfileSettingsNavL0Row({
+  collapsed,
+  flyoutOpen,
+  setFlyoutOpen,
+  navRailRef,
+  userDisplayName,
+  activeCompany,
+  companyRealmId,
+  onOpenSettingsPanel,
+  closeOtherFlyouts,
+  iconVariant = "profile",
+}) {
+  const anchorRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+  const [menuPos, setMenuPos] = useState({ left: 0, bottom: 16 });
+
+  const commitMenuPosition = React.useCallback(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const rail = navRailRef && navRailRef.current;
+    const ar = anchor.getBoundingClientRect();
+    const railRect = rail ? rail.getBoundingClientRect() : null;
+    const left = railRect ? Math.round(railRect.right) : Math.round(ar.right);
+    const bottom = railRect ? Math.max(0, Math.round(window.innerHeight - railRect.bottom)) : 16;
+    setMenuPos({ left, bottom });
+  }, [navRailRef]);
+
+  useLayoutEffect(() => {
+    if (!flyoutOpen) return;
+    commitMenuPosition();
+    const onWin = () => commitMenuPosition();
+    window.addEventListener("resize", onWin);
+    return () => window.removeEventListener("resize", onWin);
+  }, [flyoutOpen, collapsed, commitMenuPosition]);
+
+  const handleToggle = () => {
+    if (typeof closeOtherFlyouts === "function") closeOtherFlyouts();
+    if (flyoutOpen) {
+      setFlyoutOpen(false);
+      return;
+    }
+    commitMenuPosition();
+    setFlyoutOpen(true);
+  };
+
+  return (
+    <div ref={anchorRef}>
+      <Tooltip label="Profile & settings" enabled={collapsed && !flyoutOpen} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+        <NavItem
+          icon={iconVariant === "settings" ? <SettingsNavIcon /> : <ProfileSettingsNavIcon active={flyoutOpen || hovered} />}
+          label="Profile & settings"
+          isActive={flyoutOpen}
+          onClick={handleToggle}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          collapsed={collapsed}
+          disableHoverBg={false}
+        />
+      </Tooltip>
+      <ProfileSettingsFlyoutMenu
+        isOpen={flyoutOpen}
+        fixedPos={menuPos}
+        onClose={() => setFlyoutOpen(false)}
+        anchorRef={anchorRef}
+        userDisplayName={userDisplayName}
+        activeCompany={activeCompany}
+        companyRealmId={companyRealmId}
+        onOpenSettingsPanel={onOpenSettingsPanel}
+      />
+    </div>
+  );
+}
+
+function NavBookmarkFocusActionRows({ bookmarksFocusMode, collapsed, suppressNativeLabelTitle, onBookmarkCurrentPage, onAddBookmark }) {
+  return (
+    <React.Fragment>
+      <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[0]}>
+        <Tooltip label="Add current page" enabled={collapsed}>
+          <NavItem
+            icon={<PagesNavIcon />}
+            label="Add current page"
+            suppressNativeLabelTitle={suppressNativeLabelTitle}
+            onClick={onBookmarkCurrentPage}
+            collapsed={collapsed}
+          />
+        </Tooltip>
+      </NavPinnedBottomFocusRow>
+      <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[1]}>
+        <Tooltip label="Add new bookmark" enabled={collapsed}>
+          <NavItem
+            icon={<NavFocusAddNewIcon />}
+            label="Add new bookmark"
+            suppressNativeLabelTitle={suppressNativeLabelTitle}
+            onClick={onAddBookmark}
+            collapsed={collapsed}
+          />
+        </Tooltip>
+      </NavPinnedBottomFocusRow>
+    </React.Fragment>
+  );
+}
+
+function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, suppressNativeLabelTitle = false, onCustomize, onAddBookmark, onBookmarkCurrentPage, profileSettingsSlot = null, profileDividerFullBleed = false, bookmarkFocusActionsAboveProfile = false }) {
+  const shell = useShell();
   const customizeTransition = `opacity ${BOOKMARKS_FOCUS_TRANSITION_MS}ms ease`;
-  const hideCustomize = bookmarksFocusMode || deferNormalBottomUi;
-  const slotHeight = hideCustomize ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H;
+  const hideCustomize = !bookmarkFocusActionsAboveProfile && (bookmarksFocusMode || deferNormalBottomUi);
+  const bottomSwapHeight = bookmarkFocusActionsAboveProfile
+    ? NAV_ROW_MIN_H
+    : (hideCustomize ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H);
+  const bookmarkRowsReserveHeight = bookmarkFocusActionsAboveProfile && (bookmarksFocusMode || deferNormalBottomUi)
+    ? NAV_ROW_MIN_H * 2
+    : 0;
+  const profileDividerH = profileSettingsSlot ? 9 : 0;
+  const profileHeight = profileSettingsSlot ? NAV_ROW_MIN_H : 0;
+  const totalSlotHeight = bookmarkRowsReserveHeight + profileHeight + profileDividerH + bottomSwapHeight;
+  const bookmarkFocusRowProps = {
+    bookmarksFocusMode,
+    collapsed,
+    suppressNativeLabelTitle,
+    onBookmarkCurrentPage,
+    onAddBookmark,
+  };
+
   return (
     <div
       className="nav-pinned-bottom-slot"
-      style={{ height: slotHeight, transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` }}
+      style={{ height: totalSlotHeight, transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` }}
     >
+      {bookmarkFocusActionsAboveProfile ? (
+        <div
+          className="nav-pinned-bottom-focus-above-profile"
+          style={{
+            height: bookmarkRowsReserveHeight,
+            overflow: "hidden",
+            flexShrink: 0,
+            transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
+          }}
+        >
+          <NavBookmarkFocusActionRows {...bookmarkFocusRowProps} />
+        </div>
+      ) : null}
+      {profileSettingsSlot ? (
+        <React.Fragment>
+          <div
+            aria-hidden="true"
+            style={{
+              height: 1,
+              marginTop: 4,
+              marginBottom: 4,
+              marginLeft: profileDividerFullBleed ? 0 : NAV_ITEM_ROW_MARGIN,
+              marginRight: profileDividerFullBleed ? 0 : NAV_ITEM_ROW_MARGIN,
+              backgroundColor: profileDividerFullBleed ? shell.canvasDivider : shell.popoverDivider,
+              flexShrink: 0,
+            }}
+          />
+          <div style={{ height: NAV_ROW_MIN_H, flexShrink: 0 }}>
+            {profileSettingsSlot}
+          </div>
+        </React.Fragment>
+      ) : null}
       <div
         className="nav-pinned-bottom-panel nav-pinned-bottom-panel--customize"
         style={{
@@ -10075,33 +10984,14 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
           <CustomizeButton collapsed={collapsed} onClick={onCustomize} suppressNativeLabelTitle={suppressNativeLabelTitle} />
         </Tooltip>
       </div>
-      <div
-        className="nav-pinned-bottom-panel nav-pinned-bottom-panel--focus"
-        style={{ height: NAV_ROW_MIN_H * 2 }}
-      >
-        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[0]}>
-          <Tooltip label="Add current page" enabled={collapsed}>
-            <NavItem
-              icon={<PagesNavIcon />}
-              label="Add current page"
-              suppressNativeLabelTitle={suppressNativeLabelTitle}
-              onClick={onBookmarkCurrentPage}
-              collapsed={collapsed}
-            />
-          </Tooltip>
-        </NavPinnedBottomFocusRow>
-        <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[1]}>
-          <Tooltip label="Add new bookmark" enabled={collapsed}>
-            <NavItem
-              icon={<NavFocusAddNewIcon />}
-              label="Add new bookmark"
-              suppressNativeLabelTitle={suppressNativeLabelTitle}
-              onClick={onAddBookmark}
-              collapsed={collapsed}
-            />
-          </Tooltip>
-        </NavPinnedBottomFocusRow>
-      </div>
+      {!bookmarkFocusActionsAboveProfile ? (
+        <div
+          className="nav-pinned-bottom-panel nav-pinned-bottom-panel--focus"
+          style={{ height: NAV_ROW_MIN_H * 2 }}
+        >
+          <NavBookmarkFocusActionRows {...bookmarkFocusRowProps} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -10429,7 +11319,9 @@ function CreateNavMarkIcon() {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
       preserveAspectRatio="xMidYMid meet"
-      style={{ width: "100%", height: "100%", display: "block" }}
+      width={NAV_GLYPH}
+      height={NAV_GLYPH}
+      style={navGlyphSvgStyle()}
     >
       <path d="M37 18.25C37.4142 18.25 37.75 18.5858 37.75 19V21.25H40C40.4142 21.25 40.75 21.5858 40.75 22C40.75 22.4142 40.4142 22.75 40 22.75H37.75V25C37.75 25.4142 37.4142 25.75 37 25.75C36.5858 25.75 36.25 25.4142 36.25 25V22.75H34C33.5858 22.75 33.25 22.4142 33.25 22C33.25 21.5858 33.5858 21.25 34 21.25H36.25V19C36.25 18.5858 36.5858 18.25 37 18.25Z" fill="currentColor" />
       <path fillRule="evenodd" clipRule="evenodd" d="M37 12C42.5228 12 47 16.4771 47 22C47 27.5228 42.5228 32 37 32C31.4771 32 27 27.5228 27 22C27 16.4771 31.4771 12 37 12ZM37 13.5C32.3056 13.5 28.5 17.3056 28.5 22C28.5 26.6944 32.3056 30.5 37 30.5C41.6944 30.5 45.5 26.6944 45.5 22C45.5 17.3056 41.6944 13.5 37 13.5Z" fill="currentColor" />
@@ -10551,6 +11443,7 @@ const CREATE_FLYOUT_ACTION_ICON = 16;
 const CREATE_FLYOUT_MIN_WIDTH = 180;
 const CREATE_FLYOUT_GUTTER = 14;
 const CREATE_FLYOUT_BODY_TOP_PAD = 8;
+const CREATE_FLYOUT_ACTION_ROW_HEIGHT = 8 + 8 + Math.round(13 * 1.35);
 const CREATE_FLYOUT_PANEL_STYLE = { width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH, maxWidth: "min(420px, calc(100vw - 24px))" };
 
 function CreateFlyoutActionRow({
@@ -10668,7 +11561,7 @@ function CreateFlyoutActionRow({
   );
 }
 
-function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerEnter, onMenuPointerLeave, launcherModalOpen, setLauncherModalOpen, expanded, onToggleExpanded, onActionTaken }) {
+function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerEnter, onMenuPointerLeave, launcherModalOpen, setLauncherModalOpen, expanded, onToggleExpanded, onActionTaken, showPinnedActions = true }) {
   const shell = useShell();
   const { openNewInvoice } = useNewInvoiceTrowser();
   const { openPayrollRun } = usePayrollRun();
@@ -10739,13 +11632,112 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
     return () => document.removeEventListener("mousedown", handler);
   }, [isOpen, onClose, anchorRef]);
 
+  const [resolvedLeft, setResolvedLeft] = React.useState(fixedPos.left ?? 0);
+  React.useLayoutEffect(() => {
+    if (!isOpen || fixedPos.anchorRight == null) {
+      setResolvedLeft(fixedPos.left ?? 0);
+      return;
+    }
+    const measure = () => {
+      const menu = menuRef.current;
+      const menuWidth = menu?.offsetWidth || CREATE_FLYOUT_MIN_WIDTH;
+      setResolvedLeft(Math.max(16, Math.min(Math.round(fixedPos.anchorRight - menuWidth), window.innerWidth - menuWidth - 16)));
+    };
+    measure();
+    let rafInner = null;
+    const rafOuter = requestAnimationFrame(() => {
+      rafInner = requestAnimationFrame(measure);
+    });
+    return () => {
+      cancelAnimationFrame(rafOuter);
+      if (rafInner != null) cancelAnimationFrame(rafInner);
+    };
+  }, [isOpen, fixedPos.left, fixedPos.anchorRight, fixedPos.top, expanded, pinnedActionsList.length, showPinnedActions]);
+
   if (!isOpen && !launcherModalOpen && !createActionTakenLabel) return null;
 
+  const useExpandedLayout = showPinnedActions ? expanded : true;
+
   const maxH = `min(560px, calc(100vh - ${Math.max(0, fixedPos.top)}px - 16px))`;
-  const largeMaxW = `calc(100vw - ${Math.max(0, fixedPos.left)}px - 16px)`;
+  const largeMaxW = fixedPos.anchorRight != null
+    ? `${Math.max(0, fixedPos.anchorRight - 16)}px`
+    : `calc(100vw - ${Math.max(0, fixedPos.left)}px - 16px)`;
   const createExpandedColInset = CREATE_FLYOUT_GUTTER;
 
-  const createSectionTitleStyle = { padding: `4px ${CREATE_FLYOUT_GUTTER}px 6px`, fontFamily: FONT_DEMI, fontWeight: 600, fontSize: 12, color: shell.textPrimary, lineHeight: 1.3 };
+  const createFlyoutColumnTitleStyle = {
+    width: "100%",
+    boxSizing: "border-box",
+    padding: showPinnedActions ? `4px ${CREATE_FLYOUT_GUTTER}px 6px` : `8px ${CREATE_FLYOUT_GUTTER}px 6px`,
+    fontFamily: FONT_DEMI,
+    fontWeight: 600,
+    fontSize: 12,
+    color: shell.textPrimary,
+    lineHeight: 1.3,
+  };
+  const createSectionTitleStyle = createFlyoutColumnTitleStyle;
+
+  const renderCreateFlyoutSubsectionTitle = (colTitle, actionConfig) => {
+    const title = actionConfig.sectionTitle;
+    const useRowSpacer = !showPinnedActions && actionConfig.spacerBefore;
+    return (
+      <React.Fragment key={colTitle + ":section:" + title}>
+        {useRowSpacer ? (
+          <div aria-hidden="true" style={{ height: CREATE_FLYOUT_ACTION_ROW_HEIGHT, flexShrink: 0 }} />
+        ) : null}
+        <div
+          style={{
+            width: "100%",
+            boxSizing: "border-box",
+            minHeight: useRowSpacer ? CREATE_FLYOUT_ACTION_ROW_HEIGHT : undefined,
+            display: useRowSpacer ? "flex" : "block",
+            alignItems: useRowSpacer ? "center" : undefined,
+            padding: showPinnedActions
+              ? `4px ${CREATE_FLYOUT_GUTTER}px 6px`
+              : `0 ${CREATE_FLYOUT_GUTTER}px`,
+            marginTop: showPinnedActions && actionConfig.spacerBefore ? 16 : (showPinnedActions ? 8 : 0),
+            marginBottom: 4,
+            fontFamily: FONT_DEMI,
+            fontWeight: 600,
+            fontSize: 12,
+            color: shell.textPrimary,
+            lineHeight: 1.3,
+          }}
+        >
+          {title}
+        </div>
+      </React.Fragment>
+    );
+  };
+
+  const renderLargeColumns = () => CREATE_LARGE_COLUMNS.map((col) => (
+    <div key={col.title} style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH, alignItems: "stretch" }}>
+      <div style={createFlyoutColumnTitleStyle}>{col.title}</div>
+      {col.actions.map((action) => {
+        const actionConfig = typeof action === "string" ? { label: action } : action;
+        if (actionConfig.sectionTitle) {
+          return renderCreateFlyoutSubsectionTitle(col.title, actionConfig);
+        }
+        const label = actionConfig.label;
+        if (showPinnedActions && userPinnedSet.has(normalizeCreateActionLabel(label))) return null;
+        const badge = actionConfig.badge || null;
+        const topGap = showPinnedActions && actionConfig.spacerBefore ? 16 : 0;
+        return (
+          <CreateFlyoutActionRow
+            key={label}
+            label={label}
+            onActivate={() => runCreateAction(label)}
+            onTogglePin={showPinnedActions ? () => togglePinnedAction(label) : null}
+            isPinned={showPinnedActions ? isCreateActionPinned(label) : false}
+            badge={badge}
+            paddingX={createExpandedColInset}
+            extraRightPad={showPinnedActions ? 24 : 0}
+            topGap={topGap}
+            preserveLabelWidth={showPinnedActions}
+          />
+        );
+      })}
+    </div>
+  ));
 
   const panel = isOpen ? (
     <div
@@ -10757,7 +11749,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
       onClick={(e) => e.stopPropagation()}
       style={{
         position: "fixed",
-        left: fixedPos.left,
+        left: fixedPos.anchorRight != null ? resolvedLeft : fixedPos.left,
         top: fixedPos.top,
         minWidth: CREATE_FLYOUT_MIN_WIDTH,
         backgroundColor: shell.popoverBg,
@@ -10768,7 +11760,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
         animation: "dropIn 150ms ease",
         display: "flex",
         flexDirection: "column",
-        ...(expanded ? {
+        ...(useExpandedLayout ? {
           width: "max-content",
           maxWidth: largeMaxW,
           overflowX: "auto",
@@ -10780,77 +11772,38 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
         }),
       }}
     >
-      {expanded ? (
+      {useExpandedLayout ? (
         <div style={{ padding: `${CREATE_FLYOUT_BODY_TOP_PAD}px 0 24px`, flex: 1, minHeight: 0, display: "flex", gap: 24, alignItems: "flex-start" }}>
-          <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH }}>
-            <div style={createSectionTitleStyle}>Pinned actions</div>
-            {pinnedActionsList.map((label) => (
-              <CreateFlyoutActionRow
-                key={"create-top:" + label}
-                label={label}
-                onActivate={() => runCreateAction(label)}
-                onTogglePin={() => togglePinnedAction(label)}
-                isPinned={isCreateActionPinned(label)}
-                paddingX={createExpandedColInset}
-                extraRightPad={24}
-                preserveLabelWidth={true}
-              />
-            ))}
-          </div>
-          <div
-            aria-hidden="true"
-            style={{
-              width: 1,
-              alignSelf: "stretch",
-              flexShrink: 0,
-              backgroundColor: shell.popoverDivider,
-              marginTop: 4,
-            }}
-          />
-          {CREATE_LARGE_COLUMNS.map((col) => (
-            <div key={col.title} style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content" }}>
-              <div style={createSectionTitleStyle}>{col.title}</div>
-              {col.actions.map((action) => {
-                const actionConfig = typeof action === "string" ? { label: action } : action;
-                if (actionConfig.sectionTitle) {
-                  return (
-                    <div
-                      key={col.title + ":section:" + actionConfig.sectionTitle}
-                      style={{
-                        fontFamily: FONT_DEMI,
-                        fontWeight: 600,
-                        fontSize: 12,
-                        color: shell.textPrimary,
-                        lineHeight: 1.3,
-                        marginTop: actionConfig.spacerBefore ? 16 : 8,
-                        marginBottom: 4,
-                        paddingLeft: createExpandedColInset,
-                      }}
-                    >
-                      {actionConfig.sectionTitle}
-                    </div>
-                  );
-                }
-                const label = actionConfig.label;
-                if (userPinnedSet.has(normalizeCreateActionLabel(label))) return null;
-                const badge = actionConfig.badge || null;
-                const topGap = actionConfig.spacerBefore ? 16 : 0;
-                return (
+          {showPinnedActions ? (
+            <React.Fragment>
+              <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", width: "max-content", minWidth: CREATE_FLYOUT_MIN_WIDTH }}>
+                <div style={createSectionTitleStyle}>Pinned actions</div>
+                {pinnedActionsList.map((label) => (
                   <CreateFlyoutActionRow
-                    key={label}
+                    key={"create-top:" + label}
                     label={label}
                     onActivate={() => runCreateAction(label)}
                     onTogglePin={() => togglePinnedAction(label)}
                     isPinned={isCreateActionPinned(label)}
-                    badge={badge}
                     paddingX={createExpandedColInset}
                     extraRightPad={24}
-                    topGap={topGap}
+                    preserveLabelWidth={true}
                   />
-                );
-              })}
-            </div>
-          ))}
+                ))}
+              </div>
+              <div
+                aria-hidden="true"
+                style={{
+                  width: 1,
+                  alignSelf: "stretch",
+                  flexShrink: 0,
+                  backgroundColor: shell.popoverDivider,
+                  marginTop: 4,
+                }}
+              />
+            </React.Fragment>
+          ) : null}
+          {renderLargeColumns()}
         </div>
       ) : (
         <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -11021,7 +11974,7 @@ function CreateFlyoutMenu({ isOpen, onClose, anchorRef, fixedPos, onMenuPointerE
   );
 }
 
-function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null, onPeekExpandNav = null, navItemSideMargin = null }) {
+function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, closeOtherFlyouts, closeHoverFlyouts, menuExpanded = false, setMenuExpanded, ownsFlyout = true, suspendHoverOpen = false, onSuspendHoverClear = null, onPeekExpandNav = null, navItemSideMargin = null, clickOnlyFullMenu = false }) {
   const anchorRef = useRef(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [createLauncherModalOpen, setCreateLauncherModalOpen] = useState(false);
@@ -11091,7 +12044,7 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
   }, [flyoutOpen, setMenuExpanded]);
 
   const scheduleCreateFlyoutOpen = () => {
-    if (createLauncherModalOpen || suspendCreateHoverUntilLeave || suspendHoverOpen) return;
+    if (clickOnlyFullMenu || createLauncherModalOpen || suspendCreateHoverUntilLeave || suspendHoverOpen) return;
     clearTimeout(createFlyoutCloseTimerRef.current);
     createFlyoutCloseTimerRef.current = null;
     clearTimeout(createFlyoutOpenTimerRef.current);
@@ -11129,6 +12082,18 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
   const handleRowClick = () => {
     if (typeof onPeekExpandNav === "function") onPeekExpandNav();
     clearCreateFlyoutHoverTimers();
+    if (clickOnlyFullMenu) {
+      if (flyoutOpen) {
+        setFlyoutOpen(false);
+        if (typeof setMenuExpanded === "function") setMenuExpanded(false);
+        return;
+      }
+      if (typeof closeHoverFlyouts === "function") closeHoverFlyouts();
+      else closeOtherFlyouts();
+      setFlyoutOpen(true);
+      if (typeof setMenuExpanded === "function") setMenuExpanded(true);
+      return;
+    }
     if (flyoutOpen && menuExpanded) {
       if (typeof setMenuExpanded === "function") setMenuExpanded(false);
       return;
@@ -11165,11 +12130,85 @@ function CreateNavSection({ collapsed, navRailRef, flyoutOpen, setFlyoutOpen, cl
           setCreateLauncherModalOpen(nextOpen);
           if (nextOpen) setSuspendCreateHoverUntilLeave(true);
         }}
-        expanded={menuExpanded}
-        onToggleExpanded={setMenuExpanded}
+        expanded={clickOnlyFullMenu ? true : menuExpanded}
+        onToggleExpanded={clickOnlyFullMenu ? undefined : setMenuExpanded}
         onActionTaken={() => setSuspendCreateHoverUntilLeave(true)}
+        showPinnedActions={!clickOnlyFullMenu}
       />
     </div>
+  );
+}
+
+function CreateGlobalHeaderSection({ flyoutOpen, setFlyoutOpen, menuExpanded, setMenuExpanded, closeOtherFlyouts }) {
+  const anchorRef = useRef(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, anchorRight: null });
+  const [createLauncherModalOpen, setCreateLauncherModalOpen] = useState(false);
+
+  const commitMenuPosition = React.useCallback(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const ar = anchor.getBoundingClientRect();
+    setMenuPos({
+      top: Math.round(ar.bottom) + 6,
+      left: Math.round(ar.left),
+      anchorRight: Math.round(ar.right),
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!flyoutOpen) return;
+    commitMenuPosition();
+    let rafInner = null;
+    const rafOuter = requestAnimationFrame(() => {
+      rafInner = requestAnimationFrame(() => commitMenuPosition());
+    });
+    const onWin = () => commitMenuPosition();
+    window.addEventListener("resize", onWin);
+    let ro;
+    if (typeof ResizeObserver !== "undefined" && anchorRef.current) {
+      ro = new ResizeObserver(() => commitMenuPosition());
+      ro.observe(anchorRef.current);
+    }
+    return () => {
+      cancelAnimationFrame(rafOuter);
+      if (rafInner != null) cancelAnimationFrame(rafInner);
+      window.removeEventListener("resize", onWin);
+      if (ro) ro.disconnect();
+    };
+  }, [flyoutOpen, commitMenuPosition]);
+
+  const handleToggle = () => {
+    if (flyoutOpen) {
+      if (menuExpanded) {
+        setMenuExpanded(false);
+        return;
+      }
+      setFlyoutOpen(false);
+      return;
+    }
+    if (typeof closeOtherFlyouts === "function") closeOtherFlyouts();
+    setFlyoutOpen(true);
+    if (typeof setMenuExpanded === "function") setMenuExpanded(false);
+  };
+
+  return (
+    <React.Fragment>
+      <HeaderCreateButton
+        open={flyoutOpen}
+        onClick={handleToggle}
+        buttonRef={anchorRef}
+      />
+      <CreateFlyoutMenu
+        isOpen={flyoutOpen}
+        fixedPos={menuPos}
+        onClose={() => setFlyoutOpen(false)}
+        anchorRef={anchorRef}
+        launcherModalOpen={createLauncherModalOpen}
+        setLauncherModalOpen={setCreateLauncherModalOpen}
+        expanded={menuExpanded}
+        onToggleExpanded={setMenuExpanded}
+      />
+    </React.Fragment>
   );
 }
 
@@ -11818,7 +12857,7 @@ function FlyoutItem({ label, isActive, onClick, paddingLeft = 12 }) {
       }}>
       <span style={{
         fontSize: NAV_L1_FONT_SIZE, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, lineHeight: NAV_LABEL_LINE_HEIGHT,
-        color: isActive ? shell.navTextActive : shell.navTextInactive,
+        color: navL1TextColor(shell, isActive),
         fontFamily: FONT,
       }}>{label}</span>
     </div>
@@ -11997,11 +13036,9 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
           source row already shows its label (expanded nav, or the All-apps
           submenu source), the title duplicates it, so hide it. */}
       {(() => {
-        // EXPERIMENT (B): flyout shows the L0 title only when the rail is icon-only
-        // (collapsed). When the rail is expanded (icons + titles), the row already shows
-        // its label, so the flyout lists L1 items only — no title. Exception: in B the
-        // Bookmarks flyout always shows its title.
-        const showTitle = !isMoreAppsFlyout && (sourceCollapsed || (!IS_VARIANT_C && label === "Bookmarks"));
+        // Flyout L0 title only in icon-only (collapsed) mode. In expanded mode the row
+        // already shows the label, so a flyout title would duplicate it.
+        const showTitle = !isMoreAppsFlyout && sourceCollapsed;
         if (!showTitle) return null;
         return (
           <div style={{ padding: "12px 14px", borderBottom: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -12065,10 +13102,11 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                 cursor: "pointer",
                 fontFamily: FONT,
                 fontSize: 13,
-                fontWeight: (label !== "Bookmarks" && entry.isActive) ? boostedWeight(500) : 400,
+                fontWeight: (label !== "Bookmarks" && entry.isActive) ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
                 lineHeight: 1.35,
-                color: flyoutRowTextColor,
+                color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
                 padding: "8px 14px",
+                marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
                 textAlign: "left",
               }}
               className={
@@ -12167,37 +13205,42 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
     >
       {/* No title: the source row in the All-apps list already shows this label. */}
       <div style={{ padding: "6px 0" }}>
-        {allAppsSecondaryItems.map((entry) => (
-          <button
-            key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
-            type="button"
-            onClick={() => onItemClick(entry)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              width: "100%",
-              boxSizing: "border-box",
-              border: "none",
-              background: entry.isActive ? shell.flyoutActiveRowBg : "transparent",
-              cursor: "pointer",
-              fontFamily: FONT,
-              fontSize: 13,
-              fontWeight: entry.isActive ? boostedWeight(500) : 400,
-              lineHeight: 1.35,
-              color: flyoutRowTextColor,
-              padding: "8px 14px",
-              textAlign: "left",
-            }}
-            className="profile-flyout-row-btn"
-          >
-            <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
-              <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
-            </span>
-            {renderFlyoutFinancialPlanningChevron(entry)}
-            {renderFlyoutBookmarkStar(entry)}
-          </button>
+        {allAppsSecondaryItems.map((entry, entryIndex) => (
+          entry.isDivider ? (
+            <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
+          ) : (
+            <button
+              key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
+              type="button"
+              onClick={() => onItemClick(entry)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                width: "100%",
+                boxSizing: "border-box",
+                border: "none",
+                background: entry.isActive ? shell.flyoutActiveRowBg : "transparent",
+                cursor: "pointer",
+                fontFamily: FONT,
+                fontSize: 13,
+                fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                lineHeight: 1.35,
+                color: navL1TextColor(shell, entry.isActive),
+                padding: "8px 14px",
+                marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
+                textAlign: "left",
+              }}
+              className="profile-flyout-row-btn"
+            >
+              <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
+                <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
+              </span>
+              {renderFlyoutFinancialPlanningChevron(entry)}
+              {renderFlyoutBookmarkStar(entry)}
+            </button>
+          )
         ))}
       </div>
     </div>
@@ -14017,6 +15060,7 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
           active={detailPanelActive}
           onClose={handleCloseCustomerDetail}
           onCustomerChange={updateDetailCustomer}
+          onInvoiceClick={handleOpenInvoiceDetail}
         />
       ) : null}
     </div>
@@ -14024,7 +15068,6 @@ function InvoicesPage({ listRevision = 0, invoiceSentModalOpen = false }) {
 }
 
 const CUSTOMER_PAGE_SIZE = 20;
-const CUSTOMER_TOTAL = 120;
 const CUSTOMER_CANVAS_BOTTOM_INSET = 20;
 const CUSTOMER_DETAIL_PANEL_WIDTH = 420;
 const CUSTOMER_DETAIL_PANEL_MOTION = "300ms cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -14047,25 +15090,26 @@ function getCustomerOpenBalance(customerName) {
 }
 
 function buildCustomersMock() {
-  const rows = [];
-  for (let i = 1; i <= CUSTOMER_TOTAL; i += 1) {
-    const name = INVOICE_CUSTOMERS[(i * 11 + Math.floor(i / 4)) % INVOICE_CUSTOMERS.length];
-    const slug = slugifyCustomerName(name);
-    const duplicateIndex = Math.floor((i - 1) / INVOICE_CUSTOMERS.length);
-    rows.push({
-      id: "cust-" + i,
-      name,
-      contactName: CUSTOMER_CONTACT_FIRST[(i - 1) % CUSTOMER_CONTACT_FIRST.length] + " " + CUSTOMER_CONTACT_LAST[(i - 1) % CUSTOMER_CONTACT_LAST.length],
-      email: slug + (duplicateIndex > 0 ? "." + i : "") + "@example.com",
-      phone: "(" + String(415 + (i % 50)).padStart(3, "0") + ") " + String(200 + (i % 800)).padStart(3, "0") + "-" + String(1000 + (i % 9000)).padStart(4, "0"),
-      address: (100 + (i % 900)) + " Market St, San Francisco, CA 9410" + (i % 10),
-      lastActivity: (i % 2 === 0 ? "07" : "06") + "/" + ((i % 28) + 1).toString().padStart(2, "0") + "/26",
-    });
-  }
-  return rows;
+  // One row per unique invoice customer name — avoid search duplicates.
+  return INVOICE_CUSTOMERS
+    .map((name, index) => {
+      const i = index + 1;
+      const slug = slugifyCustomerName(name);
+      return {
+        id: "cust-" + i,
+        name,
+        contactName: CUSTOMER_CONTACT_FIRST[(i - 1) % CUSTOMER_CONTACT_FIRST.length] + " " + CUSTOMER_CONTACT_LAST[(i - 1) % CUSTOMER_CONTACT_LAST.length],
+        email: slug + "@example.com",
+        phone: "(" + String(415 + (i % 50)).padStart(3, "0") + ") " + String(200 + (i % 800)).padStart(3, "0") + "-" + String(1000 + (i % 9000)).padStart(4, "0"),
+        address: (100 + (i % 900)) + " Market St, San Francisco, CA 9410" + (i % 10),
+        lastActivity: (i % 2 === 0 ? "07" : "06") + "/" + ((i % 28) + 1).toString().padStart(2, "0") + "/26",
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 }
 
 const CUSTOMERS_MOCK = buildCustomersMock();
+const CUSTOMER_TOTAL = CUSTOMERS_MOCK.length;
 
 const PAYROLL_EMPLOYEE_PAGE_SIZE = 20;
 const PAYROLL_EMPLOYEE_TOTAL = 24;
@@ -15667,11 +16711,12 @@ function CustomerNewMenu({ customer, variant = "unified" }) {
   );
 }
 
-function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
+function CustomerDetailPanel({ customer, active, onClose, onCustomerChange, onInvoiceClick }) {
   const shell = useShell();
   const layout = React.useContext(CustomerPanelLayoutContext);
   const topOffset = useCanvasDetailPanelTop(layout, customer);
   const [isEditing, setIsEditing] = useState(false);
+  const [hoveredInvoiceId, setHoveredInvoiceId] = useState(null);
   const [draft, setDraft] = useState({
     name: "",
     contactName: "",
@@ -15904,16 +16949,27 @@ function CustomerDetailPanel({ customer, active, onClose, onCustomerChange }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {invoices.map((invoice) => (
-                      <tr key={invoice.id}>
-                        <td style={historyTdStyle}>{invoice.date}</td>
-                        <td style={historyTdStyle}>{invoice.invoiceNo}</td>
-                        <td style={{ ...historyTdStyle, fontVariantNumeric: "tabular-nums" }}>{formatBankAmount(invoice.amount)}</td>
-                        <td style={{ ...historyTdStyle, textAlign: "right", paddingRight: 0 }}>
+                    {invoices.map((invoice) => {
+                      const canOpenInvoice = typeof onInvoiceClick === "function";
+                      const isHovered = hoveredInvoiceId === invoice.id;
+                      const rowBg = canOpenInvoice && isHovered ? shell.flyoutHoverBg : "transparent";
+                      return (
+                      <tr
+                        key={invoice.id}
+                        onClick={canOpenInvoice ? () => onInvoiceClick(invoice) : undefined}
+                        onMouseEnter={canOpenInvoice ? () => setHoveredInvoiceId(invoice.id) : undefined}
+                        onMouseLeave={canOpenInvoice ? () => setHoveredInvoiceId(null) : undefined}
+                        style={{ cursor: canOpenInvoice ? "pointer" : undefined }}
+                      >
+                        <td style={{ ...historyTdStyle, backgroundColor: rowBg }}>{invoice.date}</td>
+                        <td style={{ ...historyTdStyle, backgroundColor: rowBg }}>{invoice.invoiceNo}</td>
+                        <td style={{ ...historyTdStyle, fontVariantNumeric: "tabular-nums", backgroundColor: rowBg }}>{formatBankAmount(invoice.amount)}</td>
+                        <td style={{ ...historyTdStyle, textAlign: "right", paddingRight: 0, backgroundColor: rowBg }}>
                           <InvoiceStatusBadge status={invoice.status} />
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               ) : (
@@ -17148,6 +18204,8 @@ function CustomersPage() {
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const { detailCustomer, detailPanelActive, customerRevision, openCustomerDetail, closeCustomerDetail, updateDetailCustomer } = useCustomerDetailPanel();
+  const { detailInvoice, detailPanelActive: invoicePanelActive, openInvoiceDetail, closeInvoiceDetail } = useInvoiceDetailPanel();
+  const returnCustomerRef = useRef(null);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredRows = normalizedSearch
     ? CUSTOMERS_MOCK.filter((customer) => (
@@ -17170,6 +18228,26 @@ function CustomersPage() {
   };
   const handlePageChange = (nextPage) => {
     setPage(Math.min(totalPages, Math.max(1, nextPage)));
+  };
+  const handleOpenInvoiceFromCustomer = (invoice) => {
+    if (detailCustomer) returnCustomerRef.current = detailCustomer;
+    closeCustomerDetail();
+    openInvoiceDetail(invoice);
+  };
+  const handleCloseInvoiceDetail = () => {
+    const returnCustomer = returnCustomerRef.current;
+    returnCustomerRef.current = null;
+    closeInvoiceDetail();
+    if (!returnCustomer) return;
+    window.setTimeout(() => openCustomerDetail(returnCustomer), 320);
+  };
+  const handleOpenCustomerFromInvoice = (customerName) => {
+    returnCustomerRef.current = null;
+    closeInvoiceDetail();
+    window.setTimeout(() => {
+      const customer = findCustomerByName(customerName);
+      if (customer) openCustomerDetail(customer);
+    }, 320);
   };
   React.useEffect(() => {
     const pending = consumeGlobalSearchPendingTarget("customer");
@@ -17261,6 +18339,15 @@ function CustomersPage() {
           active={detailPanelActive}
           onClose={closeCustomerDetail}
           onCustomerChange={updateDetailCustomer}
+          onInvoiceClick={handleOpenInvoiceFromCustomer}
+        />
+      ) : null}
+      {detailInvoice ? (
+        <InvoiceDetailPanel
+          invoice={detailInvoice}
+          active={invoicePanelActive}
+          onClose={handleCloseInvoiceDetail}
+          onCustomerClick={handleOpenCustomerFromInvoice}
         />
       ) : null}
     </div>
@@ -19394,9 +20481,9 @@ function ConceptCL1TabButton({ tab, index, buttonRef, shell, onClick }) {
         borderRadius: 6,
         fontFamily: FONT,
         fontSize: 12,
-        fontWeight: tab.isActive ? 500 : 400,
+        fontWeight: tab.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
         lineHeight: "20px",
-        color: tab.isActive ? shell.textPrimary : shell.canvasBreadcrumb,
+        color: navL1TextColor(shell, tab.isActive),
         cursor: "pointer",
         whiteSpace: "nowrap",
         flexShrink: 0,
@@ -19419,7 +20506,7 @@ function ConceptCL1TabButton({ tab, index, buttonRef, shell, onClick }) {
             opacity: showHoverChevron ? 1 : 0,
             flexShrink: 0,
             overflow: "hidden",
-            color: tab.isActive ? shell.textPrimary : NAV_CHEVRON_HINT,
+            color: navL1IconColor(shell, tab.isActive),
             transition: "opacity 150ms ease, width 150ms ease, margin-left 150ms ease",
           }}
         >
@@ -19760,8 +20847,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.0",
-  b: "1.14.11",
+  a: "1.13.1",
+  b: "1.14.12",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -19790,6 +20877,9 @@ function ConceptCoverScreen({ onSelect }) {
           </button>
         </div>
       </div>
+      <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ia")}>
+        IA rethink
+      </button>
     </div>
   );
 }
@@ -19830,6 +20920,7 @@ function ConceptBSpokePageRow({
   onBookmark = null,
   bookmarkAlwaysFilled = false,
   isBookmarked = false,
+  marginTop = 0,
 }) {
   const [hovered, setHovered] = useState(false);
   const hasBookmark = typeof onBookmark === "function";
@@ -19850,7 +20941,9 @@ function ConceptBSpokePageRow({
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      style={marginTop ? { marginTop } : undefined}
     >
+      <span className="concept-b-spoke-page-btn__label">{label}</span>
       {hasBookmark ? (
         <button
           type="button"
@@ -19859,7 +20952,7 @@ function ConceptBSpokePageRow({
           style={{
             opacity: showBookmarkButton ? 1 : 0,
             pointerEvents: showBookmarkButton ? "auto" : "none",
-            color: bookmarkFilled ? BOOKMARK_FILLED_COLOR : "#6B6C72",
+            color: bookmarkFilled ? BOOKMARK_FILLED_COLOR : NAV_L0_TEXT_COLOR,
           }}
           onClick={(event) => {
             event.stopPropagation();
@@ -19869,7 +20962,6 @@ function ConceptBSpokePageRow({
           <L1BookmarkGlyph filled={bookmarkFilled} />
         </button>
       ) : null}
-      <span className="concept-b-spoke-page-btn__label">{label}</span>
     </div>
   );
 }
@@ -20011,9 +21103,13 @@ function PrototypeRoot() {
 // ═══════════════════════════════════
 function App({ conceptId = "a" }) {
   const isConceptA = conceptId === "a";
+  const isConceptAIa = conceptId === "a-ia";
   const isConceptB = conceptId === "b";
-  const bookmarksFocusEnabled = isConceptA && !IS_VARIANT_C;
-  const usesNavBrandHeaderLayout = isConceptA || isConceptB;
+  const usesConceptABase = isConceptA || isConceptAIa;
+  const bookmarksFocusEnabled = usesConceptABase && !IS_VARIANT_C;
+  const usesNavBrandHeaderLayout = usesConceptABase || isConceptB;
+  const usesIaRethinkGlobalTopBar = isConceptAIa;
+  const showNavBrandHeader = usesNavBrandHeaderLayout && !usesIaRethinkGlobalTopBar;
   const flyoutRowPadLeft = (isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_ITEM_ROW_MARGIN) + NAV_ITEM_ICON_INSET;
   const isVariantC = IS_VARIANT_C;
   const bNavDefaultWidth = isConceptB ? B_NAV_CONCEPT_B_DEFAULT_WIDTH : B_NAV_DEFAULT_WIDTH;
@@ -20022,6 +21118,7 @@ function App({ conceptId = "a" }) {
   useEffect(() => {
     const titleByConcept = {
       a: "Hybrid nav concept — Concept A",
+      "a-ia": "Hybrid nav concept — IA rethink",
       b: "Hybrid nav concept — Concept B",
     };
     document.title = titleByConcept[conceptId] || titleByConcept.a;
@@ -20033,6 +21130,8 @@ function App({ conceptId = "a" }) {
   const [conceptBSpokePanelSlideOpen, setConceptBSpokePanelSlideOpen] = useState(false);
 
   const [activeFixed, setActiveFixed] = useState("Home");
+  const [activeIaNav, setActiveIaNav] = useState({ l0: "Home", l1: IA_RETHINK_HOME_SEGMENTS[0] });
+  const [iaHomeSegment, setIaHomeSegment] = useState(IA_RETHINK_HOME_SEGMENTS[0]);
   const [openApp, setOpenApp] = useState(null);
   const [openAppsByName, setOpenAppsByName] = useState({});
   const [sectionBehavior, setSectionBehavior] = useState("multiple");
@@ -20379,14 +21478,14 @@ function App({ conceptId = "a" }) {
     if (isVariantC) return;
     const measure = () => {
       if (headerRef.current && headerLeftClusterRef.current && utilsRef.current) {
-        const headerMeasureOptions = usesNavBrandHeaderLayout
+        const headerMeasureOptions = (usesNavBrandHeaderLayout || usesIaRethinkGlobalTopBar)
           ? { useMinSearchWidth: true, companySwitcherBtnEl: companySwitcherBtnRef.current }
           : {};
         setHeaderSearchWidth(measureHeaderSearchWidth(
           headerRef.current,
           headerLeftClusterRef.current,
           utilsRef.current,
-          usesNavBrandHeaderLayout ? companySwitcherBtnRef.current : null
+          (usesNavBrandHeaderLayout || usesIaRethinkGlobalTopBar) ? companySwitcherBtnRef.current : null
         ));
         setCompactUtils((prev) => measureHeaderUtilsCompact(
           headerRef.current,
@@ -20413,7 +21512,7 @@ function App({ conceptId = "a" }) {
       window.removeEventListener("resize", measure);
       if (ro) ro.disconnect();
     };
-  }, [isVariantC, usesNavBrandHeaderLayout, activeCompany, compactUtils, collapsed, rightUtilityPanelOpen, profileSettingsFlyout]);
+  }, [isVariantC, usesNavBrandHeaderLayout, usesIaRethinkGlobalTopBar, activeCompany, compactUtils, collapsed, rightUtilityPanelOpen, profileSettingsFlyout]);
 
   useLayoutEffect(() => {
     const node = navScrollViewportRef.current;
@@ -20598,26 +21697,31 @@ function App({ conceptId = "a" }) {
     };
   }, [appDragName, l1DragItem]);
 
-  const collapsedNavPeekVisible = !isVariantC && collapsed && collapsedNavPeekActive;
-  const hybridNavHidden = !isVariantC && collapsed && !collapsedNavPeekActive;
-  // Concept A: narrow opaque chevron strip when fully collapsed; expands to icon rail on hover.
-  // Concept B still collapses fully to width 0 + edge grabber.
-  const hideHybridNavRail = hybridNavHidden && !isConceptA;
+  const collapsedNavPeekVisible = !isVariantC && !usesIaRethinkGlobalTopBar && collapsed && collapsedNavPeekActive;
+  const iaRethinkNavFullyHidden = usesIaRethinkGlobalTopBar && collapsed;
+  const hybridNavHidden = iaRethinkNavFullyHidden || (!isVariantC && collapsed && !collapsedNavPeekActive);
+  // Concepts A & B: narrow opaque chevron strip when fully collapsed; expands to icon rail on hover.
+  const collapsedCoverVisible = showNavBrandHeader && collapsed && !collapsedNavPeekActive;
+  const hideHybridNavRail = hybridNavHidden && !showNavBrandHeader;
   const navWidth = isVariantC
     ? (collapsed ? NAV_COLLAPSED : NAV_EXPANDED)
     : (hideHybridNavRail
       ? 0
       : (collapsed
-        ? (isConceptA && !collapsedNavPeekActive ? CONCEPT_A_COLLAPSED_COVER_WIDTH : NAV_COLLAPSED)
+        ? (collapsedCoverVisible ? CONCEPT_A_COLLAPSED_COVER_WIDTH : NAV_COLLAPSED)
         : (isConceptB ? bNavDefaultWidth : bNavWidth)));
   const allowMultipleOpenInB = !isVariantC && sectionBehavior === "multiple";
   const rowNavigatesOnClickInB = !isVariantC && rowBehavior === "navigateAndOpen";
   const moreAppsShowAll = !isVariantC && moreAppsBehavior === "alwaysShowAll";
   const canvasLeftInset = 6;
   const hybridCanvasInset = 6;
+  // Cover strip shares nav/mainStrip bg — zero the canvas gutter so it doesn't read as
+  // extra space to the right of the chevron.
   const hybridCanvasLeftPadding = hideHybridNavRail
     ? COLLAPSED_NAV_PEEK_EDGE_WIDTH
-    : (isVariantC ? canvasLeftInset : hybridCanvasInset);
+    : (collapsedCoverVisible
+      ? 0
+      : (isVariantC ? canvasLeftInset : hybridCanvasInset));
   const collapsedNavFlyoutSuppressesTooltips = collapsed && (!!hoverFlyoutNavName || createFlyoutOpen);
   const hybridCanvasCornerRadius = 6;
   const hybridCanvasOsConcentricRadius = (!isVariantC && !rightUtilityPanelOpen)
@@ -20630,8 +21734,43 @@ function App({ conceptId = "a" }) {
   const conceptBMainCanvasLeftMargin = isConceptB ? canvasContentLeftMargin : 0;
   const shell = buildShell(shellThemeId);
   const navigatedViaBookmarks = activeFixed === "Bookmarks" && !!shortcutsSelection;
-  const navFlyoutSurface = shell.navBg;
+  const navFlyoutSurface = usesIaRethinkGlobalTopBar ? IA_RETHINK_SURFACE_BG : shell.navBg;
+  const navPinnedBottomSurface = navFlyoutSurface;
   const dCanvasSurfaceStyle = !isVariantC ? { border: shell.canvasBorder, boxSizing: "border-box" } : null;
+  const iaRethinkFlatCanvas = usesIaRethinkGlobalTopBar;
+  const iaRethinkChromeOpen = !iaRethinkNavFullyHidden || rightUtilityPanelOpen;
+  const iaRethinkOpenCanvasPadding = iaRethinkFlatCanvas && iaRethinkChromeOpen ? IA_RETHINK_OPEN_CANVAS_PADDING : 0;
+  const iaRethinkVerticalCanvasPadding = iaRethinkFlatCanvas ? IA_RETHINK_OPEN_CANVAS_PADDING : 0;
+  const iaRethinkMainEdgeInset = iaRethinkFlatCanvas && iaRethinkNavFullyHidden && !rightUtilityPanelOpen
+    ? IA_RETHINK_COLLAPSED_MAIN_INSET
+    : 0;
+  const iaRethinkCollapsedContentInset = iaRethinkMainEdgeInset;
+  const iaRethinkMainPadding = iaRethinkOpenCanvasPadding || iaRethinkMainEdgeInset;
+  const hybridMainInsetTop = isVariantC ? 0 : (iaRethinkFlatCanvas ? iaRethinkVerticalCanvasPadding : hybridCanvasInset);
+  const hybridMainInsetRight = (!isVariantC && rightUtilityPanelOpen && !iaRethinkFlatCanvas) ? 0 : (isVariantC ? 0 : (iaRethinkFlatCanvas ? iaRethinkMainPadding : hybridCanvasInset));
+  const hybridMainInsetBottom = isVariantC ? 0 : (iaRethinkFlatCanvas ? iaRethinkVerticalCanvasPadding : hybridCanvasInset);
+  const hybridMainInsetLeft = iaRethinkFlatCanvas ? iaRethinkMainPadding : hybridCanvasLeftPadding;
+  const iaRethinkContentAreaSideMargin = iaRethinkOpenCanvasPadding > 0
+    ? 0
+    : (iaRethinkNavFullyHidden
+      ? (rightUtilityPanelOpen ? IA_RETHINK_PANEL_OPEN_MAIN_INSET : 0)
+      : contentAreaLeftMargin);
+  const iaRethinkContentAreaRightMargin = iaRethinkOpenCanvasPadding > 0
+    ? 0
+    : (iaRethinkNavFullyHidden
+      ? (rightUtilityPanelOpen ? IA_RETHINK_PANEL_OPEN_MAIN_INSET : 0)
+      : (rightUtilityPanelOpen ? IA_RETHINK_PANEL_OPEN_MAIN_INSET : 20));
+  const hybridMainBg = iaRethinkFlatCanvas ? IA_RETHINK_CANVAS_BG : shell.mainStripBg;
+  const hybridCanvasSurfaceBorderRadius = iaRethinkFlatCanvas
+    ? { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+    : {
+        borderTopLeftRadius: hybridCanvasCornerRadius,
+        borderTopRightRadius: hybridCanvasCornerRadius,
+        borderBottomLeftRadius: hybridCanvasBottomLeftRadius,
+        borderBottomRightRadius: hybridCanvasBottomRightRadius,
+      };
+  const hybridCanvasSurfaceChrome = iaRethinkFlatCanvas ? {} : (dCanvasSurfaceStyle || {});
+  const iaNavRailPaddingTop = iaRethinkFlatCanvas ? 0 : (showNavBrandHeader ? hybridCanvasInset : 0);
 
   const toggleApp = (name) => {
     if (collapsed) {
@@ -20770,6 +21909,36 @@ function App({ conceptId = "a" }) {
     setCreateFlyoutOpen(false);
     setHoverFlyoutNavName(null);
   };
+  const handleIaL1Pick = (l0Name, item) => {
+    if (!isConceptAIa || !item || !item.kind) return;
+    setActiveIaNav({ l0: l0Name, l1: item.label });
+    setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: true }));
+    if (item.kind === "fixed") {
+      handleFixedClick(item.target || l0Name);
+      return;
+    }
+    if (item.kind === "appstore") {
+      handleAppStoreClick(appStoreNavItems[0] || "Discovery");
+      return;
+    }
+    if (item.kind === "sub") {
+      handleSubItemClick(item.app, item.page);
+      return;
+    }
+    if (item.kind === "report") {
+      handleReportClick(item.l1, item.l2);
+    }
+  };
+  const handleIaHomeNavigate = React.useCallback((segment = iaHomeSegment) => {
+    if (!isConceptAIa) return;
+    setIaHomeSegment(segment);
+    setActiveIaNav({ l0: "Home", l1: segment });
+    setOpenPlatformSections((prev) => ({ ...prev, Home: false }));
+    handleFixedClick("Home");
+  }, [iaHomeSegment, isConceptAIa]);
+  const handleIaHomeSegmentChange = React.useCallback((segment) => {
+    handleIaHomeNavigate(segment);
+  }, [handleIaHomeNavigate]);
   const handleFixedClick = (name) => {
     setSettingsPanelOpen(false);
     if (isConceptB) {
@@ -21318,7 +22487,7 @@ function App({ conceptId = "a" }) {
     "App Store": appStoreNavItems.map((name) => ({ label: name, onPick: () => handleAppStoreClick(name) })),
     "Inbox": inboxNavItems.map((name) => ({ label: name, onPick: () => handleInboxSubClick(name) })),
     "Reports": reportPanelItems,
-    "Accounting": getAppSubItems("Accounting").map((sub) => ({ label: sub, onPick: () => handleSubItemClick("Accounting", sub) })),
+    "Accounting": mapAppL1PanelEntries("Accounting", getAppSubItems("Accounting"), (sub) => ({ label: sub, onPick: () => handleSubItemClick("Accounting", sub) })),
     "Expenses and Bills": getAppSubItems("Expenses and Bills").map((sub) => ({ label: sub, onPick: () => handleSubItemClick("Expenses and Bills", sub) })),
     "Sales & Get Paid": getAppSubItems("Sales & Get Paid").map((sub) => ({ label: sub, onPick: () => handleSubItemClick("Sales & Get Paid", sub) })),
     "Business & Sales Tax": getAppSubItems("Business & Sales Tax").map((sub) => ({ label: sub, onPick: () => handleSubItemClick("Business & Sales Tax", sub) })),
@@ -21333,12 +22502,15 @@ function App({ conceptId = "a" }) {
   // Bookmark toggle on hover for every app-section page (all variants).
   for (const appName of APP_L0_NAMES) {
     if (!panelItemsByL0[appName]) continue;
-    panelItemsByL0[appName] = panelItemsByL0[appName].map((entry) => ({
-      ...entry,
-      targetL0: appName,
-      targetPage: entry.label,
-      isShortcut: bookmarkItems.some((b) => b.sectionLabel === appName && b.targetPage === entry.label),
-    }));
+    panelItemsByL0[appName] = panelItemsByL0[appName].map((entry) => {
+      if (entry.isDivider) return entry;
+      return {
+        ...entry,
+        targetL0: appName,
+        targetPage: entry.label,
+        isShortcut: bookmarkItems.some((b) => b.sectionLabel === appName && b.targetPage === entry.label),
+      };
+    });
   }
   panelItemsByL0["Inbox"] = (panelItemsByL0["Inbox"] || []).map((entry) => ({
     ...entry,
@@ -21352,6 +22524,22 @@ function App({ conceptId = "a" }) {
     targetPage: entry.label,
     isShortcut: bookmarkItems.some((b) => b.sectionLabel === "App Store" && b.targetPage === entry.label),
   }));
+  if (isConceptAIa) {
+    IA_REORDER_L0_ORDER.forEach((l0Name) => {
+      if (l0Name === "Bookmarks" || l0Name === "Home") return;
+      const entries = IA_REORDER_L1_BY_L0[l0Name] || [];
+      panelItemsByL0[l0Name] = entries.flatMap((entry) => {
+        if (!entry.kind) return [];
+        return [{
+          label: entry.label,
+          sectionGapBefore: !!entry.sectionGapBefore,
+          onPick: () => handleIaL1Pick(l0Name, entry),
+          targetL0: l0Name,
+          targetPage: entry.label,
+        }];
+      });
+    });
+  }
   if (isVariantC) {
     const moreAppsRows = overflowAppNames.map((appName) => ({
       key: "more-app:" + appName,
@@ -21362,15 +22550,20 @@ function App({ conceptId = "a" }) {
         : getAppL0Icon(appName, false),
       children: (panelItemsByL0[appName] || [])
         .filter((subItem) => !(appName === "Reports" && subItem.financialPlanningChild && !reportsFinancialPlanningExpanded))
-        .map((subItem) => ({
-        ...subItem,
-        key: "more-app-sub:" + appName + ":" + subItem.label,
-        targetL0: appName,
-        targetPage: subItem.label,
-        flyoutIndentPx: appName === "Reports" ? (subItem.flyoutIndentPx || 0) : 8,
-        financialPlanningExpanded: subItem.financialPlanningParent ? reportsFinancialPlanningExpanded : undefined,
-        isShortcut: bookmarkItems.some((entry) => entry.sectionLabel === appName && entry.targetPage === subItem.label),
-      })),
+        .map((subItem) => {
+          if (subItem.isDivider) {
+            return { ...subItem, key: subItem.key || ("more-app-sub:" + appName + ":divider") };
+          }
+          return {
+            ...subItem,
+            key: "more-app-sub:" + appName + ":" + subItem.label,
+            targetL0: appName,
+            targetPage: subItem.label,
+            flyoutIndentPx: appName === "Reports" ? (subItem.flyoutIndentPx || 0) : 8,
+            financialPlanningExpanded: subItem.financialPlanningParent ? reportsFinancialPlanningExpanded : undefined,
+            isShortcut: bookmarkItems.some((entry) => entry.sectionLabel === appName && entry.targetPage === subItem.label),
+          };
+        }),
     }));
     // Third-party apps section + App Store pinned to the bottom (with dividers).
     const thirdPartyRows = THIRD_PARTY_APPS.map((app) => ({
@@ -21616,6 +22809,7 @@ function App({ conceptId = "a" }) {
   };
 
   const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false, pickOptions = {}) => {
+    if (!item || item.isDivider) return;
     if (l0Name === "Reports" && item.financialPlanningParent) {
       setReportsFinancialPlanningExpanded((prev) => !prev);
       return;
@@ -21830,7 +23024,7 @@ function App({ conceptId = "a" }) {
   const activePanelItems = [];
   const visiblePanelItems = [];
   const isHoverFlyoutEntryActive = (l0Name, entry) => {
-    if (!l0Name || !entry) return false;
+    if (!l0Name || !entry || entry.isDivider) return false;
     if (l0Name === "Bookmarks") {
       if (shortcutsSelection && (shortcutsSelection === (entry.key || entry.label) || shortcutsSelection === entry.label)) return true;
       if (entry.sectionLabel && entry.targetPage) {
@@ -22032,7 +23226,19 @@ function App({ conceptId = "a" }) {
       iconFn: () => <ThirdPartyAppIcon seed={app.seed} label={app.label} />,
     })),
   ];
-  const visibleAppNavItems = isVariantC ? [] : (isConceptA ? appNavItems.filter((it) => !it.isThirdParty) : appNavItems);
+  const visibleAppNavItems = isVariantC ? [] : ((isConceptA || isConceptAIa) ? appNavItems.filter((it) => !it.isThirdParty) : appNavItems);
+  const iaNavIconByL0 = isConceptAIa ? Object.fromEntries(
+    Object.entries(IA_RETHINK_NAV_GLYPH_BY_L0).map(([name, glyph]) => [
+      name,
+      (active) => <IaRethinkNavIcon glyph={glyph} active={active} />,
+    ])
+  ) : null;
+  const iaNavItems = isConceptAIa
+    ? IA_REORDER_SCROLL_L0_NAMES.map((name) => ({
+      name,
+      iconFn: iaNavIconByL0[name] || ((active) => <IaRethinkNavIcon glyph="home" active={active} />),
+    }))
+    : [];
   const handleGlobalSearchQueryChange = React.useCallback((value) => {
     setAppSearchQuery(value);
     setAppSearchFocusedResultIndex(-1);
@@ -22066,14 +23272,19 @@ function App({ conceptId = "a" }) {
         label: appName,
         targetL0: appName,
         icon: item.iconFn(false),
-        children: (panelItemsByL0[appName] || []).map((subItem) => ({
-          ...subItem,
-          key: "more-app-sub:" + appName + ":" + subItem.label,
-          targetL0: appName,
-          targetPage: subItem.label,
-          flyoutIndentPx: 8,
-          isShortcut: bookmarkItems.some((entry) => entry.sectionLabel === appName && entry.targetPage === subItem.label),
-        })),
+        children: (panelItemsByL0[appName] || []).map((subItem) => {
+          if (subItem.isDivider) {
+            return { ...subItem, key: subItem.key || ("more-app-sub:" + appName + ":divider") };
+          }
+          return {
+            ...subItem,
+            key: "more-app-sub:" + appName + ":" + subItem.label,
+            targetL0: appName,
+            targetPage: subItem.label,
+            flyoutIndentPx: 8,
+            isShortcut: bookmarkItems.some((entry) => entry.sectionLabel === appName && entry.targetPage === subItem.label),
+          };
+        }),
       };
     });
     panelItemsByL0["More apps"] = [
@@ -22794,7 +24005,7 @@ function App({ conceptId = "a" }) {
     }
   }, [navPinnedTopHeight, navPinnedBottomHeight]);
   const scheduleNavSectionScrollIntoView = React.useCallback((sectionName) => {
-    if (!isConceptA || isVariantC || collapsed || !sectionName) return;
+    if (!usesConceptABase || isVariantC || collapsed || !sectionName) return;
     if (navSectionScrollRafRef.current) {
       cancelAnimationFrame(navSectionScrollRafRef.current);
       navSectionScrollRafRef.current = null;
@@ -22811,7 +24022,7 @@ function App({ conceptId = "a" }) {
       scrollNavExpandedSectionIntoView(sectionName, { smooth: false });
     };
     navSectionScrollRafRef.current = requestAnimationFrame(tick);
-  }, [isConceptA, isVariantC, collapsed, scrollNavExpandedSectionIntoView]);
+  }, [usesConceptABase, isVariantC, collapsed, scrollNavExpandedSectionIntoView]);
   useEffect(() => () => {
     if (navSectionScrollRafRef.current) cancelAnimationFrame(navSectionScrollRafRef.current);
   }, []);
@@ -22845,17 +24056,18 @@ function App({ conceptId = "a" }) {
     setCollapsed(true);
   }, [isVariantC]);
   const collapseNavToIconPeek = React.useCallback(() => {
+    if (usesIaRethinkGlobalTopBar) return;
     collapseNavSharedCleanup();
     setCollapsedNavPeekActive(true);
-  }, [collapseNavSharedCleanup]);
+  }, [collapseNavSharedCleanup, usesIaRethinkGlobalTopBar]);
   const collapseNavFullyHidden = React.useCallback(() => {
     collapseNavSharedCleanup();
     setCollapsedNavPeekActive(false);
   }, [collapseNavSharedCleanup]);
   const showCollapsedNavPeek = React.useCallback(() => {
-    if (isVariantC || !collapsed) return;
+    if (isVariantC || !collapsed || usesIaRethinkGlobalTopBar) return;
     collapseNavToIconPeek();
-  }, [isVariantC, collapsed, collapseNavToIconPeek]);
+  }, [isVariantC, collapsed, collapseNavToIconPeek, usesIaRethinkGlobalTopBar]);
   const expandNavFromHeader = React.useCallback(() => {
     if (isVariantC) return;
     setCreateFlyoutOpen(false);
@@ -22884,6 +24096,10 @@ function App({ conceptId = "a" }) {
   }, [isVariantC, rightUtilityPanelOpen, collapsed, collapseNavFullyHidden]);
   const collapsedIconNavB = !isVariantC && collapsed;
   const collapsedL0HasFlyout = (l0Name) => {
+    if (isConceptAIa) {
+      if (l0Name === "Home") return false;
+      return iaGetPickableL1Entries(l0Name).length > 0;
+    }
     if (l0Name === "More apps" && !isVariantC) {
       return (panelItemsByL0["More apps"] || []).some((entry) => !entry.isDivider && !entry.isSectionTitle);
     }
@@ -22898,9 +24114,23 @@ function App({ conceptId = "a" }) {
     setHoverFlyoutAnchorRect(null);
     collapsedPeekL1FlyoutRef.current = false;
     if (isApp && !item.isThirdParty) {
-      handleSubItemClick(l0Name, getAppDefaultPage(l0Name));
+      if (isConceptAIa) {
+        const first = iaGetFirstPickableL1(l0Name);
+        if (first) handleIaL1Pick(l0Name, first);
+      } else {
+        handleSubItemClick(l0Name, getAppDefaultPage(l0Name));
+      }
     } else if (!isApp) {
-      handleFixedClickWithoutExpandingNav(l0Name);
+      if (isConceptAIa) {
+        if (l0Name === "Home") {
+          handleIaHomeNavigate();
+        } else {
+          const first = iaGetFirstPickableL1(l0Name);
+          if (first) handleIaL1Pick(l0Name, first);
+        }
+      } else {
+        handleFixedClickWithoutExpandingNav(l0Name);
+      }
     }
     dismissCollapsedNavPeek(true);
   }, [dismissCollapsedNavPeek]);
@@ -22921,7 +24151,7 @@ function App({ conceptId = "a" }) {
     dismissCollapsedNavPeek(true);
   }, [dismissCollapsedNavPeek, isCollapsedPeekPointerTarget]);
   React.useEffect(() => {
-    if (!collapsedNavPeekActive || isVariantC) return undefined;
+    if (!collapsedNavPeekActive || isVariantC || usesIaRethinkGlobalTopBar) return undefined;
     const dismissIfPointerOutsideNav = (clientX, clientY) => {
       if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
       const nav = navRailRef.current;
@@ -22952,13 +24182,17 @@ function App({ conceptId = "a" }) {
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onWindowBlur);
     };
-  }, [collapsedNavPeekActive, isVariantC, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
+  }, [collapsedNavPeekActive, isVariantC, usesIaRethinkGlobalTopBar, dismissCollapsedNavPeek, isCollapsedPeekPointerTarget, createFlyoutOpen]);
   React.useEffect(() => {
     if (!collapsed) {
       setCollapsedNavPeekActive(false);
       setCollapsedPeekEdgeHovered(false);
     }
-  }, [collapsed]);
+    if (usesIaRethinkGlobalTopBar && collapsed) {
+      setCollapsedNavPeekActive(false);
+      setCollapsedPeekEdgeHovered(false);
+    }
+  }, [collapsed, usesIaRethinkGlobalTopBar]);
   React.useLayoutEffect(() => {
     if (globalNavSearchOpen || isVariantC) return;
     const reveal = pendingOverflowNavRevealRef.current;
@@ -23039,7 +24273,28 @@ function App({ conceptId = "a" }) {
   };
 
   const pageHeaderContext = (() => {
-    if (reportsSelection) {
+    if (isConceptAIa && activeIaNav?.l0 === "Home" && !shortcutsSelection) {
+      return { breadcrumbs: ["Home"], title: "Home" };
+    }
+    if (isConceptAIa && reportsSelection && activeIaNav?.l0 === "Business overview" && !shortcutsSelection) {
+      const crumbs = [activeIaNav.l0];
+      if (reportsSelection.l1 === "Financial planning") {
+        crumbs.push(reportsSelection.l2 || "Financial planning");
+      } else {
+        crumbs.push(activeIaNav.l1);
+        if (reportsSelection.l1 === "Standard reports" && standardReportDetailTitle) {
+          crumbs.push(standardReportDetailTitle);
+        }
+      }
+      const title = (
+        reportsSelection.l1 === "Standard reports" && standardReportDetailTitle
+      ) ? standardReportDetailTitle : (reportsSelection.l2 || activeIaNav.l1);
+      return { breadcrumbs: crumbs, title };
+    }
+    if (isConceptAIa && activeIaNav?.l0 && activeIaNav?.l1 && !shortcutsSelection) {
+      return { breadcrumbs: [activeIaNav.l0, activeIaNav.l1], title: activeIaNav.l1 };
+    }
+    if (reportsSelection && !isConceptAIa) {
       const crumbs = ["Reports"];
       if (reportsSelection.l1 === "Financial planning") {
         crumbs.push("Financial planning");
@@ -23079,7 +24334,7 @@ function App({ conceptId = "a" }) {
     return { breadcrumbs: ["Home"], title: "Home" };
   })();
   const showVariantCHomeWidgets = isVariantC && pageHeaderContext.title === "Home";
-  const showHybridHomePage = (isConceptA || isConceptB) && pageHeaderContext.title === "Home";
+  const showHybridHomePage = (usesConceptABase || isConceptB) && (pageHeaderContext.title === "Home" || (isConceptAIa && activeFixed === "Home"));
   const showHomeGreeting = showVariantCHomeWidgets && homeChatTimelineItems.length === 0;
   const showHomeGreetingIntro = showHomeGreeting && homeGreetingIntroInProgress;
   const hideVariantCHomeBreadcrumbRow = isVariantC && pageHeaderContext.title === "Home";
@@ -23094,7 +24349,15 @@ function App({ conceptId = "a" }) {
     };
 
     if (l0Name === "Home") {
-      handleFixedClick("Home");
+      if (isConceptAIa) handleIaHomeNavigate();
+      else handleFixedClick("Home");
+      restoreNavCollapsed();
+      return;
+    }
+
+    if (isConceptAIa && Object.prototype.hasOwnProperty.call(IA_REORDER_L1_BY_L0, l0Name) && l0Name !== "Bookmarks") {
+      const first = iaGetFirstPickableL1(l0Name);
+      if (first) handleIaL1Pick(l0Name, first);
       restoreNavCollapsed();
       return;
     }
@@ -23179,7 +24442,8 @@ function App({ conceptId = "a" }) {
     };
 
     if (target.kind === "fixed") {
-      handleFixedClick(target.name);
+      if (isConceptAIa && target.name === "Home") handleIaHomeNavigate();
+      else handleFixedClick(target.name);
       restoreNavCollapsed();
       return;
     }
@@ -23207,7 +24471,7 @@ function App({ conceptId = "a" }) {
       handleSubItemClick(target.app, target.page);
       restoreNavCollapsed();
     }
-  }, [landingPage, collapsed, handleFixedClick, handleInboxSubClick, handleReportClick, handleSubItemClick]);
+  }, [landingPage, collapsed, isConceptAIa, handleIaHomeNavigate, handleFixedClick, handleInboxSubClick, handleReportClick, handleSubItemClick]);
   const handleBreadcrumbClick = (crumb, index, breadcrumbs) => {
     if (crumb === "Financial planning" && breadcrumbs[0] === "Reports") {
       const defaultPage = getFinancialPlanningDefaultPage();
@@ -23461,6 +24725,75 @@ function App({ conceptId = "a" }) {
     return () => window.removeEventListener("resize", onResize);
   }, [bookmarksWindowOpen]);
 
+  const renderIaNavL0Row = (l0Name) => {
+    const l1Items = IA_REORDER_L1_BY_L0[l0Name] || [];
+    const pickableL1Count = iaGetPickableL1Entries(l0Name).length;
+    const iconFn = iaNavIconByL0 && iaNavIconByL0[l0Name]
+      ? iaNavIconByL0[l0Name]
+      : ((active) => <IaRethinkNavIcon glyph={IA_RETHINK_NAV_GLYPH_BY_L0[l0Name] || "home"} active={active} />);
+    const isOpen = !!openPlatformSections[l0Name];
+    const isHome = l0Name === "Home";
+    const sectionOwnsSelection = !isHome && activeIaNav.l0 === l0Name && !!activeIaNav.l1;
+    const isHomeActive = isHome && activeFixed === "Home" && activeIaNav?.l0 === "Home";
+    const isActive = isHomeActive || (collapsed && sectionOwnsSelection);
+    const hasHoverFlyout = collapsed && collapsedL0HasFlyout(l0Name);
+    return (
+      <div key={l0Name} data-search-section={l0Name} style={isOpen && !collapsed ? { marginBottom: 8 } : undefined}>
+        <Tooltip label={l0Name} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !isActive && !hasHoverFlyout} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
+          <NavItem
+            icon={iconFn(isActive)}
+            label={l0Name}
+            isActive={isActive}
+            hasChevron={pickableL1Count > 0}
+            isExpanded={isOpen}
+            chevronMode="right-down"
+            chevronReplacesIcon={!collapsed}
+            chevronHoverOnly={collapsed}
+            forceHoverVisual={hasHoverFlyout && hoverFlyoutNavName === l0Name}
+            onHoverStart={(anchorEl) => {
+              if (!hasHoverFlyout) return;
+              scheduleHoverFlyoutOpen({ name: l0Name }, anchorEl, isActive);
+            }}
+            onHoverEnd={() => {
+              if (!hasHoverFlyout) return;
+              scheduleHoverFlyoutClose();
+            }}
+            onChevronClick={null}
+            onClick={(event) => {
+              if (collapsedIconNavB) {
+                handleCollapsedNavPeekL0Click({ name: l0Name, isApp: false }, event.currentTarget);
+                return;
+              }
+              setHoverFlyoutNavName(null);
+              setHoverFlyoutAnchorRect(null);
+              if (isHome) {
+                handleIaHomeNavigate();
+                return;
+              }
+              togglePlatformSectionExpand(l0Name);
+              setProfileSettingsFlyout(false);
+              setCreateFlyoutOpen(false);
+            }}
+            collapsed={collapsed}
+          />
+        </Tooltip>
+        {pickableL1Count > 0 ? (
+          <IaNavSubItems
+            entries={l1Items}
+            isOpen={isOpen}
+            activeSubItem={sectionOwnsSelection ? activeIaNav.l1 : null}
+            onSubItemClick={(entry) => handleIaL1Pick(l0Name, entry)}
+            collapsed={collapsed}
+            rowMarginH={NAV_L0_CHILD_ROW_MARGIN}
+            l0Name={l0Name}
+            bookmarkItems={bookmarkItems}
+            onToggleBookmark={(section, entry) => iaToggleEntryBookmark(section, entry, bookmarkItems, addL1Bookmark, removeL1Bookmark)}
+          />
+        ) : null}
+      </div>
+    );
+  };
+
   const renderHybridPrimaryNavL0Row = (item, pinOptions = null) => {
     const isClickFlyoutItem = clickFlyoutL0Names.has(item.name);
     const isHoverOnlyFlyoutItem = item.name === "Bookmarks";
@@ -23494,7 +24827,7 @@ function App({ conceptId = "a" }) {
     const conceptBRowActive = isConceptB && getConceptBNavL0IsActive(item.name);
     const rowVisualActive = conceptBRowActive || isActive;
     const pinLabel = item.navLabel || item.name;
-    const showL0RowPin = pinOptions && !collapsed;
+    const showL0RowPin = pinOptions && !collapsed && !isConceptB;
     const pinControl = showL0RowPin ? (
       <NavRowPinTrailingControl
         pinned={!!pinOptions.pinned}
@@ -23630,6 +24963,7 @@ function App({ conceptId = "a" }) {
                       key={(entry.key || entry.label)}
                       label={entry.label}
                       extraIndent={entry.financialPlanningChild ? 12 : 0}
+                      marginTop={entry.sectionGapBefore ? appL1SectionGapMargin(NAV_INLINE_EXPAND_ITEM_GAP) : 0}
                       isActive={isHoverFlyoutEntryActive(item.name, entry)}
                       onClick={() => handlePanelItemPick(item.name, entry, true)}
                       rowMarginH={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_L0_CHILD_ROW_MARGIN}
@@ -23740,24 +25074,11 @@ function App({ conceptId = "a" }) {
   const conceptBL0BreadcrumbLabel = conceptBShowL1Tabs && pageBreadcrumbs.length > 0 ? pageBreadcrumbs[0] : "";
   const conceptBMidBreadcrumbLabel = conceptBReportsInFinancialPlanning ? "Financial planning" : "";
 
-  const hiddenMoreAppsItemCount = bOverflowFirstPartyAppItems.length + (!reportsNavPinned ? 1 : 0) + 1;
-  const renderMoreAppsToggleLabel = (expanded) => {
-    const baseLabel = expanded ? "Hide" : "Show more";
-    if (moreAppsShowAll || hiddenMoreAppsItemCount <= 0) return baseLabel;
-    return (
-      <span style={{ display: "inline-flex", alignItems: "center", minWidth: 0, maxWidth: "100%" }}>
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{baseLabel}</span>
-        <span className="more-apps-toggle-count" style={{ flexShrink: 0, marginLeft: 4 }}>
-          ({hiddenMoreAppsItemCount})
-        </span>
-      </span>
-    );
-  };
-  const moreAppsToggleTooltipLabel = moreAppsExpanded
-    ? (moreAppsShowAll || hiddenMoreAppsItemCount <= 0 ? "Hide" : `Hide (${hiddenMoreAppsItemCount})`)
-    : (moreAppsShowAll || hiddenMoreAppsItemCount <= 0 ? "Show more" : `Show more (${hiddenMoreAppsItemCount})`);
+  const moreAppsToggleLabel = "More apps";
+  const renderMoreAppsToggleLabel = () => moreAppsToggleLabel;
+  const moreAppsToggleTooltipLabel = moreAppsToggleLabel;
 
-  const navBrandHeaderIconOnlyLayout = usesNavBrandHeaderLayout && collapsed;
+  const navBrandHeaderIconOnlyLayout = showNavBrandHeader && collapsed;
   const collapsedNavIconSideMargin = isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_ITEM_ROW_MARGIN;
 
   return (
@@ -23765,7 +25086,7 @@ function App({ conceptId = "a" }) {
     <PayrollRunContext.Provider value={{ openPayrollRun, closePayrollRun, payrollCompleted, completePayrollRun }}>
     <NewInvoiceTrowserContext.Provider value={{ openNewInvoice: openNewInvoiceTrowser, closeNewInvoice: closeNewInvoiceTrowser }}>
     <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
-    <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: isVariantC ? "column" : "row", backgroundColor: shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
+    <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: usesIaRethinkGlobalTopBar ? "column" : (isVariantC ? "column" : "row"), backgroundColor: usesIaRethinkGlobalTopBar ? IA_RETHINK_SURFACE_BG : shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
       <CustomizeModal
         open={customizeModalOpen}
         onCloseDiscard={() => { setShellThemeId(shellSnapshotRef.current); setCustomizeModalOpen(false); }}
@@ -23830,6 +25151,140 @@ function App({ conceptId = "a" }) {
         placeholder={SEARCH_BAR_LABEL}
       />
 
+      {usesIaRethinkGlobalTopBar ? (
+        <header
+          ref={headerRef}
+          style={{
+            flexShrink: 0,
+            zIndex: 200,
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+            alignItems: "center",
+            columnGap: HEADER_SEARCH_EDGE_GAP,
+            boxSizing: "border-box",
+            height: CANVAS_GLOBAL_HEADER_HEIGHT,
+            paddingTop: 8,
+            paddingBottom: 8,
+            paddingLeft: 16,
+            paddingRight: 16,
+            backgroundColor: shell.canvasBg,
+            borderBottom: "1px solid " + shell.canvasDivider,
+            overflow: "visible",
+          }}
+        >
+          <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 4, minWidth: 0, justifySelf: "start" }}>
+            <QbNavBrandMark
+              collapsed={false}
+              alignWithNavIconColumn={false}
+              onClick={navigateToLandingPage}
+            />
+            <div style={{ minWidth: 0, flex: "0 1 auto", overflow: "hidden", marginLeft: 4 }}>
+              <CompanySwitcher
+                companies={sampleCompanies}
+                activeCompany={activeCompany}
+                onSwitch={setActiveCompany}
+                collapsed={false}
+                iconOnly={false}
+                compact={true}
+                alignLogoWithNav={false}
+                buttonRef={companySwitcherBtnRef}
+                onOpenChange={setCompanySwitcherOpen}
+              />
+            </div>
+            <HeaderMenuToggleButton
+              open={menuActive}
+              buttonRef={headerMenuButtonRef}
+              onClick={toggleNavMenu}
+            />
+          </div>
+          <div
+            ref={searchBarRef}
+            role="button"
+            tabIndex={0}
+            aria-label="Search navigation"
+            onClick={() => setGlobalNavSearchOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setGlobalNavSearchOpen(true);
+              }
+            }}
+            style={{
+              width: headerSearchWidth,
+              maxWidth: HEADER_SEARCH_MAX_WIDTH,
+              minWidth: HEADER_SEARCH_MIN_WIDTH,
+              justifySelf: "center",
+              display: "flex",
+              alignItems: "center",
+              height: 32,
+              backgroundColor: shell.searchBarBg,
+              borderRadius: 12,
+              paddingLeft: 8,
+              paddingRight: 8,
+              border: shell.searchBarBorder,
+              boxSizing: "border-box",
+              cursor: "text",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: HEADER_SEARCH_CONTENT_GAP, minWidth: 0, width: "100%" }}>
+              <div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <GlobalSearchMagnifierIcon shell={shell} size={16} />
+              </div>
+              <span style={{ fontSize: SEARCH_BAR_LABEL_FONT_SIZE, color: shell.searchPlaceholder, whiteSpace: "nowrap", flexShrink: 0 }}>
+                {SEARCH_BAR_LABEL}
+              </span>
+            </div>
+          </div>
+          <div ref={utilsRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, minWidth: 0, justifySelf: "end" }}>
+            {compactUtils ? (
+              <MoreMenuButton>
+                <MoreMenuItem
+                  icon={(
+                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <TasksNavIcon active={tasksPanelOpen} variant="header" />
+                    </div>
+                  )}
+                  label="Tasks"
+                  onClick={handleHeaderTasksClick}
+                />
+                <MoreMenuItem
+                  icon={(
+                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <NotificationsNavIcon active={notificationsPanelOpen} variant="header" />
+                    </div>
+                  )}
+                  label="Notifications"
+                  onClick={handleHeaderNotificationsClick}
+                />
+              </MoreMenuButton>
+            ) : (
+              <React.Fragment>
+                <Tooltip label="Tasks" enabled placement="below">
+                  <TasksHeaderButton active={tasksPanelOpen} onClick={handleHeaderTasksClick} />
+                </Tooltip>
+                <Tooltip label="Notifications" enabled placement="below">
+                  <NotificationsHeaderButton active={notificationsPanelOpen} onClick={handleHeaderNotificationsClick} />
+                </Tooltip>
+              </React.Fragment>
+            )}
+            <OmniAiPanelIconButton
+              isOpen={omniAiPanelOpen}
+              onClick={() => toggleRightUtilityPanel("ai")}
+              variant="header"
+            />
+            <CreateGlobalHeaderSection
+              flyoutOpen={createFlyoutOpen}
+              setFlyoutOpen={setCreateFlyoutOpen}
+              menuExpanded={createMenuExpanded}
+              setMenuExpanded={setCreateMenuExpanded}
+              closeOtherFlyouts={closeAppSections}
+            />
+          </div>
+        </header>
+      ) : null}
+
+      <div style={usesIaRethinkGlobalTopBar ? { flex: 1, minHeight: 0, minWidth: 0, display: "flex", flexDirection: "row", overflow: "hidden", backgroundColor: IA_RETHINK_CANVAS_BG } : { display: "contents" }}>
+
       {!isVariantC ? (
         <div
           ref={navRailRef}
@@ -23843,7 +25298,7 @@ function App({ conceptId = "a" }) {
             minWidth: 0,
             height: "100%",
             marginTop: 0,
-            paddingTop: usesNavBrandHeaderLayout ? hybridCanvasInset : 0,
+            paddingTop: iaNavRailPaddingTop,
             flexShrink: 0,
             backgroundColor: navFlyoutSurface,
             border: "none",
@@ -23860,7 +25315,7 @@ function App({ conceptId = "a" }) {
           }}
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
-            {usesNavBrandHeaderLayout ? (
+            {showNavBrandHeader ? (
               navBrandHeaderIconOnlyLayout ? (
                 <div
                   style={{
@@ -23876,7 +25331,7 @@ function App({ conceptId = "a" }) {
                   }}
                 >
                   <div style={{ marginLeft: collapsedNavIconSideMargin, marginRight: collapsedNavIconSideMargin, width: NAV_ICON + 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {isConceptA ? (
+                    {showNavBrandHeader ? (
                       <NavExpandAffordanceHint
                         shortcutCombo={kbShortcuts["action:nav-toggle"]}
                         placement="right"
@@ -23923,7 +25378,7 @@ function App({ conceptId = "a" }) {
                 </div>
               )
             ) : null}
-            <div style={{ flex: 1, minHeight: 0, marginTop: usesNavBrandHeaderLayout ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
+            <div style={{ flex: 1, minHeight: 0, marginTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
               <div
                 ref={navPinnedTopRef}
@@ -24060,15 +25515,16 @@ function App({ conceptId = "a" }) {
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
-                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : (usesNavBrandHeaderLayout ? TOP_ROW_VERTICAL_ANCHOR : 0),
+                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? TOP_ROW_VERTICAL_ANCHOR : 0),
                   paddingBottom: navPinnedBottomHeight + 8,
                 }}
               >
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: usesNavBrandHeaderLayout ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
-                      {primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
+                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
+                      {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
+                      {!isConceptAIa ? (
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -24077,6 +25533,7 @@ function App({ conceptId = "a" }) {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
+                        clickOnlyFullMenu={!isVariantC && !isConceptAIa}
                         navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && createHoverSuspended}
@@ -24095,6 +25552,7 @@ function App({ conceptId = "a" }) {
                           setHoverFlyoutNavName(null);
                         }}
                       />
+                      ) : null}
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
                     </div>
                   </div>
@@ -24104,6 +25562,13 @@ function App({ conceptId = "a" }) {
                 <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
+                  if (isConceptAIa) {
+                    return (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+                        {iaNavItems.map((item) => renderIaNavL0Row(item.name))}
+                      </div>
+                    );
+                  }
                   // Blue insertion line shown between rows during app drag.
                   const DropLine = () => (
                     <div aria-hidden="true" style={{ height: 0, position: "relative" }}>
@@ -24129,7 +25594,7 @@ function App({ conceptId = "a" }) {
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
-                  const showNavPin = !isVariantC && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
+                  const showNavPin = !isVariantC && !isConceptB && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
                   return (
                     <React.Fragment key={item.name}>
                       <div
@@ -24273,6 +25738,8 @@ function App({ conceptId = "a" }) {
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={renderMoreAppsToggleLabel(moreAppsExpanded)}
+                        labelFontWeight={NAV_L1_FONT_WEIGHT}
+                        labelFontWeightActive={NAV_L1_FONT_WEIGHT_ACTIVE}
                         suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
@@ -24336,7 +25803,7 @@ function App({ conceptId = "a" }) {
               </div>
 
             </div>
-            <div ref={navPinnedBottomRef} style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 5, backgroundColor: navFlyoutSurface, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 8 }}>
+            <div ref={navPinnedBottomRef} style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 5, backgroundColor: navPinnedBottomSurface, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 8 }}>
               {isVariantC ? (
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, paddingLeft: 12, paddingRight: 12 }}>
                   <LiveExpertIconButton tooltipPlacement="right" variant="rail" />
@@ -24406,15 +25873,46 @@ function App({ conceptId = "a" }) {
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
+                  profileDividerFullBleed={isConceptAIa}
+                  bookmarkFocusActionsAboveProfile={isConceptAIa}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
+                  profileSettingsSlot={isConceptAIa ? (
+                    <ProfileSettingsNavL0Row
+                      collapsed={collapsed}
+                      flyoutOpen={profileSettingsFlyout}
+                      setFlyoutOpen={setProfileSettingsFlyout}
+                      navRailRef={navRailRef}
+                      userDisplayName="Drew Cortright"
+                      activeCompany={activeCompany}
+                      companyRealmId={PROFILE_FLYOUT_DEMO_REALM_ID}
+                      iconVariant="settings"
+                      onOpenSettingsPanel={() => {
+                        setSettingsPanelOpen(true);
+                        setSettingsPanelActiveSpoke("Company");
+                        setActiveFixed(null);
+                        setActiveSubItems({});
+                      }}
+                      closeOtherFlyouts={closeAppSections}
+                    />
+                  ) : null}
                 />
               )}
             </div>
           </nav>
 
         {!isVariantC && !isConceptB && !collapsed ? (
+          usesIaRethinkGlobalTopBar ? (
+          <IaRethinkNavResizeEdge
+            defaultNavWidth={bNavDefaultWidth}
+            isResizing={bNavResizing}
+            isHovered={bNavResizeHover}
+            onMouseEnter={() => setBNavResizeHover(true)}
+            onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
+            onMouseDown={beginBNavResize}
+          />
+          ) : (
           <ConceptANavWidthResizeHandle
             navWidth={navWidth}
             defaultNavWidth={bNavDefaultWidth}
@@ -24424,8 +25922,9 @@ function App({ conceptId = "a" }) {
             onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
             onMouseDown={beginBNavResize}
           />
+          )
         ) : null}
-        {isConceptA && collapsed ? (
+        {collapsedCoverVisible ? (
           <NavExpandAffordanceHint
             enabled={!collapsedNavPeekActive}
             shortcutCombo={kbShortcuts["action:nav-toggle"]}
@@ -24541,7 +26040,7 @@ function App({ conceptId = "a" }) {
       ) : null}
 
       {/* ── Body: Nav + Content ── */}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden", position: "relative", paddingTop: isVariantC ? 8 : 0, paddingBottom: isVariantC ? 8 : 0, boxSizing: "border-box", gap: (!isVariantC && rightUtilityPanelOpen) ? 8 : 0 }}>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden", position: "relative", paddingTop: isVariantC ? 8 : 0, paddingBottom: isVariantC ? 8 : 0, boxSizing: "border-box", gap: (!isVariantC && rightUtilityPanelOpen && !usesIaRethinkGlobalTopBar) ? 8 : 0 }}>
         {isVariantC ? (
         <div
           ref={navRailRef}
@@ -24555,7 +26054,7 @@ function App({ conceptId = "a" }) {
             minWidth: 0,
             height: "100%",
             marginTop: 0,
-            paddingTop: usesNavBrandHeaderLayout ? hybridCanvasInset : 0,
+            paddingTop: iaNavRailPaddingTop,
             flexShrink: 0,
             backgroundColor: navFlyoutSurface,
             border: "none",
@@ -24572,7 +26071,7 @@ function App({ conceptId = "a" }) {
           }}
         >
             <nav style={{ width: "100%", height: "100%", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
-            {usesNavBrandHeaderLayout ? (
+            {showNavBrandHeader ? (
               navBrandHeaderIconOnlyLayout ? (
                 <div
                   style={{
@@ -24625,7 +26124,7 @@ function App({ conceptId = "a" }) {
                 </div>
               )
             ) : null}
-            <div style={{ flex: 1, minHeight: 0, marginTop: usesNavBrandHeaderLayout ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
+            <div style={{ flex: 1, minHeight: 0, marginTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? 0 : NAV_ITEMS_VERTICAL_SHIFT, position: "relative", overflow: "hidden" }}>
               {isVariantC ? (
               <div
                 ref={navPinnedTopRef}
@@ -24762,15 +26261,16 @@ function App({ conceptId = "a" }) {
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
-                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : (usesNavBrandHeaderLayout ? TOP_ROW_VERTICAL_ANCHOR : 0),
+                  paddingTop: isVariantC ? (navPinnedTopHeight + 4) : ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? TOP_ROW_VERTICAL_ANCHOR : 0),
                   paddingBottom: navPinnedBottomHeight + 8,
                 }}
               >
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: usesNavBrandHeaderLayout ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
-                      {primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
+                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
+                      {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
+                      {!isConceptAIa ? (
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -24779,6 +26279,7 @@ function App({ conceptId = "a" }) {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
+                        clickOnlyFullMenu={!isVariantC && !isConceptAIa}
                         navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && createHoverSuspended}
@@ -24797,6 +26298,7 @@ function App({ conceptId = "a" }) {
                           setHoverFlyoutNavName(null);
                         }}
                       />
+                      ) : null}
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
                     </div>
                   </div>
@@ -24806,6 +26308,13 @@ function App({ conceptId = "a" }) {
                 <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
+                  if (isConceptAIa) {
+                    return (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+                        {iaNavItems.map((item) => renderIaNavL0Row(item.name))}
+                      </div>
+                    );
+                  }
                   // Blue insertion line shown between rows during app drag.
                   const DropLine = () => (
                     <div aria-hidden="true" style={{ height: 0, position: "relative" }}>
@@ -24831,7 +26340,7 @@ function App({ conceptId = "a" }) {
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
-                  const showNavPin = !isVariantC && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
+                  const showNavPin = !isVariantC && !isConceptB && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
                   return (
                     <React.Fragment key={item.name}>
                       <div
@@ -24975,6 +26484,8 @@ function App({ conceptId = "a" }) {
                       <NavItem
                         icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
                         label={renderMoreAppsToggleLabel(moreAppsExpanded)}
+                        labelFontWeight={NAV_L1_FONT_WEIGHT}
+                        labelFontWeightActive={NAV_L1_FONT_WEIGHT_ACTIVE}
                         suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
@@ -25038,7 +26549,7 @@ function App({ conceptId = "a" }) {
               </div>
 
             </div>
-            <div ref={navPinnedBottomRef} style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 5, backgroundColor: navFlyoutSurface, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 8 }}>
+            <div ref={navPinnedBottomRef} style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 5, backgroundColor: navPinnedBottomSurface, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 8 }}>
               {isVariantC ? (
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, paddingLeft: 12, paddingRight: 12 }}>
                   <LiveExpertIconButton tooltipPlacement="right" variant="rail" />
@@ -25108,15 +26619,46 @@ function App({ conceptId = "a" }) {
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
+                  profileDividerFullBleed={isConceptAIa}
+                  bookmarkFocusActionsAboveProfile={isConceptAIa}
                   onCustomize={openCustomizeFromNav}
                   onAddBookmark={() => openCustomizeModal("bookmarks")}
                   onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
+                  profileSettingsSlot={isConceptAIa ? (
+                    <ProfileSettingsNavL0Row
+                      collapsed={collapsed}
+                      flyoutOpen={profileSettingsFlyout}
+                      setFlyoutOpen={setProfileSettingsFlyout}
+                      navRailRef={navRailRef}
+                      userDisplayName="Drew Cortright"
+                      activeCompany={activeCompany}
+                      companyRealmId={PROFILE_FLYOUT_DEMO_REALM_ID}
+                      iconVariant="settings"
+                      onOpenSettingsPanel={() => {
+                        setSettingsPanelOpen(true);
+                        setSettingsPanelActiveSpoke("Company");
+                        setActiveFixed(null);
+                        setActiveSubItems({});
+                      }}
+                      closeOtherFlyouts={closeAppSections}
+                    />
+                  ) : null}
                 />
               )}
             </div>
           </nav>
 
         {!isVariantC && !isConceptB && !collapsed ? (
+          usesIaRethinkGlobalTopBar ? (
+          <IaRethinkNavResizeEdge
+            defaultNavWidth={bNavDefaultWidth}
+            isResizing={bNavResizing}
+            isHovered={bNavResizeHover}
+            onMouseEnter={() => setBNavResizeHover(true)}
+            onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
+            onMouseDown={beginBNavResize}
+          />
+          ) : (
           <ConceptANavWidthResizeHandle
             navWidth={navWidth}
             defaultNavWidth={bNavDefaultWidth}
@@ -25126,6 +26668,7 @@ function App({ conceptId = "a" }) {
             onMouseLeave={() => { if (!bNavResizing) setBNavResizeHover(false); }}
             onMouseDown={beginBNavResize}
           />
+          )
         ) : null}
           </div>
         ) : null}
@@ -25336,7 +26879,7 @@ function App({ conceptId = "a" }) {
                           fontSize: NAV_L1_FONT_SIZE,
                           fontWeight: isActiveEntry ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
                           lineHeight: NAV_LABEL_LINE_HEIGHT,
-                          color: isActiveEntry ? shell.navTextActive : shell.navTextInactive,
+                          color: navL1TextColor(shell, isActiveEntry),
                           transition: "background-color 150ms ease",
                           display: "flex",
                           alignItems: "center",
@@ -25402,7 +26945,7 @@ function App({ conceptId = "a" }) {
         <HoverNavFlyoutMenu
           isOpen={!!hoverFlyoutNavName && (hoverFlyoutItems.length > 0 || hoverFlyoutNavName === "Bookmarks")}
           label={hoverFlyoutNavName || ""}
-          sourceCollapsed={collapsed || isConceptB}
+          sourceCollapsed={collapsed}
           moreAppsFlyoutChevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
           items={hoverFlyoutItems}
           widthItems={hoverFlyoutNavName === "Reports" ? (panelItemsByL0["Reports"] || []) : null}
@@ -25548,7 +27091,7 @@ function App({ conceptId = "a" }) {
                         cursor: "pointer",
                         fontFamily: FONT,
                         fontSize: 13,
-                        fontWeight: entry.isActive ? boostedWeight(500) : 400,
+                        fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
                         lineHeight: 1.35,
                         color: shell.textPrimary,
                         padding: "8px 14px 8px " + (14 + (entry.flyoutIndentPx || 0)) + "px",
@@ -25623,9 +27166,9 @@ function App({ conceptId = "a" }) {
         ) : null}
 
         {/* Content */}
-        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: isVariantC ? 0 : hybridCanvasInset, paddingRight: (!isVariantC && rightUtilityPanelOpen) ? 0 : (isVariantC ? 0 : hybridCanvasInset), paddingBottom: isVariantC ? 0 : hybridCanvasInset, paddingLeft: hybridCanvasLeftPadding, backgroundColor: shell.mainStripBg, transition: !isVariantC ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : undefined }}>
-          <div ref={canvasSurfaceRef} className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, borderTopLeftRadius: hybridCanvasCornerRadius, borderTopRightRadius: hybridCanvasCornerRadius, borderBottomLeftRadius: hybridCanvasBottomLeftRadius, borderBottomRightRadius: hybridCanvasBottomRightRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...(dCanvasSurfaceStyle || {}) }}>
-            {!isVariantC ? (
+        <main ref={contentMainRef} style={{ flex: 1, minWidth: 0, minHeight: 0, paddingTop: hybridMainInsetTop, paddingRight: hybridMainInsetRight, paddingBottom: hybridMainInsetBottom, paddingLeft: hybridMainInsetLeft, backgroundColor: hybridMainBg, transition: !isVariantC ? (iaRethinkFlatCanvas ? "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), padding-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : "padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)") : undefined }}>
+          <div ref={canvasSurfaceRef} className={shell.isNazgul ? "canvas-surface--nazgul" : undefined} style={{ backgroundColor: shell.canvasBg, ...hybridCanvasSurfaceBorderRadius, height: "100%", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", ...hybridCanvasSurfaceChrome }}>
+            {!isVariantC && !usesIaRethinkGlobalTopBar ? (
               <header
                 ref={headerRef}
                 style={{
@@ -25650,29 +27193,13 @@ function App({ conceptId = "a" }) {
                   overflow: "visible",
                 }}
               >
-                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? ((collapsed && !isConceptA) ? GLOBAL_HEADER_LEFT_GAP : 0) : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
+                <div ref={headerLeftClusterRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: usesNavBrandHeaderLayout ? 0 : GLOBAL_HEADER_LEFT_GAP, minWidth: 0, justifySelf: "start", width: usesNavBrandHeaderLayout ? "auto" : undefined, maxWidth: usesNavBrandHeaderLayout ? "100%" : undefined }}>
                   {!usesNavBrandHeaderLayout ? (
                     <HeaderMenuToggleButton
                       open={menuActive}
                       buttonRef={headerMenuButtonRef}
                       onClick={toggleNavMenu}
                     />
-                  ) : collapsed && !isConceptA ? (
-                    <div
-                      style={{
-                        flexShrink: 0,
-                        width: NAV_ICON + 8,
-                        ...aCompanySwitcherSlotMotionStyle(true),
-                      }}
-                    >
-                      <NavExpandAffordanceHint
-                        shortcutCombo={kbShortcuts["action:nav-toggle"]}
-                        placement="below"
-                        style={{ width: "100%" }}
-                      >
-                        <NavHeaderExpandButton onClick={expandNavFromHeader} />
-                      </NavExpandAffordanceHint>
-                    </div>
                   ) : null}
                   <div style={{ minWidth: 0, flex: usesNavBrandHeaderLayout ? "0 1 auto" : "1 1 auto", overflow: "hidden" }}>
                     <CompanySwitcher
@@ -25794,6 +27321,7 @@ function App({ conceptId = "a" }) {
                       <Tooltip label="Notifications" enabled placement="below">
                         <NotificationsHeaderButton active={notificationsPanelOpen} onClick={handleHeaderNotificationsClick} />
                       </Tooltip>
+                      {!isConceptAIa ? (
                       <Tooltip label="Settings" enabled={!profileSettingsFlyout} placement="below">
                         <button
                           ref={headerSettingsButtonRef}
@@ -25825,6 +27353,7 @@ function App({ conceptId = "a" }) {
                           <SettingsNavIcon variant="header" />
                         </button>
                       </Tooltip>
+                      ) : null}
                       <LiveExpertIconButton tooltipPlacement="below" variant="header" />
                     </React.Fragment>
                   )}
@@ -25833,6 +27362,7 @@ function App({ conceptId = "a" }) {
                     onClick={() => toggleRightUtilityPanel("ai")}
                     variant="header"
                   />
+                  {!isConceptAIa ? (
                   <ProfileSettingsFlyoutMenu
                     isOpen={profileSettingsFlyout}
                     fixedPos={headerSettingsFlyoutPos}
@@ -25843,6 +27373,7 @@ function App({ conceptId = "a" }) {
                     companyRealmId={PROFILE_FLYOUT_DEMO_REALM_ID}
                     placement="bottom"
                   />
+                  ) : null}
                 </div>
               </header>
             ) : null}
@@ -25902,11 +27433,11 @@ function App({ conceptId = "a" }) {
               style={{
                 flex: 1,
                 minHeight: 0,
-                marginTop: isVariantC ? (TOP_ROW_VERTICAL_ANCHOR + CANVAS_GLOBAL_HEADER_HEIGHT) : (usesNavBrandHeaderLayout ? 0 : TOP_ROW_VERTICAL_ANCHOR),
-                marginRight: 20,
-                marginBottom: 20,
-                marginLeft: contentAreaLeftMargin,
-                transition: isConceptB ? undefined : "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+                marginTop: isVariantC ? (TOP_ROW_VERTICAL_ANCHOR + CANVAS_GLOBAL_HEADER_HEIGHT) : ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? 0 : TOP_ROW_VERTICAL_ANCHOR),
+                marginRight: usesIaRethinkGlobalTopBar ? iaRethinkContentAreaRightMargin : 20,
+                marginBottom: usesIaRethinkGlobalTopBar ? 0 : 20,
+                marginLeft: usesIaRethinkGlobalTopBar ? iaRethinkContentAreaSideMargin : contentAreaLeftMargin,
+                transition: isConceptB ? undefined : (usesIaRethinkGlobalTopBar ? "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1)" : "margin-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)"),
                 display: "flex",
                 flexDirection: usesConceptBSpokePanel ? "row" : "column",
                 position: "relative",
@@ -25942,14 +27473,15 @@ function App({ conceptId = "a" }) {
                   >
                     <ConceptBSpokePanel l0Name={conceptBSpokeL0} shell={shell}>
                     {conceptBSpokeIsAppL0 ? (
-                      conceptBSpokePanelPages.map((page) => {
-                        const isActive = (activeSubItems[conceptBSpokeL0] || null) === page;
+                      (panelItemsByL0[conceptBSpokeL0] || []).map((entry) => {
+                        const isActive = (activeSubItems[conceptBSpokeL0] || null) === entry.label;
                         return (
                           <ConceptBSpokePageRow
-                            key={page}
-                            label={page}
+                            key={entry.label}
+                            label={entry.label}
                             isActive={isActive}
-                            onClick={() => handleSubItemClick(conceptBSpokeL0, page)}
+                            marginTop={entry.sectionGapBefore ? NAV_L1_SECTION_GAP : 0}
+                            onClick={() => handleSubItemClick(conceptBSpokeL0, entry.label)}
                           />
                         );
                       })
@@ -25998,9 +27530,9 @@ function App({ conceptId = "a" }) {
                   style={{ width: conceptBSpokePanelSlideOpen ? CONCEPT_B_SPOKE_CANVAS_GAP : 0 }}
                 />
               ) : null}
-              <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden", marginTop: usesNavBrandHeaderLayout ? TOP_ROW_VERTICAL_ANCHOR : 0, marginLeft: conceptBMainCanvasLeftMargin, transition: isConceptB ? ("margin-left " + CONCEPT_B_SPOKE_MOTION_MS + "ms " + CONCEPT_B_SPOKE_MOTION_EASE) : undefined }}>
-              <div style={{ height: isVariantC ? (hideHomeBreadcrumbRow ? 0 : 20) : (showHybridHomePage ? "auto" : (standardReportDetailTitle ? (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20) : (usesNavBrandHeaderLayout ? 88 : 76))), flexShrink: 0, display: "flex", flexDirection: "column" }}>
-                <div style={{ height: hideHomeBreadcrumbRow ? 0 : (usesNavBrandHeaderLayout ? NAV_ROW_MIN_H : 20), display: hideHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
+              <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", boxSizing: "border-box", overflowY: isVariantC ? "auto" : "visible", overflowX: "hidden", marginTop: showNavBrandHeader ? TOP_ROW_VERTICAL_ANCHOR : 0, marginLeft: conceptBMainCanvasLeftMargin, transition: isConceptB ? ("margin-left " + CONCEPT_B_SPOKE_MOTION_MS + "ms " + CONCEPT_B_SPOKE_MOTION_EASE) : undefined }}>
+              <div style={{ height: isVariantC ? (hideHomeBreadcrumbRow ? 0 : 20) : (showHybridHomePage ? "auto" : (standardReportDetailTitle ? ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ROW_MIN_H : 20) : ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? 88 : 76))), flexShrink: 0, display: "flex", flexDirection: "column" }}>
+                <div style={{ height: hideHomeBreadcrumbRow ? 0 : ((showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ROW_MIN_H : 20), display: hideHomeBreadcrumbRow ? "none" : "flex", alignItems: "center", justifyContent: isVariantC ? "flex-start" : "space-between", gap: 8, position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0, overflow: conceptBShowL1Tabs ? "visible" : "hidden", position: "relative" }}>
                     {conceptBShowL1Tabs ? (
                       <ConceptCL1BreadcrumbTabs
@@ -26142,12 +27674,21 @@ function App({ conceptId = "a" }) {
                 </div>
                 {!isVariantC && !standardReportDetailTitle ? (
                 showHybridHomePage ? (
-                <HybridHomeHero
-                  onCustomize={() => openCustomizeModal("navigation")}
-                  widgetsVisible={homeWidgetsVisible}
-                  onToggleWidgetsVisible={() => setHomeWidgetsVisible((prev) => !prev)}
-                  welcomeIntroActive={hybridHomeWelcomeIntro}
-                />
+                isConceptAIa ? (
+                  <IaRethinkHomeHero
+                    homeSegment={iaHomeSegment}
+                    onHomeSegmentChange={handleIaHomeSegmentChange}
+                    welcomeIntroActive={hybridHomeWelcomeIntro}
+                    onCustomize={() => openCustomizeModal("navigation")}
+                  />
+                ) : (
+                  <HybridHomeHero
+                    onCustomize={() => openCustomizeModal("navigation")}
+                    widgetsVisible={homeWidgetsVisible}
+                    onToggleWidgetsVisible={() => setHomeWidgetsVisible((prev) => !prev)}
+                    welcomeIntroActive={hybridHomeWelcomeIntro}
+                  />
+                )
                 ) : (
                 <div style={{ height: 44, marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <div style={{ minWidth: 0, color: shell.textPrimary, fontFamily: FONT, fontWeight: 500, fontSize: 28, lineHeight: "44px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -26499,7 +28040,11 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : showHybridHomePage ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-                  <HomePage widgetsVisible={homeWidgetsVisible} />
+                  {isConceptAIa && iaHomeSegment === "Tasks" ? (
+                    <IaHomeTodosRemindersContent />
+                  ) : (
+                    <HomePage widgetsVisible={homeWidgetsVisible} />
+                  )}
                 </div>
               ) : pageHeaderContext.title === "Bank transactions" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
@@ -26526,19 +28071,19 @@ function App({ conceptId = "a" }) {
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <CustomersPage />
                 </div>
-              ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Overview" ? (
+              ) : (isConceptAIa && activeSubItems?.Payroll === "Overview") || (pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Overview") || (isConceptAIa && activeIaNav?.l0 === "Payroll and team" && activeIaNav?.l1 === "Run payroll") ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <PayrollOverviewPage />
                 </div>
-              ) : pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Employees" ? (
+              ) : (isConceptAIa && activeSubItems?.Payroll === "Employees") || (pageHeaderContext.breadcrumbs[0] === "Payroll" && pageHeaderContext.title === "Employees") || (isConceptAIa && activeIaNav?.l0 === "Payroll and team" && activeIaNav?.l1 === "Employees") ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <PayrollEmployeesPage />
                 </div>
-              ) : pageHeaderContext.title === "Products & services" ? (
+              ) : pageHeaderContext.title === "Products & services" || pageHeaderContext.title === "Products and services" ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <ProductsAndServicesPage />
                 </div>
-              ) : pageHeaderContext.title === "Standard reports" || standardReportDetailTitle ? (
+              ) : reportsSelection || pageHeaderContext.title === "Standard reports" || standardReportDetailTitle ? (
                 <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <StandardReportsPage onDetailTitleChange={setStandardReportDetailTitle} detailTitle={standardReportDetailTitle} />
                 </div>
@@ -26632,6 +28177,7 @@ function App({ conceptId = "a" }) {
             widthPx={omniAiPanelWidthPx}
             onWidthPxChange={setOmniAiPanelWidthPx}
             onClose={closeRightUtilityPanel}
+            flatOnNavSurface={usesIaRethinkGlobalTopBar}
             omniAiProps={{
               messages: omniAiPanelItems,
               promptValue: omniAiDraft,
@@ -26648,39 +28194,7 @@ function App({ conceptId = "a" }) {
         ) : null}
       </div>
       </div>
-      {!isVariantC && !isConceptA && collapsed && hybridNavHidden ? (
-        <NavExpandAffordanceHint
-          shortcutCombo={kbShortcuts["action:nav-toggle"]}
-          placement="right"
-          onPointerEnter={() => {
-            setCollapsedPeekEdgeHovered(true);
-            showCollapsedNavPeek();
-          }}
-          onPointerLeave={() => setCollapsedPeekEdgeHovered(false)}
-          style={{
-            position: "fixed",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: COLLAPSED_NAV_PEEK_EDGE_WIDTH,
-            zIndex: 130,
-            pointerEvents: "auto",
-            cursor: "pointer",
-          }}
-        >
-          <div aria-label="Show navigation" style={{ width: "100%", height: "100%" }}>
-            <NavEdgeGrabber
-              hovered={collapsedPeekEdgeHovered}
-              style={{
-                position: "absolute",
-                left: COLLAPSED_NAV_PEEK_GRABBER_INSET,
-                top: "50%",
-                transform: "translateY(-50%)",
-              }}
-            />
-          </div>
-        </NavExpandAffordanceHint>
-      ) : null}
+      </div>
     </div>
     {appDragGhost && typeof ReactDOM.createPortal === "function" ? ReactDOM.createPortal(
       <div
