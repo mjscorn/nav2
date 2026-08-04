@@ -1133,10 +1133,15 @@
     font-weight: 600;
     color: #16587A;
   }
-  .concept-cover-ia-link {
+  .concept-cover-links {
     position: absolute;
     right: 80px;
     bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .concept-cover-ia-link {
     padding: 0;
     border: none;
     background: transparent;
@@ -2354,6 +2359,8 @@ const BOOKMARKS_FOCUS_TRANSITION_MS = 320;
 const NAV_COLLAPSED_TOOLTIP_OFFSET_X = 8;
 const BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS = [40, 90];
 const BOOKMARKS_FOCUS_EXIT_SETTLE_MS = Math.max(...BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS) + BOOKMARKS_FOCUS_TRANSITION_MS;
+const HOVER_FLYOUT_OPEN_DELAY_MS = 110;
+const HOVER_FLYOUT_OPEN_DELAY_HYBRID_MS = 400;
 const LEFT_NAV_ICON = 24;
 const NAV_ICON = LEFT_NAV_ICON;
 const NAV_GLYPH = 20;
@@ -12864,7 +12871,7 @@ function FlyoutItem({ label, isActive, onClick, paddingLeft = 12 }) {
   );
 }
 
-function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, onToggleFinancialPlanning = null, shortcutBurstKey, sourceCollapsed = true, bookmarksFocusMode = false, onToggleBookmarksFocusMode = null, moreAppsFlyoutChevronColor = null }) {
+function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos, anchorRect, onClose, onItemClick, onMenuPointerEnter, onMenuPointerLeave, onAddBookmark, onToggleShortcut, onToggleFinancialPlanning = null, shortcutBurstKey, sourceCollapsed = true, hideFlyoutTitle = false, bookmarksFocusMode = false, onToggleBookmarksFocusMode = null, moreAppsFlyoutChevronColor = null }) {
   const shell = useShell();
   const primaryMenuRef = useRef(null);
   const secondaryMenuRef = useRef(null);
@@ -13038,7 +13045,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
       {(() => {
         // Flyout L0 title only in icon-only (collapsed) mode. In expanded mode the row
         // already shows the label, so a flyout title would duplicate it.
-        const showTitle = !isMoreAppsFlyout && sourceCollapsed;
+        const showTitle = !isMoreAppsFlyout && sourceCollapsed && !hideFlyoutTitle;
         if (!showTitle) return null;
         return (
           <div style={{ padding: "12px 14px", borderBottom: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -20848,7 +20855,8 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.13.2",
-  b: "1.14.13",
+  "a-ab": "1.13.6",
+  b: "1.14.14",
 };
 const conceptLiveBadgeLabel = (version) => "v" + version;
 
@@ -20877,9 +20885,14 @@ function ConceptCoverScreen({ onSelect }) {
           </button>
         </div>
       </div>
-      <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ia")}>
-        IA rethink
-      </button>
+      <div className="concept-cover-links">
+        <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ab")}>
+          A + B
+        </button>
+        <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ia")}>
+          IA rethink
+        </button>
+      </div>
     </div>
   );
 }
@@ -21103,9 +21116,11 @@ function PrototypeRoot() {
 // ═══════════════════════════════════
 function App({ conceptId = "a" }) {
   const isConceptA = conceptId === "a";
+  const isConceptAHybrid = conceptId === "a-ab";
   const isConceptAIa = conceptId === "a-ia";
   const isConceptB = conceptId === "b";
-  const usesConceptABase = isConceptA || isConceptAIa;
+  const usesConceptABase = isConceptA || isConceptAIa || isConceptAHybrid;
+  const conceptExpandedHoverFlyouts = isConceptB || isConceptAHybrid;
   const bookmarksFocusEnabled = usesConceptABase && !IS_VARIANT_C;
   const usesNavBrandHeaderLayout = usesConceptABase || isConceptB;
   const usesIaRethinkGlobalTopBar = isConceptAIa;
@@ -21118,6 +21133,7 @@ function App({ conceptId = "a" }) {
   useEffect(() => {
     const titleByConcept = {
       a: "Hybrid nav concept — Concept A",
+      "a-ab": "Hybrid nav concept — A + B",
       "a-ia": "Hybrid nav concept — IA rethink",
       b: "Hybrid nav concept — Concept B",
     };
@@ -21451,6 +21467,10 @@ function App({ conceptId = "a" }) {
   const hoverFlyoutRowPinHoveredRef = useRef(false);
   const hoverFlyoutTargetRef = useRef(null);
   const hoverFlyoutAnchorElRef = useRef(null);
+  const hoverFlyoutWarmRef = useRef(false);
+  const hoverFlyoutDwellPendingRef = useRef(false);
+  const hoverFlyoutCloseGraceTimerRef = useRef(null);
+  const hoverFlyoutSuppressAfterCollapseRef = useRef(null);
   const homeChatStageTimersRef = useRef([]);
   const bookmarksWindowDragRef = useRef(null);
   const bookmarksWindowResizeRef = useRef(null);
@@ -21790,6 +21810,7 @@ function App({ conceptId = "a" }) {
     }
     if (allowMultipleOpenInB) {
       const willOpen = !openAppsByName[name];
+      if (isConceptAHybrid && !willOpen) markHoverFlyoutSuppressAfterCollapse(name);
       setOpenAppsByName((prev) => ({ ...prev, [name]: !prev[name] }));
       if (willOpen) scheduleNavSectionScrollIntoView(name);
       setProfileSettingsFlyout(false);
@@ -21797,6 +21818,7 @@ function App({ conceptId = "a" }) {
       return;
     }
     const willOpen = openApp !== name;
+    if (isConceptAHybrid && !willOpen) markHoverFlyoutSuppressAfterCollapse(name);
     setOpenApp((prev) => {
       const next = prev === name ? null : name;
       if (next) {
@@ -22641,7 +22663,7 @@ function App({ conceptId = "a" }) {
     const railRect = navRailRef.current ? navRailRef.current.getBoundingClientRect() : null;
     const menuWidth = 180;
     const top = Math.max(8, Math.round(anchorRect.top));
-    const flyoutInset = (isConceptB && !collapsed) ? 0 : 6;
+    const flyoutInset = (conceptExpandedHoverFlyouts && !collapsed) ? 0 : 6;
     const leftRaw = railRect ? (railRect.right - flyoutInset) : (anchorRect.right + 4);
     const left = Math.max(8, Math.min(leftRaw, window.innerWidth - menuWidth - 8));
     setHoverFlyoutPos({ left: Math.round(left), top: Math.round(top) });
@@ -22683,8 +22705,30 @@ function App({ conceptId = "a" }) {
   const clearHoverFlyoutTimers = () => {
     clearTimeout(hoverFlyoutOpenTimerRef.current);
     clearTimeout(hoverFlyoutCloseTimerRef.current);
+    clearTimeout(hoverFlyoutCloseGraceTimerRef.current);
     hoverFlyoutOpenTimerRef.current = null;
     hoverFlyoutCloseTimerRef.current = null;
+    hoverFlyoutCloseGraceTimerRef.current = null;
+  };
+
+  const markHoverFlyoutSuppressAfterCollapse = (rowName) => {
+    if (!isConceptAHybrid) return;
+    hoverFlyoutSuppressAfterCollapseRef.current = rowName;
+    clearHoverFlyoutTimers();
+    hoverFlyoutTargetRef.current = null;
+    hoverFlyoutAnchorElRef.current = null;
+    hoverFlyoutWarmRef.current = false;
+    hoverFlyoutDwellPendingRef.current = false;
+    collapsedPeekL1FlyoutRef.current = false;
+    setHoverFlyoutNavName(null);
+    setHoverFlyoutAnchorRect(null);
+  };
+
+  const clearHoverFlyoutSuppressForRow = (rowName) => {
+    if (!isConceptAHybrid) return;
+    if (hoverFlyoutSuppressAfterCollapseRef.current === rowName) {
+      hoverFlyoutSuppressAfterCollapseRef.current = null;
+    }
   };
 
   const positionHoverFlyout = (anchorEl) => {
@@ -22694,24 +22738,55 @@ function App({ conceptId = "a" }) {
     const railRect = navRailRef.current ? navRailRef.current.getBoundingClientRect() : null;
     const menuWidth = 180;
     const top = Math.max(8, Math.round(anchorRect.top));
-    const flyoutInset = (isConceptB && !collapsed) ? 0 : 6;
+    const flyoutInset = (conceptExpandedHoverFlyouts && !collapsed) ? 0 : 6;
     const leftRaw = railRect ? (railRect.right - flyoutInset) : (anchorRect.right + 4);
     const left = Math.max(8, Math.min(leftRaw, window.innerWidth - menuWidth - 8));
     setHoverFlyoutPos({ left: Math.round(left), top: Math.round(top) });
   };
 
-  const scheduleHoverFlyoutClose = () => {
-    hoverFlyoutTargetRef.current = null;
-    hoverFlyoutAnchorElRef.current = null;
+  const isCollapsedPeekFlyoutSessionActive = () => (
+    collapsedPeekL1FlyoutRef.current || hoverFlyoutDwellPendingRef.current
+  );
+
+  const cancelCollapsedHoverFlyoutDwell = () => {
+    hoverFlyoutDwellPendingRef.current = false;
+    if (!hoverFlyoutNavName) collapsedPeekL1FlyoutRef.current = false;
     clearTimeout(hoverFlyoutOpenTimerRef.current);
     hoverFlyoutOpenTimerRef.current = null;
+    hoverFlyoutTargetRef.current = null;
+    hoverFlyoutAnchorElRef.current = null;
+  };
+
+  const cancelHoverFlyoutCloseGrace = () => {
+    clearTimeout(hoverFlyoutCloseGraceTimerRef.current);
+    hoverFlyoutCloseGraceTimerRef.current = null;
+  };
+
+  const scheduleHoverFlyoutClose = () => {
     clearTimeout(hoverFlyoutCloseTimerRef.current);
+    if (hoverFlyoutOpenTimerRef.current) {
+      if (isConceptAHybrid) {
+        cancelHoverFlyoutCloseGrace();
+        hoverFlyoutCloseGraceTimerRef.current = setTimeout(() => {
+          hoverFlyoutCloseGraceTimerRef.current = null;
+          if (hoverFlyoutOpenTimerRef.current) cancelCollapsedHoverFlyoutDwell();
+        }, 120);
+        return;
+      }
+      cancelCollapsedHoverFlyoutDwell();
+      return;
+    }
+    cancelHoverFlyoutCloseGrace();
+    hoverFlyoutTargetRef.current = null;
+    hoverFlyoutAnchorElRef.current = null;
     hoverFlyoutCloseTimerRef.current = setTimeout(() => {
       if (hoverFlyoutMenuHoveredRef.current || hoverFlyoutRowPinHoveredRef.current) {
         hoverFlyoutCloseTimerRef.current = null;
         return;
       }
       hoverFlyoutCloseTimerRef.current = null;
+      if (isConceptAHybrid) hoverFlyoutWarmRef.current = false;
+      hoverFlyoutDwellPendingRef.current = false;
       collapsedPeekL1FlyoutRef.current = false;
       setHoverFlyoutNavName(null);
       setHoverFlyoutAnchorRect(null);
@@ -22752,10 +22827,11 @@ function App({ conceptId = "a" }) {
   };
 
   const scheduleHoverFlyoutOpen = (item, anchorEl, isActive) => {
+    cancelHoverFlyoutCloseGrace();
     clearTimeout(hoverFlyoutCloseTimerRef.current);
     hoverFlyoutCloseTimerRef.current = null;
-    // Concept A: hover flyouts only when collapsed. Concept B: also in expanded standard nav.
-    if (!isVariantC && !collapsed && !isConceptB) {
+    // Concept A: hover flyouts only when collapsed. Concept B / hybrid: also in expanded nav.
+    if (!isVariantC && !collapsed && !conceptExpandedHoverFlyouts) {
       clearTimeout(hoverFlyoutOpenTimerRef.current);
       hoverFlyoutOpenTimerRef.current = null;
       hoverFlyoutTargetRef.current = null;
@@ -22763,7 +22839,8 @@ function App({ conceptId = "a" }) {
       return;
     }
     // Concept A: no hover-flyout when this L0 section is already expanded inline.
-    if (item && !collapsed && !isVariantC && !isConceptB && (
+    // Hybrid: same — expanded inline L0 should not also show a hover flyout.
+    if (item && !collapsed && !isVariantC && (isConceptAHybrid || !isConceptB) && (
       (allowMultipleOpenInB && (openPlatformSections[item.name] || openAppsByName[item.name]))
       || (!allowMultipleOpenInB && (openPlatformSections[item.name] || openApp === item.name))
     )) {
@@ -22773,16 +22850,20 @@ function App({ conceptId = "a" }) {
       hoverFlyoutAnchorElRef.current = null;
       return;
     }
+    if (isConceptAHybrid && item && hoverFlyoutSuppressAfterCollapseRef.current === item.name) {
+      return;
+    }
     const allowExpandedHoverFlyout = item && (
       item.name === "More apps"
       || clickFlyoutL0Names.has(item.name)
-      || (isConceptB && collapsedL0HasFlyout(item.name))
+      || (conceptExpandedHoverFlyouts && collapsedL0HasFlyout(item.name))
     );
     const flyoutItems = panelItemsByL0[item.name] || [];
     const canOpenEmptyFlyout = item && item.name === "Bookmarks";
     if ((!collapsed && !allowExpandedHoverFlyout) || !panelItemsByL0[item.name] || (!flyoutItems.length && !canOpenEmptyFlyout) || !anchorEl) return;
-    const exemptFromActiveSuppression = item.name === "More apps" || clickFlyoutL0Names.has(item.name) || (!isVariantC && collapsed && APP_L0_NAMES.includes(item.name)) || (isConceptB && collapsedL0HasFlyout(item.name));
-    if (isActive && !exemptFromActiveSuppression) {
+    const exemptFromActiveSuppression = item.name === "More apps" || clickFlyoutL0Names.has(item.name) || (!isVariantC && collapsed && APP_L0_NAMES.includes(item.name)) || (conceptExpandedHoverFlyouts && collapsedL0HasFlyout(item.name));
+    const allowCollapsedHybridFlyoutDespiteActive = isConceptAHybrid && collapsed && collapsedL0HasFlyout(item.name);
+    if (isActive && !exemptFromActiveSuppression && !allowCollapsedHybridFlyoutDespiteActive) {
       clearTimeout(hoverFlyoutOpenTimerRef.current);
       hoverFlyoutOpenTimerRef.current = null;
       hoverFlyoutTargetRef.current = null;
@@ -22791,21 +22872,41 @@ function App({ conceptId = "a" }) {
       setHoverFlyoutNavName(null);
       return;
     }
+    const isWarmSwitch = isConceptAHybrid && hoverFlyoutWarmRef.current && hoverFlyoutNavName !== null;
     hoverFlyoutTargetRef.current = item.name;
     hoverFlyoutAnchorElRef.current = anchorEl;
-    // Hide immediately when moving to another row; only show again after dwell completes.
-    setHoverFlyoutNavName((prev) => (prev !== null && prev !== item.name ? null : prev));
+    if (!isWarmSwitch) {
+      // Hide immediately when moving to another row; only show again after dwell completes.
+      setHoverFlyoutNavName((prev) => (prev !== null && prev !== item.name ? null : prev));
+    }
+    const openDelay = isConceptAHybrid ? HOVER_FLYOUT_OPEN_DELAY_HYBRID_MS : HOVER_FLYOUT_OPEN_DELAY_MS;
+    if (isWarmSwitch) {
+      clearTimeout(hoverFlyoutOpenTimerRef.current);
+      hoverFlyoutOpenTimerRef.current = null;
+      hoverFlyoutDwellPendingRef.current = false;
+      positionHoverFlyout(anchorEl);
+      hoverFlyoutMenuHoveredRef.current = false;
+      if (!isVariantC && collapsed) collapsedPeekL1FlyoutRef.current = true;
+      setHoverFlyoutNavName(item.name);
+      return;
+    }
+    if (!isVariantC && collapsed) {
+      hoverFlyoutDwellPendingRef.current = true;
+      collapsedPeekL1FlyoutRef.current = true;
+    }
     clearTimeout(hoverFlyoutOpenTimerRef.current);
     hoverFlyoutOpenTimerRef.current = setTimeout(() => {
       hoverFlyoutOpenTimerRef.current = null;
+      hoverFlyoutDwellPendingRef.current = false;
       if (hoverFlyoutTargetRef.current !== item.name) return;
       const anchor = hoverFlyoutAnchorElRef.current;
       if (!anchor) return;
       positionHoverFlyout(anchor);
       hoverFlyoutMenuHoveredRef.current = false;
       if (!isVariantC && collapsed) collapsedPeekL1FlyoutRef.current = true;
+      if (isConceptAHybrid) hoverFlyoutWarmRef.current = true;
       setHoverFlyoutNavName(item.name);
-    }, 110);
+    }, openDelay);
   };
 
   const handlePanelItemPick = (l0Name, item, fromHoverFlyout = false, pickOptions = {}) => {
@@ -22852,6 +22953,7 @@ function App({ conceptId = "a" }) {
   // B: row click toggles platform section open/closed.
   const togglePlatformSectionExpand = (l0Name) => {
     const isExpanded = !!openPlatformSections[l0Name];
+    if (isConceptAHybrid && isExpanded) markHoverFlyoutSuppressAfterCollapse(l0Name);
     if (allowMultipleOpenInB) {
       setOpenPlatformSections((prev) => ({ ...prev, [l0Name]: !isExpanded }));
       if (!isExpanded) scheduleNavSectionScrollIntoView(l0Name);
@@ -22953,6 +23055,7 @@ function App({ conceptId = "a" }) {
 
   const toggleAppSectionExpand = (appName) => {
     const isExpanded = allowMultipleOpenInB ? !!openAppsByName[appName] : openApp === appName;
+    if (isConceptAHybrid && isExpanded) markHoverFlyoutSuppressAfterCollapse(appName);
     if (isExpanded) {
       if (allowMultipleOpenInB) setOpenAppsByName((prev) => ({ ...prev, [appName]: false }));
       else setOpenApp(null);
@@ -23226,7 +23329,7 @@ function App({ conceptId = "a" }) {
       iconFn: () => <ThirdPartyAppIcon seed={app.seed} label={app.label} />,
     })),
   ];
-  const visibleAppNavItems = isVariantC ? [] : ((isConceptA || isConceptAIa) ? appNavItems.filter((it) => !it.isThirdParty) : appNavItems);
+  const visibleAppNavItems = isVariantC ? [] : (usesConceptABase ? appNavItems.filter((it) => !it.isThirdParty) : appNavItems);
   const iaNavIconByL0 = isConceptAIa ? Object.fromEntries(
     Object.entries(IA_RETHINK_NAV_GLYPH_BY_L0).map(([name, glyph]) => [
       name,
@@ -23713,7 +23816,7 @@ function App({ conceptId = "a" }) {
     endL1PointerDrag(dropL0);
   };
   const startL1PointerDrag = (e, l0Name, itemName) => {
-    if (!isConceptA || collapsed || appDragName || appDragHoldName) return;
+    if (!(isConceptA || isConceptAHybrid) || collapsed || appDragName || appDragHoldName) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.stopPropagation();
     clearTimeout(l1DragHoldTimerRef.current);
@@ -24049,6 +24152,7 @@ function App({ conceptId = "a" }) {
     }
     clearHoverFlyoutTimers();
     hoverFlyoutMenuHoveredRef.current = false;
+    hoverFlyoutDwellPendingRef.current = false;
     setHoverFlyoutNavName(null);
     setHoverFlyoutAnchorRect(null);
     setCreateFlyoutOpen(false);
@@ -24153,7 +24257,7 @@ function App({ conceptId = "a" }) {
   React.useEffect(() => {
     if (!collapsedNavPeekActive || isVariantC || usesIaRethinkGlobalTopBar) return undefined;
     const dismissIfPointerOutsideNav = (clientX, clientY) => {
-      if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
+      if (collapsedPeekL1FlyoutRef.current || hoverFlyoutDwellPendingRef.current || createFlyoutOpen) return;
       const nav = navRailRef.current;
       if (!nav) {
         dismissCollapsedNavPeek(true);
@@ -24249,7 +24353,7 @@ function App({ conceptId = "a" }) {
     if (collapsedNavPeekActive) {
       const next = event.relatedTarget;
       if (next && isCollapsedPeekPointerTarget(next)) return;
-      if (collapsedPeekL1FlyoutRef.current || createFlyoutOpen) return;
+      if (collapsedPeekL1FlyoutRef.current || hoverFlyoutDwellPendingRef.current || createFlyoutOpen) return;
       dismissCollapsedNavPeek(true);
       return;
     }
@@ -24587,8 +24691,13 @@ function App({ conceptId = "a" }) {
         activePanelL0: activePanelL0 || null,
         l1PanelIconMode: !!l1PanelIconMode,
       };
-      setCollapsedNavPeekActive(false);
-      setCollapsed(true);
+      if (isConceptAHybrid) {
+        hoverFlyoutSuppressAfterCollapseRef.current = null;
+        collapseNavToIconPeek();
+      } else {
+        setCollapsedNavPeekActive(false);
+        setCollapsed(true);
+      }
       setActivePanelL0(null);
       setL1PanelIconMode(false);
       setL0HoverPreviewActive(false);
@@ -24617,7 +24726,7 @@ function App({ conceptId = "a" }) {
       setActivePanelL0(null);
       setL1PanelIconMode(false);
     }
-  }, [isVariantC, menuActive, activePanelL0, l1PanelIconMode, isSnapshotContextStillActive]);
+  }, [isVariantC, menuActive, activePanelL0, l1PanelIconMode, isSnapshotContextStillActive, isConceptAHybrid, collapseNavToIconPeek]);
 
   toggleNavMenuRef.current = toggleNavMenu;
 
@@ -24800,7 +24909,7 @@ function App({ conceptId = "a" }) {
     const itemFullLabel = item.navLabel || item.name;
     const itemLabel = isConceptB ? getConceptBL0DisplayLabel(itemFullLabel) : itemFullLabel;
     const conceptBHasSpokePanel = isConceptB && conceptBL0HasSpokePanel(item.name);
-    const hasHoverFlyout = (collapsed || isConceptB) && collapsedL0HasFlyout(item.name);
+    const hasHoverFlyout = (collapsed || conceptExpandedHoverFlyouts) && collapsedL0HasFlyout(item.name);
     const isActive =
       (isConceptB && conceptBSpokeL0 === item.name)
       || activeFixed === item.name
@@ -24837,7 +24946,7 @@ function App({ conceptId = "a" }) {
     ) : null;
     const bookmarksCollapsedHoverFlyout = collapsed && item.name === "Bookmarks" && collapsedL0HasFlyout(item.name);
     const scheduleBookmarksCollapsedHoverFlyout = (anchorEl) => {
-      if (collapsedNavPeekVisible) {
+      if (collapsedNavPeekVisible && !isConceptAHybrid) {
         openCollapsedPeekL1Flyout(item.name, anchorEl);
         return;
       }
@@ -24874,6 +24983,7 @@ function App({ conceptId = "a" }) {
               scheduleHoverFlyoutOpen(item, anchorEl, isActive);
             }}
             onHoverEnd={() => {
+              if (isConceptAHybrid) clearHoverFlyoutSuppressForRow(item.name);
               if (!hasHoverFlyout && !bookmarksCollapsedHoverFlyout) return;
               scheduleHoverFlyoutClose();
             }}
@@ -25586,7 +25696,7 @@ function App({ conceptId = "a" }) {
                     : (isVariantC
                       ? (openApp === item.name)
                       : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
-                  const hasHoverFlyout = (collapsed || isConceptB) && !isThirdParty && collapsedL0HasFlyout(item.name);
+                  const hasHoverFlyout = (collapsed || conceptExpandedHoverFlyouts) && !isThirdParty && collapsedL0HasFlyout(item.name);
                   const isDraggingRow = appDragName === item.name;
                   const isHoldingRow = appDragHoldName === item.name;
                   const appRowDragCursor = (appDragName || isHoldingRow) ? "grabbing" : "pointer";
@@ -25635,6 +25745,7 @@ function App({ conceptId = "a" }) {
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
                           onHoverEnd={() => {
+                            if (isConceptAHybrid) clearHoverFlyoutSuppressForRow(item.name);
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutClose();
                           }}
@@ -25692,7 +25803,7 @@ function App({ conceptId = "a" }) {
                         rowMarginH={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_L0_CHILD_ROW_MARGIN}
                         searchKeyPrefix={item.name}
                         searchFocusedKey=""
-                        enableReorder={isConceptA && !collapsed && !isThirdParty}
+                        enableReorder={(isConceptA || isConceptAHybrid) && !collapsed && !isThirdParty}
                         l0Name={item.name}
                         l1DragL0={l1DragL0}
                         l1DragItem={l1DragItem}
@@ -25732,7 +25843,7 @@ function App({ conceptId = "a" }) {
                   );
                   const showOverflowApps = moreAppsShowAll || (moreAppsExpanded && !collapsed);
                   const renderMoreAppsToggle = () => {
-                    const hasMoreAppsHoverFlyout = collapsed && !isVariantC && collapsedL0HasFlyout("More apps");
+                    const hasMoreAppsHoverFlyout = (collapsed || conceptExpandedHoverFlyouts) && !isVariantC && collapsedL0HasFlyout("More apps");
                     return (
                     <Tooltip label={moreAppsToggleTooltipLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !hasMoreAppsHoverFlyout} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
@@ -26332,7 +26443,7 @@ function App({ conceptId = "a" }) {
                     : (isVariantC
                       ? (openApp === item.name)
                       : (allowMultipleOpenInB ? !!openAppsByName[item.name] : openApp === item.name));
-                  const hasHoverFlyout = (collapsed || isConceptB) && !isThirdParty && collapsedL0HasFlyout(item.name);
+                  const hasHoverFlyout = (collapsed || conceptExpandedHoverFlyouts) && !isThirdParty && collapsedL0HasFlyout(item.name);
                   const isDraggingRow = appDragName === item.name;
                   const isHoldingRow = appDragHoldName === item.name;
                   const appRowDragCursor = (appDragName || isHoldingRow) ? "grabbing" : "pointer";
@@ -26381,6 +26492,7 @@ function App({ conceptId = "a" }) {
                             scheduleHoverFlyoutOpen(item, anchorEl, iconActive);
                           }}
                           onHoverEnd={() => {
+                            if (isConceptAHybrid) clearHoverFlyoutSuppressForRow(item.name);
                             if (!hasHoverFlyout) return;
                             scheduleHoverFlyoutClose();
                           }}
@@ -26438,7 +26550,7 @@ function App({ conceptId = "a" }) {
                         rowMarginH={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_L0_CHILD_ROW_MARGIN}
                         searchKeyPrefix={item.name}
                         searchFocusedKey=""
-                        enableReorder={isConceptA && !collapsed && !isThirdParty}
+                        enableReorder={(isConceptA || isConceptAHybrid) && !collapsed && !isThirdParty}
                         l0Name={item.name}
                         l1DragL0={l1DragL0}
                         l1DragItem={l1DragItem}
@@ -26478,7 +26590,7 @@ function App({ conceptId = "a" }) {
                   );
                   const showOverflowApps = moreAppsShowAll || (moreAppsExpanded && !collapsed);
                   const renderMoreAppsToggle = () => {
-                    const hasMoreAppsHoverFlyout = collapsed && !isVariantC && collapsedL0HasFlyout("More apps");
+                    const hasMoreAppsHoverFlyout = (collapsed || conceptExpandedHoverFlyouts) && !isVariantC && collapsedL0HasFlyout("More apps");
                     return (
                     <Tooltip label={moreAppsToggleTooltipLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !hasMoreAppsHoverFlyout} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
@@ -26946,6 +27058,7 @@ function App({ conceptId = "a" }) {
           isOpen={!!hoverFlyoutNavName && (hoverFlyoutItems.length > 0 || hoverFlyoutNavName === "Bookmarks")}
           label={hoverFlyoutNavName || ""}
           sourceCollapsed={collapsed}
+          hideFlyoutTitle={isConceptAHybrid}
           moreAppsFlyoutChevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
           items={hoverFlyoutItems}
           widthItems={hoverFlyoutNavName === "Reports" ? (panelItemsByL0["Reports"] || []) : null}
@@ -26955,6 +27068,8 @@ function App({ conceptId = "a" }) {
             clearHoverFlyoutTimers();
             hoverFlyoutMenuHoveredRef.current = false;
             hoverFlyoutRowPinHoveredRef.current = false;
+            if (isConceptAHybrid) hoverFlyoutWarmRef.current = false;
+            hoverFlyoutDwellPendingRef.current = false;
             setHoverFlyoutPinNavName(null);
             collapsedPeekL1FlyoutRef.current = false;
             setHoverFlyoutNavName(null);
