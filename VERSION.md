@@ -30,7 +30,7 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.13.7 (A+B) | *pending deploy* | A+B L0 hover: icon scale, trailing chevron, pin 8px left of chevron; `#a-ab` preview link and routing fixes |
+| 1.13.7 (A+B) | *`1d008aa`* | A+B L0 hover: icon scale, trailing chevron, pin 8px left of chevron; `#a-ab` preview link and routing fixes |
 | 1.13.6 (A+B) / 1.14.14 | *`878f160`* | A+B hybrid concept: expanded-nav hover flyouts, 400ms dwell, titleless collapsed flyouts, warm L0 switching, suppress-after-collapse |
 | 1.12.11 / 1.14.11 | *`050e751`* | Collapsed-nav expand affordances, default landing page combobox rebuild, tooltip and search focus polish |
 | 1.12.10 / 1.14.10 | *`497a079`* | Rename bulk L1 control to Reorder all with grip icon; match navigation customize tab typography to 14px nav sizing |
