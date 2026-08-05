@@ -2380,6 +2380,7 @@ const NAV_ITEM_ICON_INSET = 4;
 const NAV_ROW_ICON_SLOT_LEFT = NAV_ITEM_ICON_INSET;
 const NAV_ROW_TRAILING_GAP = 8;
 const NAV_ROW_PIN_CHEVRON_GAP = 4;
+const NAV_ROW_PIN_CHEVRON_GAP_HYBRID = 8;
 const NAV_PIN_HINT_PINNED = "Unpin to hide";
 const NAV_PIN_HINT_UNPINNED = "Pin to always show";
 const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
@@ -20855,10 +20856,27 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.13.2",
-  "a-ab": "1.13.6",
+  "a-ab": "1.13.7",
   b: "1.14.14",
 };
+const CONCEPT_PICKER_IDS = ["a", "b", "a-ab", "a-ia"];
+const CONCEPT_PREVIEW_ID = "a-ab";
+
 const conceptLiveBadgeLabel = (version) => "v" + version;
+
+function readConceptFromLocation() {
+  if (typeof window === "undefined") return null;
+  const fromHash = window.location.hash.replace(/^#/, "");
+  if (CONCEPT_PICKER_IDS.includes(fromHash)) return fromHash;
+  return null;
+}
+
+function writeConceptToLocation(conceptId) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.hash = conceptId ? "#" + conceptId : "";
+  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
 
 // Concept picker + forks
 // ═══════════════════════════════════
@@ -20886,9 +20904,16 @@ function ConceptCoverScreen({ onSelect }) {
         </div>
       </div>
       <div className="concept-cover-links">
-        <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ab")}>
+        <a
+          className="concept-cover-ia-link"
+          href={"#" + CONCEPT_PREVIEW_ID}
+          onClick={(event) => {
+            event.preventDefault();
+            onSelect(CONCEPT_PREVIEW_ID);
+          }}
+        >
           A + B
-        </button>
+        </a>
         <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ia")}>
           IA rethink
         </button>
@@ -21092,7 +21117,20 @@ function PasscodeGate({ onUnlock }) {
 function PrototypeRoot() {
   const passcodeRequired = typeof window !== "undefined" && window.location.hostname === "mjscorn.github.io";
   const [passcodeUnlocked, setPasscodeUnlocked] = useState(() => !passcodeRequired || isPasscodeSessionValid());
-  const [selectedConcept, setSelectedConcept] = useState(null);
+  const [selectedConcept, setSelectedConcept] = useState(() => readConceptFromLocation());
+
+  const handleSelectConcept = useCallback((conceptId) => {
+    setSelectedConcept(conceptId);
+    writeConceptToLocation(conceptId);
+  }, []);
+
+  useEffect(() => {
+    const syncConceptFromLocation = () => {
+      setSelectedConcept(readConceptFromLocation());
+    };
+    window.addEventListener("hashchange", syncConceptFromLocation);
+    return () => window.removeEventListener("hashchange", syncConceptFromLocation);
+  }, []);
 
   useEffect(() => {
     if (!passcodeRequired) return undefined;
@@ -21107,7 +21145,7 @@ function PrototypeRoot() {
   }
 
   if (!selectedConcept) {
-    return <ConceptCoverScreen onSelect={setSelectedConcept} />;
+    return <ConceptCoverScreen onSelect={handleSelectConcept} />;
   }
   return <App key={selectedConcept} conceptId={selectedConcept} />;
 }
@@ -21121,6 +21159,7 @@ function App({ conceptId = "a" }) {
   const isConceptB = conceptId === "b";
   const usesConceptABase = isConceptA || isConceptAIa || isConceptAHybrid;
   const conceptExpandedHoverFlyouts = isConceptB || isConceptAHybrid;
+  const conceptL0PinChevronGap = isConceptAHybrid ? NAV_ROW_PIN_CHEVRON_GAP_HYBRID : NAV_ROW_PIN_CHEVRON_GAP;
   const bookmarksFocusEnabled = usesConceptABase && !IS_VARIANT_C;
   const usesNavBrandHeaderLayout = usesConceptABase || isConceptB;
   const usesIaRethinkGlobalTopBar = isConceptAIa;
@@ -21213,6 +21252,8 @@ function App({ conceptId = "a" }) {
   const [activeSubItems, setActiveSubItems] = useState({});
   const [activeCompany, setActiveCompany] = useState("North & Main");
   const [collapsed, setCollapsed] = useState(isVariantC ? true : false);
+  const conceptL0ChevronReplacesIcon = !isVariantC && !isConceptB && !isConceptAHybrid;
+  const conceptL0ChevronHoverOnly = isVariantC || collapsed || isConceptB || isConceptAHybrid;
   const [flyoutApp, setFlyoutApp] = useState(null);
   const [openReports, setOpenReports] = useState(false);
   const [reportsSelection, setReportsSelection] = useState(null);
@@ -24944,6 +24985,13 @@ function App({ conceptId = "a" }) {
         onToggle={pinOptions.onToggle}
       />
     ) : null;
+    const bookmarksTrailingControl = item.name === "Bookmarks" && !collapsed && bookmarksFocusEnabled ? (
+      <BookmarksFocusTrailingControls
+        active={bookmarksFocusActive}
+        onToggle={toggleBookmarksFocusMode}
+      />
+    ) : null;
+    const l0TrailingControl = pinControl || bookmarksTrailingControl;
     const bookmarksCollapsedHoverFlyout = collapsed && item.name === "Bookmarks" && collapsedL0HasFlyout(item.name);
     const scheduleBookmarksCollapsedHoverFlyout = (anchorEl) => {
       if (collapsedNavPeekVisible && !isConceptAHybrid) {
@@ -24970,8 +25018,8 @@ function App({ conceptId = "a" }) {
             hasChevron={(isClickFlyoutItem && !bookmarksFocusLocksRowInteraction && !isConceptB) || (conceptBHasSpokePanel && !bookmarksFocusLocksRowInteraction)}
             isExpanded={inlineExpanded}
             chevronMode="right-down"
-            chevronReplacesIcon={!isVariantC && !bookmarksFocusLocksRowInteraction && !isConceptB}
-            chevronHoverOnly={isVariantC || collapsed || isConceptB}
+            chevronReplacesIcon={conceptL0ChevronReplacesIcon && !bookmarksFocusLocksRowInteraction}
+            chevronHoverOnly={conceptL0ChevronHoverOnly}
             chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
             forceHoverVisual={(hasHoverFlyout || bookmarksCollapsedHoverFlyout) && (hoverFlyoutNavName === item.name || hoverFlyoutPinNavName === item.name)}
             onHoverStart={(anchorEl) => {
@@ -25026,14 +25074,10 @@ function App({ conceptId = "a" }) {
             leftMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
             rightMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : 10}
             trailingHoverPinned={bookmarksFocusLocksRowInteraction}
-            trailingBeforeChevron={isConceptB && !collapsed && !!pinControl}
+            trailingBeforeChevron={(isConceptB || isConceptAHybrid) && !collapsed && !!l0TrailingControl}
+            trailingChevronGap={conceptL0PinChevronGap}
             trailingPinHintLabel={showL0RowPin ? (pinOptions.pinned ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
-            trailingHoverControl={pinControl || (item.name === "Bookmarks" && !collapsed && bookmarksFocusEnabled ? (
-              <BookmarksFocusTrailingControls
-                active={bookmarksFocusActive}
-                onToggle={toggleBookmarksFocusMode}
-              />
-            ) : null)}
+            trailingHoverControl={l0TrailingControl}
           />
         </Tooltip>
         {inlineExpanded ? (
@@ -25736,8 +25780,8 @@ function App({ conceptId = "a" }) {
                           hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
                           chevronMode="right-down"
-                          chevronReplacesIcon={!isVariantC && !isConceptB}
-                          chevronHoverOnly={isVariantC || collapsed || isConceptB}
+                          chevronReplacesIcon={conceptL0ChevronReplacesIcon}
+                          chevronHoverOnly={conceptL0ChevronHoverOnly}
                           chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || hoverFlyoutPinNavName === item.name || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
@@ -25780,7 +25824,8 @@ function App({ conceptId = "a" }) {
                             setCreateFlyoutOpen(false);
                           }}
                           collapsed={collapsed}
-                          trailingBeforeChevron={isConceptB && !collapsed && showNavPin}
+                          trailingBeforeChevron={(isConceptB || isConceptAHybrid) && !collapsed && showNavPin}
+                          trailingChevronGap={conceptL0PinChevronGap}
                           trailingPinHintLabel={showNavPin ? (isPinnedToMain ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
                           trailingHoverControl={showNavPin ? (
                             <NavRowPinTrailingControl
@@ -26483,8 +26528,8 @@ function App({ conceptId = "a" }) {
                           hasChevron={!isThirdParty && (!isConceptB || conceptBL0HasSpokePanel(item.name))}
                           isExpanded={isOpen}
                           chevronMode="right-down"
-                          chevronReplacesIcon={!isVariantC && !isConceptB}
-                          chevronHoverOnly={isVariantC || collapsed || isConceptB}
+                          chevronReplacesIcon={conceptL0ChevronReplacesIcon}
+                          chevronHoverOnly={conceptL0ChevronHoverOnly}
                           chevronColor={isConceptB ? NAV_CHEVRON_HINT : null}
                           forceHoverVisual={isDraggingRow ? false : ((hasHoverFlyout && hoverFlyoutNavName === item.name) || hoverFlyoutPinNavName === item.name || isNavSearchPreviewTarget)}
                           onHoverStart={(anchorEl) => {
@@ -26527,7 +26572,8 @@ function App({ conceptId = "a" }) {
                             setCreateFlyoutOpen(false);
                           }}
                           collapsed={collapsed}
-                          trailingBeforeChevron={isConceptB && !collapsed && showNavPin}
+                          trailingBeforeChevron={(isConceptB || isConceptAHybrid) && !collapsed && showNavPin}
+                          trailingChevronGap={conceptL0PinChevronGap}
                           trailingPinHintLabel={showNavPin ? (isPinnedToMain ? NAV_PIN_HINT_PINNED : NAV_PIN_HINT_UNPINNED) : null}
                           trailingHoverControl={showNavPin ? (
                             <NavRowPinTrailingControl
