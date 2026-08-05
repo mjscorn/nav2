@@ -23,13 +23,14 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 | Concept | Version | Commit |
 |---------|---------|--------|
 | A | **1.13.2** | *`4dfc12d`* |
-| A + B | **1.13.9** | *pending deploy* |
+| A + B | **1.13.9** | *`7cddfd0`* |
 | B | **1.14.14** | *`878f160`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.13.9 (A+B) | *pending deploy* | Bookmarks-only view: keep Customize and Add new in bookmarks list; remove Add current page |
 | 1.13.8 (A+B) | *`3a80d39`* | Keep concept picker in-memory only so URL stays unchanged and refresh returns to intro |
 | 1.13.7 (A+B) | *`1d008aa`* | A+B L0 hover: icon scale, trailing chevron, pin 8px left of chevron; `#a-ab` preview link and routing fixes |
 | 1.13.6 (A+B) / 1.14.14 | *`878f160`* | A+B hybrid concept: expanded-nav hover flyouts, 400ms dwell, titleless collapsed flyouts, warm L0 switching, suppress-after-collapse |
