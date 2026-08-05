@@ -5787,18 +5787,18 @@ function FinancialPlanningParentRow({ label, expanded, onClick, rowMarginH = NAV
   );
 }
 
-// "Add new bookmark" row at the bottom of the expanded Bookmarks panel — styled to
-// match a SubItem (same font size/weight/indent) with a hover state.
-function AddNewBookmarkRow({ onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN, spokePanel = false }) {
+// Bookmark panel action row — matches SubItem indent/type; used for "Add new".
+function BookmarkPanelActionRow({ label, onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN, spokePanel = false, icon = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
+  const rowIcon = icon || <AddShortcutPlusIcon size={12} />;
   if (spokePanel) {
     return (
       <button type="button" className="concept-b-spoke-page-btn" onClick={onClick}>
         <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#2B3135" }} aria-hidden>
-          <AddShortcutPlusIcon size={12} />
+          {rowIcon}
         </span>
-        <span className="concept-b-spoke-page-btn__label">Add new</span>
+        <span className="concept-b-spoke-page-btn__label">{label}</span>
       </button>
     );
   }
@@ -5825,13 +5825,17 @@ function AddNewBookmarkRow({ onClick, rowMarginH = NAV_L0_CHILD_ROW_MARGIN, spok
       }}
     >
       <span style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: shell.isNazgul ? "#E8EAED" : TEXT_PRIMARY }} aria-hidden>
-        <AddShortcutPlusIcon size={12} />
+        {rowIcon}
       </span>
       <span style={{ minWidth: 0, flex: 1, fontFamily: FONT, fontWeight: NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, false), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        Add new
+        {label}
       </span>
     </div>
   );
+}
+
+function AddNewBookmarkRow(props) {
+  return <BookmarkPanelActionRow label="Add new" {...props} />;
 }
 
 // Same height transition as SubItems — keeps reports list in DOM so open/close matches app rows.
@@ -10791,34 +10795,6 @@ function PagesNavIcon({ active = false }) {
   );
 }
 
-function NavFocusAddNewIcon({ active = false }) {
-  const shell = useShell();
-  return (
-    <div style={navIconHolderStyle({ color: navIconColor(active, shell) })}>
-      <AddShortcutPlusIcon size={12} />
-    </div>
-  );
-}
-
-function NavPinnedBottomFocusRow({ visible, delayMs, children }) {
-  const rowTransition = `opacity ${BOOKMARKS_FOCUS_TRANSITION_MS}ms ease ${delayMs}ms, transform ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1) ${delayMs}ms`;
-  return (
-    <div className="nav-pinned-bottom-row" style={{ height: NAV_ROW_MIN_H }}>
-      <div
-        className="nav-pinned-bottom-row-inner"
-        style={{
-          transition: rowTransition,
-          opacity: visible ? 1 : 0,
-          transform: visible ? "translateX(0)" : "translateX(-110%)",
-          pointerEvents: visible ? "auto" : "none",
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function ProfileSettingsNavL0Row({
   collapsed,
   flyoutOpen,
@@ -10892,74 +10868,11 @@ function ProfileSettingsNavL0Row({
   );
 }
 
-function NavBookmarkFocusActionRows({ bookmarksFocusMode, collapsed, suppressNativeLabelTitle, onBookmarkCurrentPage, onAddBookmark }) {
-  return (
-    <React.Fragment>
-      <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[0]}>
-        <Tooltip label="Add current page" enabled={collapsed}>
-          <NavItem
-            icon={<PagesNavIcon />}
-            label="Add current page"
-            suppressNativeLabelTitle={suppressNativeLabelTitle}
-            onClick={onBookmarkCurrentPage}
-            collapsed={collapsed}
-          />
-        </Tooltip>
-      </NavPinnedBottomFocusRow>
-      <NavPinnedBottomFocusRow visible={bookmarksFocusMode} delayMs={BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS[1]}>
-        <Tooltip label="Add new bookmark" enabled={collapsed}>
-          <NavItem
-            icon={<NavFocusAddNewIcon />}
-            label="Add new bookmark"
-            suppressNativeLabelTitle={suppressNativeLabelTitle}
-            onClick={onAddBookmark}
-            collapsed={collapsed}
-          />
-        </Tooltip>
-      </NavPinnedBottomFocusRow>
-    </React.Fragment>
-  );
-}
-
-function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = false, collapsed, suppressCollapsedTooltips = false, suppressNativeLabelTitle = false, onCustomize, onAddBookmark, onBookmarkCurrentPage, profileSettingsSlot = null, profileDividerFullBleed = false, bookmarkFocusActionsAboveProfile = false }) {
+function NavPinnedBottomControls({ collapsed, suppressCollapsedTooltips = false, suppressNativeLabelTitle = false, onCustomize, profileSettingsSlot = null, profileDividerFullBleed = false }) {
   const shell = useShell();
-  const customizeTransition = `opacity ${BOOKMARKS_FOCUS_TRANSITION_MS}ms ease`;
-  const hideCustomize = !bookmarkFocusActionsAboveProfile && (bookmarksFocusMode || deferNormalBottomUi);
-  const bottomSwapHeight = bookmarkFocusActionsAboveProfile
-    ? NAV_ROW_MIN_H
-    : (hideCustomize ? NAV_ROW_MIN_H * 2 : NAV_ROW_MIN_H);
-  const bookmarkRowsReserveHeight = bookmarkFocusActionsAboveProfile && (bookmarksFocusMode || deferNormalBottomUi)
-    ? NAV_ROW_MIN_H * 2
-    : 0;
-  const profileDividerH = profileSettingsSlot ? 9 : 0;
-  const profileHeight = profileSettingsSlot ? NAV_ROW_MIN_H : 0;
-  const totalSlotHeight = bookmarkRowsReserveHeight + profileHeight + profileDividerH + bottomSwapHeight;
-  const bookmarkFocusRowProps = {
-    bookmarksFocusMode,
-    collapsed,
-    suppressNativeLabelTitle,
-    onBookmarkCurrentPage,
-    onAddBookmark,
-  };
 
   return (
-    <div
-      className="nav-pinned-bottom-slot"
-      style={{ height: totalSlotHeight, transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)` }}
-    >
-      {bookmarkFocusActionsAboveProfile ? (
-        <div
-          className="nav-pinned-bottom-focus-above-profile"
-          style={{
-            height: bookmarkRowsReserveHeight,
-            overflow: "hidden",
-            flexShrink: 0,
-            transition: `height ${BOOKMARKS_FOCUS_TRANSITION_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
-          }}
-        >
-          <NavBookmarkFocusActionRows {...bookmarkFocusRowProps} />
-        </div>
-      ) : null}
+    <div className="nav-pinned-bottom-slot" style={{ display: "flex", flexDirection: "column" }}>
       {profileSettingsSlot ? (
         <React.Fragment>
           <div
@@ -10979,27 +10892,11 @@ function NavPinnedBottomControls({ bookmarksFocusMode, deferNormalBottomUi = fal
           </div>
         </React.Fragment>
       ) : null}
-      <div
-        className="nav-pinned-bottom-panel nav-pinned-bottom-panel--customize"
-        style={{
-          height: NAV_ROW_MIN_H,
-          transition: customizeTransition,
-          opacity: hideCustomize ? 0 : 1,
-          pointerEvents: hideCustomize ? "none" : "auto",
-        }}
-      >
+      <div style={{ height: NAV_ROW_MIN_H, flexShrink: 0 }}>
         <Tooltip label="Customize" enabled={collapsed && !suppressCollapsedTooltips} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
           <CustomizeButton collapsed={collapsed} onClick={onCustomize} suppressNativeLabelTitle={suppressNativeLabelTitle} />
         </Tooltip>
       </div>
-      {!bookmarkFocusActionsAboveProfile ? (
-        <div
-          className="nav-pinned-bottom-panel nav-pinned-bottom-panel--focus"
-          style={{ height: NAV_ROW_MIN_H * 2 }}
-        >
-          <NavBookmarkFocusActionRows {...bookmarkFocusRowProps} />
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -20856,7 +20753,7 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.13.2",
-  "a-ab": "1.13.8",
+  "a-ab": "1.13.9",
   b: "1.14.14",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
@@ -24607,13 +24504,6 @@ function App({ conceptId = "a" }) {
     if (index >= breadcrumbs.length - 1) return;
     navigateToL0Default(crumb);
   };
-  const bookmarkCurrentPageFromCanvas = () => {
-    const crumbs = pageHeaderContext.breadcrumbs;
-    if (!crumbs || crumbs.length === 0) return;
-    const page = crumbs[crumbs.length - 1];
-    const section = crumbs.length >= 2 ? crumbs[0] : page;
-    toggleL1Bookmark(section, page);
-  };
   const openCustomizeFromNav = () => {
     setProfileSettingsFlyout(false);
     setCreateFlyoutOpen(false);
@@ -25061,7 +24951,7 @@ function App({ conceptId = "a" }) {
                 collapsed={collapsed}
                 measureDep={
                   item.name === "Bookmarks"
-                    ? rows.length + (bookmarksFocusNavCollapsed ? 0 : 1)
+                    ? rows.length + 1
                     : rows.length
                 }
                 heightTransitionMs={item.name === "Bookmarks" ? BOOKMARKS_FOCUS_TRANSITION_MS : 220}
@@ -25100,7 +24990,7 @@ function App({ conceptId = "a" }) {
                     />
                   )
                 ))}
-                {item.name === "Bookmarks" && !bookmarksFocusNavCollapsed ? (
+                {item.name === "Bookmarks" ? (
                   <AddNewBookmarkRow onClick={() => openCustomizeModal("bookmarks")} />
                 ) : null}
               </AnimatedNavSection>
@@ -25993,16 +25883,11 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : (
                 <NavPinnedBottomControls
-                  bookmarksFocusMode={bookmarksFocusActive}
-                  deferNormalBottomUi={bookmarksFocusEnabled && bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
                   profileDividerFullBleed={isConceptAIa}
-                  bookmarkFocusActionsAboveProfile={isConceptAIa}
                   onCustomize={openCustomizeFromNav}
-                  onAddBookmark={() => openCustomizeModal("bookmarks")}
-                  onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
                   profileSettingsSlot={isConceptAIa ? (
                     <ProfileSettingsNavL0Row
                       collapsed={collapsed}
@@ -26741,16 +26626,11 @@ function App({ conceptId = "a" }) {
                 </div>
               ) : (
                 <NavPinnedBottomControls
-                  bookmarksFocusMode={bookmarksFocusActive}
-                  deferNormalBottomUi={bookmarksFocusEnabled && bookmarksFocusExitAnimating}
                   collapsed={collapsed}
                   suppressCollapsedTooltips={collapsedNavFlyoutSuppressesTooltips}
                   suppressNativeLabelTitle={isConceptB}
                   profileDividerFullBleed={isConceptAIa}
-                  bookmarkFocusActionsAboveProfile={isConceptAIa}
                   onCustomize={openCustomizeFromNav}
-                  onAddBookmark={() => openCustomizeModal("bookmarks")}
-                  onBookmarkCurrentPage={bookmarkCurrentPageFromCanvas}
                   profileSettingsSlot={isConceptAIa ? (
                     <ProfileSettingsNavL0Row
                       collapsed={collapsed}
@@ -27646,7 +27526,7 @@ function App({ conceptId = "a" }) {
                         )
                       ))
                     )}
-                    {conceptBSpokeL0 === "Bookmarks" && !bookmarksFocusNavCollapsed ? (
+                    {conceptBSpokeL0 === "Bookmarks" ? (
                       <AddNewBookmarkRow spokePanel onClick={() => openCustomizeModal("bookmarks")} />
                     ) : null}
                     </ConceptBSpokePanel>
