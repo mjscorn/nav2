@@ -20856,27 +20856,12 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
   a: "1.13.2",
-  "a-ab": "1.13.7",
+  "a-ab": "1.13.8",
   b: "1.14.14",
 };
-const CONCEPT_PICKER_IDS = ["a", "b", "a-ab", "a-ia"];
 const CONCEPT_PREVIEW_ID = "a-ab";
 
 const conceptLiveBadgeLabel = (version) => "v" + version;
-
-function readConceptFromLocation() {
-  if (typeof window === "undefined") return null;
-  const fromHash = window.location.hash.replace(/^#/, "");
-  if (CONCEPT_PICKER_IDS.includes(fromHash)) return fromHash;
-  return null;
-}
-
-function writeConceptToLocation(conceptId) {
-  if (typeof window === "undefined") return;
-  const url = new URL(window.location.href);
-  url.hash = conceptId ? "#" + conceptId : "";
-  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-}
 
 // Concept picker + forks
 // ═══════════════════════════════════
@@ -20904,16 +20889,9 @@ function ConceptCoverScreen({ onSelect }) {
         </div>
       </div>
       <div className="concept-cover-links">
-        <a
-          className="concept-cover-ia-link"
-          href={"#" + CONCEPT_PREVIEW_ID}
-          onClick={(event) => {
-            event.preventDefault();
-            onSelect(CONCEPT_PREVIEW_ID);
-          }}
-        >
+        <button type="button" className="concept-cover-ia-link" onClick={() => onSelect(CONCEPT_PREVIEW_ID)}>
           A + B
-        </a>
+        </button>
         <button type="button" className="concept-cover-ia-link" onClick={() => onSelect("a-ia")}>
           IA rethink
         </button>
@@ -21117,19 +21095,10 @@ function PasscodeGate({ onUnlock }) {
 function PrototypeRoot() {
   const passcodeRequired = typeof window !== "undefined" && window.location.hostname === "mjscorn.github.io";
   const [passcodeUnlocked, setPasscodeUnlocked] = useState(() => !passcodeRequired || isPasscodeSessionValid());
-  const [selectedConcept, setSelectedConcept] = useState(() => readConceptFromLocation());
+  const [selectedConcept, setSelectedConcept] = useState(null);
 
   const handleSelectConcept = useCallback((conceptId) => {
     setSelectedConcept(conceptId);
-    writeConceptToLocation(conceptId);
-  }, []);
-
-  useEffect(() => {
-    const syncConceptFromLocation = () => {
-      setSelectedConcept(readConceptFromLocation());
-    };
-    window.addEventListener("hashchange", syncConceptFromLocation);
-    return () => window.removeEventListener("hashchange", syncConceptFromLocation);
   }, []);
 
   useEffect(() => {
