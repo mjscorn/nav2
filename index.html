@@ -2060,6 +2060,11 @@ const PROTOTYPE_ICON_LOCAL = {
   "sku-logo-ias-dark-switcher.svg": "Other elements/qb icons/dark ias.svg",
   "sku-logo-ies-dark-switcher.svg": "Other elements/qb icons/dark ies.svg",
   "icon-reports-img.svg": "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'),
+  "icon-ia-rethink-business-overview.svg": "Icons/ia-rethink/business-overview.svg",
+  "icon-ia-rethink-get-paid.svg": "Icons/ia-rethink/get-paid.svg",
+  "icon-ia-rethink-transactions.svg": "Icons/ia-rethink/transactions.svg",
+  "icon-ia-rethink-payroll-team.svg": "Icons/ia-rethink/payroll-team.svg",
+  "icon-ia-rethink-bookkeeping.svg": "Icons/ia-rethink/bookkeeping.svg",
 };
 function prototypeIconUrl(fileName) {
   const mapped = PROTOTYPE_ICON_LOCAL[fileName];
@@ -3361,6 +3366,46 @@ function IaRethinkNavIcon({ glyph, active = false }) {
   );
 }
 
+// Figma nav icons are authored ~12px wide; draw slightly smaller than full NAV_GLYPH.
+const IA_RETHINK_NAV_ICON_DRAW_SCALE = (NAV_GLYPH * 0.82) / NAV_ICON;
+
+function iaRethinkNavImgStyle(extra) {
+  const s = IA_RETHINK_NAV_ICON_DRAW_SCALE;
+  const insetPct = ((1 - s) / 2) * 100;
+  return Object.assign(
+    {
+      position: "absolute",
+      display: "block",
+      left: insetPct + "%",
+      top: insetPct + "%",
+      width: s * 100 + "%",
+      height: s * 100 + "%",
+      maxWidth: "none",
+      objectFit: "contain",
+    },
+    extra || {}
+  );
+}
+
+function IaRethinkNavImageIcon({ src, active = false }) {
+  const shell = useShell();
+  return (
+    <div style={navIconHolderStyle({
+      transform: "translateZ(0)",
+      filter: "none",
+      opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1,
+    })}>
+      <img
+        alt=""
+        src={src}
+        style={iaRethinkNavImgStyle({
+          filter: navRailIconFilter(active, shell),
+        })}
+      />
+    </div>
+  );
+}
+
 const IA_RETHINK_NAV_GLYPH_BY_L0 = {
   Home: "home",
   "Business overview": "business-overview",
@@ -3369,6 +3414,14 @@ const IA_RETHINK_NAV_GLYPH_BY_L0 = {
   "Payroll and team": "payroll-team",
   Bookkeeping: "bookkeeping",
   More: "more",
+};
+
+const IA_RETHINK_NAV_ICON_URL_BY_L0 = {
+  "Business overview": prototypeIconUrl("icon-ia-rethink-business-overview.svg"),
+  "Get paid and pay": prototypeIconUrl("icon-ia-rethink-get-paid.svg"),
+  Transactions: prototypeIconUrl("icon-ia-rethink-transactions.svg"),
+  "Payroll and team": prototypeIconUrl("icon-ia-rethink-payroll-team.svg"),
+  Bookkeeping: prototypeIconUrl("icon-ia-rethink-bookkeeping.svg"),
 };
 
 // ─── Figma image icon wrappers ───
@@ -23238,10 +23291,15 @@ function App({ conceptId = "a" }) {
   ];
   const visibleAppNavItems = isVariantC ? [] : (usesConceptABase ? appNavItems.filter((it) => !it.isThirdParty) : appNavItems);
   const iaNavIconByL0 = isConceptAIa ? Object.fromEntries(
-    Object.entries(IA_RETHINK_NAV_GLYPH_BY_L0).map(([name, glyph]) => [
-      name,
-      (active) => <IaRethinkNavIcon glyph={glyph} active={active} />,
-    ])
+    Object.entries(IA_RETHINK_NAV_GLYPH_BY_L0).map(([name, glyph]) => {
+      const imageSrc = IA_RETHINK_NAV_ICON_URL_BY_L0[name];
+      return [
+        name,
+        imageSrc
+          ? (active) => <IaRethinkNavImageIcon src={imageSrc} active={active} />
+          : (active) => <IaRethinkNavIcon glyph={glyph} active={active} />,
+      ];
+    })
   ) : null;
   const iaNavItems = isConceptAIa
     ? IA_REORDER_SCROLL_L0_NAMES.map((name) => ({
@@ -25269,6 +25327,15 @@ function App({ conceptId = "a" }) {
                   label="Notifications"
                   onClick={handleHeaderNotificationsClick}
                 />
+                <MoreMenuItem
+                  icon={(
+                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <InboxNavIcon active={inboxPanelOpen} variant="header" />
+                    </div>
+                  )}
+                  label="Inbox"
+                  onClick={handleHeaderInboxClick}
+                />
               </MoreMenuButton>
             ) : (
               <React.Fragment>
@@ -25277,6 +25344,9 @@ function App({ conceptId = "a" }) {
                 </Tooltip>
                 <Tooltip label="Notifications" enabled placement="below">
                   <NotificationsHeaderButton active={notificationsPanelOpen} onClick={handleHeaderNotificationsClick} />
+                </Tooltip>
+                <Tooltip label="Inbox" enabled placement="below">
+                  <InboxHeaderButton active={inboxPanelOpen} onClick={handleHeaderInboxClick} />
                 </Tooltip>
               </React.Fragment>
             )}
