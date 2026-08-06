@@ -310,8 +310,8 @@
     position: absolute;
     left: 4px;
     top: 4px;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -333,10 +333,10 @@
     transition: width 120ms cubic-bezier(0.2, 0, 0, 1), height 120ms cubic-bezier(0.2, 0, 0, 1), left 120ms cubic-bezier(0.2, 0, 0, 1), top 120ms cubic-bezier(0.2, 0, 0, 1);
   }
   .nav-item-icon-slot.is-hovered img {
-    width: 91.6667% !important;
-    height: 91.6667% !important;
-    left: 4.1667% !important;
-    top: 4.1667% !important;
+    width: 110% !important;
+    height: 110% !important;
+    left: -5% !important;
+    top: -5% !important;
   }
   @keyframes homeGreetingLetterDrop {
     0% { opacity: 0; transform: translateY(var(--drop-y, -140px)) rotate(var(--drop-rot, -8deg)); }
@@ -1186,7 +1186,7 @@
     min-height: 32px;
     padding: 4px 8px;
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 400;
     line-height: 1.3;
     color: #2B3135;
@@ -2207,7 +2207,8 @@ const BRAND_PRIMARY = "#16587A";
 const BOOKMARK_FILLED_COLOR = "rgba(22, 88, 122, 0.5)";
 const PRIMARY_BTN_BG = BRAND_PRIMARY;
 const PRIMARY_BTN_BG_HOVER = "color-mix(in srgb, " + BRAND_PRIMARY + " 88%, #000000)";
-const NAV_BG = "#F0F4F6";
+const CONCEPT_AB_NAV_SURFACE_BG = "#F0F4F6";
+const NAV_BG = CONCEPT_AB_NAV_SURFACE_BG;
 const HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 6%, " + NAV_BG + ")";
 const ACTIVE_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 12%, " + NAV_BG + ")";
 const FLYOUT_HOVER_BG = "color-mix(in srgb, " + BRAND_PRIMARY + " 8%, #FFFFFF)";
@@ -2366,17 +2367,19 @@ const BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS = [40, 90];
 const BOOKMARKS_FOCUS_EXIT_SETTLE_MS = Math.max(...BOOKMARKS_FOCUS_BOTTOM_ROW_DELAYS_MS) + BOOKMARKS_FOCUS_TRANSITION_MS;
 const HOVER_FLYOUT_OPEN_DELAY_MS = 110;
 const HOVER_FLYOUT_OPEN_DELAY_HYBRID_MS = 400;
-const LEFT_NAV_ICON = 24;
+// Figma .L0 item icon slot — 20×20 holder; glyph fills slot (thin IA icons drawn smaller).
+const LEFT_NAV_ICON = 20;
 const NAV_ICON = LEFT_NAV_ICON;
 const NAV_GLYPH = 20;
-// IDS notification-thin from Figma; leaf is 18×20 centered in a 24×24 shell slot.
+const NAV_GLYPH_HOVER = 22;
+// IDS notification-thin from Figma; leaf is 18×20 centered in the nav icon shell slot.
 const NOTIFICATIONS_THIN_PATH = "M9 0C9.5523 0 10 0.44772 10 1V1.07227C13.3922 1.55758 16 4.47359 16 8V12.9814C16 12.9931 16.0034 13.005 16.0098 13.0146L16.998 14.4971C17.6514 15.4772 18 16.6287 18 17.8066L17.9941 17.9287C17.933 18.5305 17.4245 19 16.8066 19H10.7305C10.3845 19.5973 9.73989 20 9 20C8.26011 20 7.61553 19.5973 7.26953 19H1.19336C0.575493 19 0.0669946 18.5305 0.00585938 17.9287L0 17.8066C0 16.7023 0.306177 15.621 0.882812 14.6826L1.00195 14.4971L1.99023 13.0146C1.99661 13.005 1.99999 12.9931 2 12.9814V8C2 4.4736 4.6078 1.55758 8 1.07227V1C8 0.44772 8.4477 0 9 0ZM9 2.5C5.96243 2.5 3.5 4.96243 3.5 8V12.9814C3.49999 13.2892 3.40892 13.5905 3.23828 13.8467L2.25 15.3291C1.81781 15.9775 1.56399 16.7261 1.51074 17.5H16.4893C16.436 16.7261 16.1822 15.9775 15.75 15.3291L14.7617 13.8467C14.5911 13.5906 14.5 13.2893 14.5 12.9814V8C14.5 4.96243 12.0376 2.5 9 2.5Z";
 const NOTIFICATIONS_THIN_OFFSET_X = (NAV_ICON - 18) / 2;
 const NOTIFICATIONS_THIN_OFFSET_Y = (NAV_ICON - 20) / 2;
 const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.3922 3.55758 19 6.47359 19 10V14.9814C19 14.9931 19.0034 15.005 19.0098 15.0146L19.998 16.4971C20.6514 17.4772 21 18.6287 21 19.8066L20.9941 19.9287C20.933 20.5305 20.4245 21 19.8066 21H13.7305C13.3845 21.5973 12.7399 22 12 22C11.2601 22 10.6155 21.5973 10.2695 21H4.19336C3.57549 21 3.06699 20.5305 3.00586 19.9287L3 19.8066C3 18.7023 3.30618 17.621 3.88281 16.6826L4.00195 16.4971L4.99023 15.0146C4.99661 15.005 4.99999 14.9931 5 14.9814V10C5 6.4736 7.6078 3.55758 11 3.07227V3C11 2.44772 11.4477 2 12 2ZM11.2832 5.05176C8.86152 5.39822 7 7.48342 7 10V14.9834C6.99963 15.3648 6.89248 15.7614 6.66113 16.1133L6.6543 16.124L5.66602 17.6064L5.58691 17.7295L5.45117 17.9678C5.28085 18.2935 5.15748 18.6411 5.08301 19H18.915C18.8122 18.505 18.6172 18.0312 18.334 17.6064L17.3457 16.124L17.3408 16.1162C17.1066 15.7612 17.0004 15.3626 17 14.9834V10C17 7.48341 15.1385 5.39822 12.7168 5.05176L12 4.94922L11.2832 5.05176Z";
 // Filled clipboard art uses more of the 24×24 canvas than the thin outline — scale to match.
 const TASKS_FILLED_OPTICAL_SCALE = 13.34 / 16;
-const BOOKMARK_GLYPH = 18;
+const BOOKMARK_GLYPH = 15;
 const NAV_ROW_MIN_H = NAV_ICON + 8;
 const NAV_ITEM_ROW_MARGIN = 10;
 const NAV_ITEM_ROW_MARGIN_CONCEPT_B = NAV_ITEM_ROW_MARGIN;
@@ -2389,10 +2392,14 @@ const NAV_ROW_PIN_CHEVRON_GAP_HYBRID = 8;
 const NAV_PIN_HINT_PINNED = "Unpin to hide";
 const NAV_PIN_HINT_UNPINNED = "Pin to always show";
 const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
-const NAV_L0_FONT_SIZE = 14;
-const NAV_L0_FONT_WEIGHT = 500;
-const NAV_L0_FONT_WEIGHT_ACTIVE = 500;
-const NAV_L1_FONT_SIZE = 14;
+// Figma .L0 item (300:749) — shared across all prototypes.
+const NAV_L0_FONT_SIZE = 12;
+const NAV_L0_FONT_WEIGHT = 300;
+const NAV_L0_FONT_WEIGHT_ACTIVE = 400;
+const NAV_L0_ROW_BG_HOVER = "#E2E9ED";
+const NAV_L0_ROW_BG_ACTIVE = "#D5DEE3";
+// Figma nav labels (Component/X-Small) — shared across all prototypes.
+const NAV_L1_FONT_SIZE = 12;
 const NAV_L1_FONT_WEIGHT = 400;
 const NAV_L1_FONT_WEIGHT_ACTIVE = 400;
 const NAV_LABEL_LINE_HEIGHT = 1.3;
@@ -2465,7 +2472,7 @@ function measureHeaderSearchWidth(headerEl, leftEl, utilsEl, companySwitcherBtnE
   const availableForSearch = innerWidth - (sideNeed * 2) - gaps;
   return Math.min(HEADER_SEARCH_MAX_WIDTH, Math.max(HEADER_SEARCH_MIN_WIDTH, availableForSearch));
 }
-// left-nav-icons pack is full-bleed 24×24 source art; draw at NAV_GLYPH inside NAV_ICON holders.
+// left-nav-icons pack is 24×24 source art; scaled to fill the 20×20 Figma icon slot.
 const NAV_RAIL_IMG_DRAW_SCALE = NAV_GLYPH / NAV_ICON;
 
 function navGlyphSize(holderSize = NAV_ICON) {
@@ -3366,8 +3373,9 @@ function IaRethinkNavIcon({ glyph, active = false }) {
   );
 }
 
-// Figma nav icons are authored ~12px wide; draw slightly smaller than full NAV_GLYPH.
-const IA_RETHINK_NAV_ICON_DRAW_SCALE = (NAV_GLYPH * 0.82) / NAV_ICON;
+// Figma thin nav icons are authored ~12px wide inside the 20×20 slot.
+const IA_RETHINK_NAV_GLYPH_PX = 12;
+const IA_RETHINK_NAV_ICON_DRAW_SCALE = IA_RETHINK_NAV_GLYPH_PX / NAV_ICON;
 
 function iaRethinkNavImgStyle(extra) {
   const s = IA_RETHINK_NAV_ICON_DRAW_SCALE;
@@ -3584,7 +3592,7 @@ function HeaderIcon({ src, inset = "0", onClick, active = false }) {
     </div>
   );
 }
-function MoreMenuButton({ children }) {
+function MoreMenuButton({ children, compact = false }) {
   const shell = useShell();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -3620,20 +3628,21 @@ function MoreMenuButton({ children }) {
         <div style={{
           position: "fixed", top: pos.top, right: pos.right,
           backgroundColor: "white",
-          borderRadius: "6px",
+          borderRadius: compact ? 4 : 6,
           border: "1px solid #BABEC5",
           boxShadow: "0 8px 32px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.08)",
           zIndex: 1000, animation: "dropIn 150ms ease",
           overflow: "hidden",
-          padding: 8,
+          padding: compact ? 4 : 8,
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: compact ? 2 : 4,
           boxSizing: "border-box",
+          minWidth: compact ? 148 : undefined,
         }}>
           {React.Children.map(children, (child) =>
             React.isValidElement(child)
-              ? React.cloneElement(child, { closeMenu: () => setOpen(false) })
+              ? React.cloneElement(child, { closeMenu: () => setOpen(false), compact })
               : child
           )}
         </div>
@@ -3641,7 +3650,7 @@ function MoreMenuButton({ children }) {
     </div>
   );
 }
-function MoreMenuItem({ icon, label, onClick, closeMenu }) {
+function MoreMenuItem({ icon, label, onClick, closeMenu, compact = false }) {
   const [hovered, setHovered] = useState(false);
   return (
     <div
@@ -3654,10 +3663,10 @@ function MoreMenuItem({ icon, label, onClick, closeMenu }) {
       style={{
         display: "flex",
         alignItems: "center",
-        gap: 10,
-        margin: "0 4px",
-        padding: "7px 12px",
-        borderRadius: 6,
+        gap: compact ? 8 : 10,
+        margin: compact ? 0 : "0 4px",
+        padding: compact ? "5px 8px" : "7px 12px",
+        borderRadius: compact ? 4 : 6,
         cursor: "pointer",
         backgroundColor: hovered ? FLYOUT_HOVER_BG : "transparent",
         transition: "background-color 100ms ease",
@@ -3665,7 +3674,7 @@ function MoreMenuItem({ icon, label, onClick, closeMenu }) {
         boxSizing: "border-box",
       }}>
       {icon}
-      <span style={{ fontSize: 13, fontFamily: FONT, fontWeight: 400, color: TEXT_PRIMARY }}>{label}</span>
+      <span style={{ fontSize: compact ? 12 : 13, fontFamily: FONT, fontWeight: 400, color: TEXT_PRIMARY }}>{label}</span>
     </div>
   );
 }
@@ -7719,7 +7728,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null, labelFontWeight = null, labelFontWeightActive = null }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null, labelFontWeight = null, labelFontWeightActive = null, labelFontSize = null, labelTextColor = null, rowHoverBg = null, rowActiveBg = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -7729,6 +7738,9 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
   const effectiveHovered = lockVisualState ? false : hovered;
   const showRowHoverVisual = !disableHoverBg && (effectiveHovered || forceHoverVisual);
   const showRowHoverBg = showRowHoverVisual;
+  const resolvedRowHoverBg = rowHoverBg ?? NAV_L0_ROW_BG_HOVER;
+  const resolvedRowActiveBg = rowActiveBg ?? NAV_L0_ROW_BG_ACTIVE;
+  const resolvedLabelColor = labelTextColor ?? navL0TextColor(shell, showActiveLabel);
   const chevronHasSeparateAction = typeof onChevronClick === "function";
   const useIconSlotChevron = !collapsed && hasChevron && chevronReplacesIcon;
   const showIconSlotChevron = useIconSlotChevron && showRowHoverVisual && !trailingHovered;
@@ -7758,7 +7770,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         overflow: useInlineTrailing ? "visible" : "hidden",
         flexShrink: 0,
         cursor: chevronHasSeparateAction ? "pointer" : undefined,
-        backgroundColor: chevronHovered && chevronHasSeparateAction ? (shell.isNazgul ? "rgba(255,255,255,0.12)" : shell.hoverBg) : undefined,
+        backgroundColor: chevronHovered && chevronHasSeparateAction ? (shell.isNazgul ? "rgba(255,255,255,0.12)" : resolvedRowHoverBg) : undefined,
         transition: (chevronReserveSpace || useInlineTrailing) ? "opacity 150ms ease, background-color 150ms ease" : "opacity 150ms ease, width 150ms ease, background-color 150ms ease",
         pointerEvents: chevronVisible ? "auto" : "none",
         ...(useInlineTrailing ? {
@@ -7836,7 +7848,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         paddingLeft: 4, paddingRight: 4, paddingTop: 4, paddingBottom: 4,
         cursor: cursor, borderRadius: 6,
         marginLeft: leftMargin, marginRight: rightMargin,
-        backgroundColor: showActiveRowBg ? shell.activeRowBg : (showRowHoverBg ? shell.hoverBg : "transparent"),
+        backgroundColor: showActiveRowBg ? resolvedRowActiveBg : (showRowHoverBg ? resolvedRowHoverBg : "transparent"),
         transition: `background-color 150ms ease`,
         width: collapsed ? (NAV_ICON + 8) : `calc(100% - ${leftMargin + rightMargin}px)`, boxSizing: "border-box", userSelect: "none",
         justifyContent: "flex-start", position: "relative", zIndex: 1,
@@ -7847,7 +7859,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         className={"nav-item-icon-slot" + ((!useIconSlotChevron && showRowHoverVisual) ? " is-hovered" : "")}
         aria-hidden="true"
         style={{
-          color: navL0TextColor(shell, showActiveLabel),
+          color: resolvedLabelColor,
         }}
       >
         {showIconSlotChevron ? (
@@ -7863,7 +7875,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         marginLeft: collapsed ? 0 : 8,
         fontFamily: FONT,
         fontWeight: showActiveLabel ? (labelFontWeightActive ?? NAV_L0_FONT_WEIGHT_ACTIVE) : (labelFontWeight ?? NAV_L0_FONT_WEIGHT),
-        fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL0TextColor(shell, showActiveLabel),
+        fontSize: labelFontSize ?? NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: resolvedLabelColor,
         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
         opacity: collapsed ? 0 : 1,
         maxWidth: collapsed ? 0 : "none",
@@ -13059,9 +13071,9 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                 background: ((label !== "Bookmarks" && entry.isActive) || (isMoreAppsFlyout && allAppsHoverEntry && allAppsHoverEntry.label === entry.label)) ? shell.flyoutActiveRowBg : "transparent",
                 cursor: "pointer",
                 fontFamily: FONT,
-                fontSize: 13,
+                fontSize: NAV_L1_FONT_SIZE,
                 fontWeight: (label !== "Bookmarks" && entry.isActive) ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-                lineHeight: 1.35,
+                lineHeight: NAV_LABEL_LINE_HEIGHT,
                 color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
                 padding: "8px 14px",
                 marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
@@ -13182,9 +13194,9 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                 background: entry.isActive ? shell.flyoutActiveRowBg : "transparent",
                 cursor: "pointer",
                 fontFamily: FONT,
-                fontSize: 13,
+                fontSize: NAV_L1_FONT_SIZE,
                 fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-                lineHeight: 1.35,
+                lineHeight: NAV_LABEL_LINE_HEIGHT,
                 color: navL1TextColor(shell, entry.isActive),
                 padding: "8px 14px",
                 marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
@@ -20438,9 +20450,9 @@ function ConceptCL1TabButton({ tab, index, buttonRef, shell, onClick }) {
         marginLeft: index > 0 ? 12 : 0,
         borderRadius: 6,
         fontFamily: FONT,
-        fontSize: 12,
+        fontSize: NAV_L1_FONT_SIZE,
         fontWeight: tab.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-        lineHeight: "20px",
+        lineHeight: NAV_LABEL_LINE_HEIGHT,
         color: navL1TextColor(shell, tab.isActive),
         cursor: "pointer",
         whiteSpace: "nowrap",
@@ -20805,9 +20817,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.2",
-  "a-ab": "1.13.9",
-  b: "1.14.14",
+  a: "1.13.3",
+  "a-ab": "1.13.10",
+  b: "1.14.15",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
@@ -21714,7 +21726,8 @@ function App({ conceptId = "a" }) {
   const conceptBMainCanvasLeftMargin = isConceptB ? canvasContentLeftMargin : 0;
   const shell = buildShell(shellThemeId);
   const navigatedViaBookmarks = activeFixed === "Bookmarks" && !!shortcutsSelection;
-  const navFlyoutSurface = usesIaRethinkGlobalTopBar ? IA_RETHINK_SURFACE_BG : shell.navBg;
+  const sharedNavSurfaceBg = shell.isNazgul ? NAZGUL_BG : CONCEPT_AB_NAV_SURFACE_BG;
+  const navFlyoutSurface = sharedNavSurfaceBg;
   const navPinnedBottomSurface = navFlyoutSurface;
   const dCanvasSurfaceStyle = !isVariantC ? { border: shell.canvasBorder, boxSizing: "border-box" } : null;
   const iaRethinkFlatCanvas = usesIaRethinkGlobalTopBar;
@@ -21740,7 +21753,7 @@ function App({ conceptId = "a" }) {
     : (iaRethinkNavFullyHidden
       ? (rightUtilityPanelOpen ? IA_RETHINK_PANEL_OPEN_MAIN_INSET : 0)
       : (rightUtilityPanelOpen ? IA_RETHINK_PANEL_OPEN_MAIN_INSET : 20));
-  const hybridMainBg = iaRethinkFlatCanvas ? IA_RETHINK_CANVAS_BG : shell.mainStripBg;
+  const hybridMainBg = iaRethinkFlatCanvas ? IA_RETHINK_CANVAS_BG : sharedNavSurfaceBg;
   const hybridCanvasSurfaceBorderRadius = iaRethinkFlatCanvas
     ? { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
     : {
@@ -25157,7 +25170,7 @@ function App({ conceptId = "a" }) {
     <PayrollRunContext.Provider value={{ openPayrollRun, closePayrollRun, payrollCompleted, completePayrollRun }}>
     <NewInvoiceTrowserContext.Provider value={{ openNewInvoice: openNewInvoiceTrowser, closeNewInvoice: closeNewInvoiceTrowser }}>
     <CustomerPanelLayoutContext.Provider value={{ canvasSurfaceRef, headerRef }}>
-    <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: usesIaRethinkGlobalTopBar ? "column" : (isVariantC ? "column" : "row"), backgroundColor: usesIaRethinkGlobalTopBar ? IA_RETHINK_SURFACE_BG : shell.navBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
+    <div style={{ width: "100%", height: "100vh", display: "flex", flexDirection: usesIaRethinkGlobalTopBar ? "column" : (isVariantC ? "column" : "row"), backgroundColor: sharedNavSurfaceBg, fontFamily: FONT, overflow: "hidden", position: "relative" }}>
       <CustomizeModal
         open={customizeModalOpen}
         onCloseDiscard={() => { setShellThemeId(shellSnapshotRef.current); setCustomizeModalOpen(false); }}
@@ -25307,60 +25320,39 @@ function App({ conceptId = "a" }) {
             </div>
           </div>
           <div ref={utilsRef} style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, minWidth: 0, justifySelf: "end" }}>
-            {compactUtils ? (
-              <MoreMenuButton>
-                <MoreMenuItem
-                  icon={(
-                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <TasksNavIcon active={tasksPanelOpen} variant="header" />
-                    </div>
-                  )}
-                  label="Tasks"
-                  onClick={handleHeaderTasksClick}
-                />
-                <MoreMenuItem
-                  icon={(
-                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <NotificationsNavIcon active={notificationsPanelOpen} variant="header" />
-                    </div>
-                  )}
-                  label="Notifications"
-                  onClick={handleHeaderNotificationsClick}
-                />
-                <MoreMenuItem
-                  icon={(
-                    <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <InboxNavIcon active={inboxPanelOpen} variant="header" />
-                    </div>
-                  )}
-                  label="Inbox"
-                  onClick={handleHeaderInboxClick}
-                />
-              </MoreMenuButton>
-            ) : (
-              <React.Fragment>
-                <Tooltip label="Tasks" enabled placement="below">
-                  <TasksHeaderButton active={tasksPanelOpen} onClick={handleHeaderTasksClick} />
-                </Tooltip>
-                <Tooltip label="Notifications" enabled placement="below">
-                  <NotificationsHeaderButton active={notificationsPanelOpen} onClick={handleHeaderNotificationsClick} />
-                </Tooltip>
-                <Tooltip label="Inbox" enabled placement="below">
-                  <InboxHeaderButton active={inboxPanelOpen} onClick={handleHeaderInboxClick} />
-                </Tooltip>
-              </React.Fragment>
-            )}
+            <MoreMenuButton compact>
+              <MoreMenuItem
+                icon={(
+                  <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <TasksNavIcon active={tasksPanelOpen} variant="header" />
+                  </div>
+                )}
+                label="Tasks"
+                onClick={handleHeaderTasksClick}
+              />
+              <MoreMenuItem
+                icon={(
+                  <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <NotificationsNavIcon active={notificationsPanelOpen} variant="header" />
+                  </div>
+                )}
+                label="Notifications"
+                onClick={handleHeaderNotificationsClick}
+              />
+              <MoreMenuItem
+                icon={(
+                  <div style={{ width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <InboxNavIcon active={inboxPanelOpen} variant="header" />
+                  </div>
+                )}
+                label="Inbox"
+                onClick={handleHeaderInboxClick}
+              />
+            </MoreMenuButton>
             <OmniAiPanelIconButton
               isOpen={omniAiPanelOpen}
               onClick={() => toggleRightUtilityPanel("ai")}
               variant="header"
-            />
-            <CreateGlobalHeaderSection
-              flyoutOpen={createFlyoutOpen}
-              setFlyoutOpen={setCreateFlyoutOpen}
-              menuExpanded={createMenuExpanded}
-              setMenuExpanded={setCreateMenuExpanded}
-              closeOtherFlyouts={closeAppSections}
             />
           </div>
         </header>
@@ -25607,7 +25599,6 @@ function App({ conceptId = "a" }) {
                   <div style={{ flexShrink: 0, display: "block" }}>
                     <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
                       {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
-                      {!isConceptAIa ? (
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -25616,7 +25607,7 @@ function App({ conceptId = "a" }) {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
-                        clickOnlyFullMenu={!isVariantC && !isConceptAIa}
+                        clickOnlyFullMenu={!isVariantC && !isConceptB}
                         navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && createHoverSuspended}
@@ -25635,7 +25626,6 @@ function App({ conceptId = "a" }) {
                           setHoverFlyoutNavName(null);
                         }}
                       />
-                      ) : null}
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
                     </div>
                   </div>
@@ -26350,7 +26340,6 @@ function App({ conceptId = "a" }) {
                   <div style={{ flexShrink: 0, display: "block" }}>
                     <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
                       {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
-                      {!isConceptAIa ? (
                       <CreateNavSection
                         collapsed={collapsed}
                         navRailRef={navRailRef}
@@ -26359,7 +26348,7 @@ function App({ conceptId = "a" }) {
                         menuExpanded={createMenuExpanded}
                         setMenuExpanded={setCreateMenuExpanded}
                         ownsFlyout={!isVariantC}
-                        clickOnlyFullMenu={!isVariantC && !isConceptAIa}
+                        clickOnlyFullMenu={!isVariantC && !isConceptB}
                         navItemSideMargin={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : null}
                         closeOtherFlyouts={closeAppSections}
                         suspendHoverOpen={!isVariantC && createHoverSuspended}
@@ -26378,7 +26367,6 @@ function App({ conceptId = "a" }) {
                           setHoverFlyoutNavName(null);
                         }}
                       />
-                      ) : null}
                       {primaryNavItems.filter((item) => item.name === "Bookmarks").map((item) => renderHybridPrimaryNavL0Row(item))}
                     </div>
                   </div>
