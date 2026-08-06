@@ -316,6 +316,12 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
+    overflow: visible;
+  }
+  .nav-item-icon-slot svg,
+  .nav-item-icon-slot img {
+    transform-origin: center center;
+    transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
   }
   .nav-item-icon-slot svg {
     display: block;
@@ -323,20 +329,10 @@
     height: 20px !important;
     flex-shrink: 0;
     shape-rendering: geometricPrecision;
-    transition: width 120ms cubic-bezier(0.2, 0, 0, 1), height 120ms cubic-bezier(0.2, 0, 0, 1);
   }
-  .nav-item-icon-slot.is-hovered svg {
-    width: 22px !important;
-    height: 22px !important;
-  }
-  .nav-item-icon-slot img {
-    transition: width 120ms cubic-bezier(0.2, 0, 0, 1), height 120ms cubic-bezier(0.2, 0, 0, 1), left 120ms cubic-bezier(0.2, 0, 0, 1), top 120ms cubic-bezier(0.2, 0, 0, 1);
-  }
+  .nav-item-icon-slot.is-hovered svg,
   .nav-item-icon-slot.is-hovered img {
-    width: 110% !important;
-    height: 110% !important;
-    left: -5% !important;
-    top: -5% !important;
+    transform: scale(1.1);
   }
   @keyframes homeGreetingLetterDrop {
     0% { opacity: 0; transform: translateY(var(--drop-y, -140px)) rotate(var(--drop-rot, -8deg)); }
@@ -2372,10 +2368,13 @@ const LEFT_NAV_ICON = 20;
 const NAV_ICON = LEFT_NAV_ICON;
 const NAV_GLYPH = 20;
 const NAV_GLYPH_HOVER = 22;
+const NAV_ICON_HOVER_SCALE = NAV_GLYPH_HOVER / NAV_GLYPH;
 // IDS notification-thin from Figma; leaf is 18×20 centered in the nav icon shell slot.
 const NOTIFICATIONS_THIN_PATH = "M9 0C9.5523 0 10 0.44772 10 1V1.07227C13.3922 1.55758 16 4.47359 16 8V12.9814C16 12.9931 16.0034 13.005 16.0098 13.0146L16.998 14.4971C17.6514 15.4772 18 16.6287 18 17.8066L17.9941 17.9287C17.933 18.5305 17.4245 19 16.8066 19H10.7305C10.3845 19.5973 9.73989 20 9 20C8.26011 20 7.61553 19.5973 7.26953 19H1.19336C0.575493 19 0.0669946 18.5305 0.00585938 17.9287L0 17.8066C0 16.7023 0.306177 15.621 0.882812 14.6826L1.00195 14.4971L1.99023 13.0146C1.99661 13.005 1.99999 12.9931 2 12.9814V8C2 4.4736 4.6078 1.55758 8 1.07227V1C8 0.44772 8.4477 0 9 0ZM9 2.5C5.96243 2.5 3.5 4.96243 3.5 8V12.9814C3.49999 13.2892 3.40892 13.5905 3.23828 13.8467L2.25 15.3291C1.81781 15.9775 1.56399 16.7261 1.51074 17.5H16.4893C16.436 16.7261 16.1822 15.9775 15.75 15.3291L14.7617 13.8467C14.5911 13.5906 14.5 13.2893 14.5 12.9814V8C14.5 4.96243 12.0376 2.5 9 2.5Z";
-const NOTIFICATIONS_THIN_OFFSET_X = (NAV_ICON - 18) / 2;
-const NOTIFICATIONS_THIN_OFFSET_Y = (NAV_ICON - 20) / 2;
+// Bell artwork is authored in 24×24 space; thin leaf is 18×20 centered inside it.
+const NOTIFICATIONS_SVG_VIEWBOX = "0 0 24 24";
+const NOTIFICATIONS_THIN_INSET_X = 3;
+const NOTIFICATIONS_THIN_INSET_Y = 2;
 const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.3922 3.55758 19 6.47359 19 10V14.9814C19 14.9931 19.0034 15.005 19.0098 15.0146L19.998 16.4971C20.6514 17.4772 21 18.6287 21 19.8066L20.9941 19.9287C20.933 20.5305 20.4245 21 19.8066 21H13.7305C13.3845 21.5973 12.7399 22 12 22C11.2601 22 10.6155 21.5973 10.2695 21H4.19336C3.57549 21 3.06699 20.5305 3.00586 19.9287L3 19.8066C3 18.7023 3.30618 17.621 3.88281 16.6826L4.00195 16.4971L4.99023 15.0146C4.99661 15.005 4.99999 14.9931 5 14.9814V10C5 6.4736 7.6078 3.55758 11 3.07227V3C11 2.44772 11.4477 2 12 2ZM11.2832 5.05176C8.86152 5.39822 7 7.48342 7 10V14.9834C6.99963 15.3648 6.89248 15.7614 6.66113 16.1133L6.6543 16.124L5.66602 17.6064L5.58691 17.7295L5.45117 17.9678C5.28085 18.2935 5.15748 18.6411 5.08301 19H18.915C18.8122 18.505 18.6172 18.0312 18.334 17.6064L17.3457 16.124L17.3408 16.1162C17.1066 15.7612 17.0004 15.3626 17 14.9834V10C17 7.48341 15.1385 5.39822 12.7168 5.05176L12 4.94922L11.2832 5.05176Z";
 // Filled clipboard art uses more of the 24×24 canvas than the thin outline — scale to match.
 const TASKS_FILLED_OPTICAL_SCALE = 13.34 / 16;
@@ -2490,7 +2489,7 @@ function navIconHolderStyle(extra) {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
+    overflow: "visible",
   }, extra || {});
 }
 function navGlyphSvgStyle(extra) {
@@ -3106,7 +3105,7 @@ function HomeIcon({ active }) {
     ? (active ? iconHomeActiveDark : iconHomeDark)
     : (active ? iconHomeActive : iconHomeDefault);
   return (
-    <div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, overflow: "hidden", transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 }}>
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
       <img alt="" src={src} style={navRailImgStyle({ filter: navRailIconFilter(active, shell) })} />
     </div>
   );
@@ -3210,7 +3209,7 @@ function AppStoreIcon({ active }) {
     ? (active ? iconStoreActiveDark : iconStoreDark)
     : (active ? iconStoreActive : iconStoreDefault);
   return (
-    <div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, overflow: "hidden", transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 }}>
+    <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? (active ? 1 : 0.78) : 1 })}>
       <img alt="" src={src} style={navRailImgStyle({ filter: navRailIconFilter(active, shell) })} />
     </div>
   );
@@ -3515,7 +3514,7 @@ function GlobalSearchAppIcon({ appName, isActive = false }) {
 function FigmaIcon16({ src, srcDark }) {
   const shell = useShell();
   const imgSrc = shell.isNazgul ? (srcDark || src) : src;
-  return (<div style={{ position: "relative", flexShrink: 0, width: NAV_ICON, height: NAV_ICON, overflow: "hidden", transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? 0.78 : 1 }}><img alt="" src={imgSrc} style={navRailImgStyle()} /></div>);
+  return (<div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", opacity: shell.isNazgul ? 0.78 : 1 })}><img alt="" src={imgSrc} style={navRailImgStyle()} /></div>);
 }
 function ChevronDownIcon({ expanded = false, mode = "right-down", color = null }) {
   const shell = useShell();
@@ -3549,11 +3548,13 @@ function SlidersVIcon({ nudgeX = 0.5, nudgeY = 0 }) {
   const shell = useShell();
   const src = shell.isNazgul ? iconSlidersVDark : iconSlidersV;
   return (
-    <img
-      alt=""
-      src={src}
-      style={navRailImgStyle({ display: "block", transform: `translate(${nudgeX}px, ${nudgeY}px)` })}
-    />
+    <div style={navIconHolderStyle({ transform: `translate(${nudgeX}px, ${nudgeY}px)` })}>
+      <img
+        alt=""
+        src={src}
+        style={navRailImgStyle({ display: "block" })}
+      />
+    </div>
   );
 }
 function ChevronRightIcon() {
@@ -10995,7 +10996,7 @@ function NotificationsNavIcon({ active = false, variant = "nav" }) {
   if (active) {
     return (
       <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
-        <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={`0 0 ${NAV_ICON} ${NAV_ICON}`} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
+        <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={NOTIFICATIONS_SVG_VIEWBOX} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
           <path fillRule="evenodd" clipRule="evenodd" d={NOTIFICATIONS_FILLED_PATH} fill="currentColor" />
         </svg>
       </div>
@@ -11003,8 +11004,8 @@ function NotificationsNavIcon({ active = false, variant = "nav" }) {
   }
   return (
     <div style={navIconHolderStyle({ transform: "translateZ(0)", filter: "none", color, opacity })}>
-      <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={`0 0 ${NAV_ICON} ${NAV_ICON}`} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
-        <g transform={`translate(${NOTIFICATIONS_THIN_OFFSET_X} ${NOTIFICATIONS_THIN_OFFSET_Y})`}>
+        <svg width={NAV_GLYPH} height={NAV_GLYPH} viewBox={NOTIFICATIONS_SVG_VIEWBOX} fill="none" aria-hidden="true" style={navGlyphSvgStyle()}>
+        <g transform={`translate(${NOTIFICATIONS_THIN_INSET_X} ${NOTIFICATIONS_THIN_INSET_Y})`}>
           <path fillRule="evenodd" clipRule="evenodd" d={NOTIFICATIONS_THIN_PATH} fill="currentColor" />
         </g>
       </svg>
@@ -20817,9 +20818,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.3",
-  "a-ab": "1.13.10",
-  b: "1.14.15",
+  a: "1.13.4",
+  "a-ab": "1.13.11",
+  b: "1.14.16",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
