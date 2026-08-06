@@ -22,15 +22,15 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.13.3** | *pending* |
-| A + B | **1.13.10** | *pending* |
-| B | **1.14.15** | *pending* |
+| A | **1.13.3** | *`16f80b7`* |
+| A + B | **1.13.10** | *`16f80b7`* |
+| B | **1.14.15** | *`16f80b7`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.13.3 / 1.13.10 / 1.14.15 | *pending* | Figma L0/L1 typography (12px), 20×20 L0 icon slot, unified nav surface `#F0F4F6`, IA rethink payroll icon |
+| 1.13.3 / 1.13.10 / 1.14.15 | *`16f80b7`* | Figma L0/L1 typography (12px), 20×20 L0 icon slot, unified nav surface `#F0F4F6`, IA rethink payroll icon |
 | IA rethink | *`f9b1668`* | Figma SVG L0 nav icons; Inbox in global top bar |
 | 1.13.9 (A+B) | *`7cddfd0`* | Bookmarks-only view: keep Customize and Add new in bookmarks list; remove Add current page |
 | 1.13.8 (A+B) | *`3a80d39`* | Keep concept picker in-memory only so URL stays unchanged and refresh returns to intro |
