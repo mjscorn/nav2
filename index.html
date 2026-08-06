@@ -1182,7 +1182,7 @@
     min-height: 32px;
     padding: 4px 8px;
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
     line-height: 1.3;
     color: #2B3135;
@@ -2392,13 +2392,13 @@ const NAV_PIN_HINT_PINNED = "Unpin to hide";
 const NAV_PIN_HINT_UNPINNED = "Pin to always show";
 const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
 // Figma .L0 item (300:749) — shared across all prototypes.
-const NAV_L0_FONT_SIZE = 12;
+const NAV_L0_FONT_SIZE = 14;
 const NAV_L0_FONT_WEIGHT = 400;
 const NAV_L0_FONT_WEIGHT_ACTIVE = 500;
 const NAV_L0_ROW_BG_HOVER = "#E2E9ED";
 const NAV_L0_ROW_BG_ACTIVE = "#D5DEE3";
 // Figma nav labels (Component/X-Small) — shared across all prototypes.
-const NAV_L1_FONT_SIZE = 12;
+const NAV_L1_FONT_SIZE = 14;
 const NAV_L1_FONT_WEIGHT = 400;
 const NAV_L1_FONT_WEIGHT_ACTIVE = 400;
 const NAV_LABEL_LINE_HEIGHT = 1.3;
@@ -2718,11 +2718,11 @@ function estimateHoverNavFlyoutWidth(widthSourceItems) {
   widthSourceItems.forEach((entry) => {
     if (!entry || entry.isDivider || entry.isSectionTitle) return;
     const l1Label = String(entry.label || "");
-    const indentChars = (entry.flyoutIndentPx ? entry.flyoutIndentPx : 0) / 7.2;
+    const indentChars = (entry.flyoutIndentPx ? entry.flyoutIndentPx : 0) / (NAV_L1_FONT_SIZE * 0.6);
     if (l1Label.length + indentChars > maxL1Length) maxL1Length = l1Label.length + indentChars;
   });
   const hasIcon = widthSourceItems.some((e) => e && e.icon);
-  const estimatedL1Width = 14 + (hasIcon ? NAV_ICON + 8 : 0) + Math.ceil(maxL1Length * 7.2) + 20 + 14;
+  const estimatedL1Width = 14 + (hasIcon ? NAV_ICON + 8 : 0) + Math.ceil(maxL1Length * (NAV_L1_FONT_SIZE * 0.6)) + 20 + 14;
   return Math.max(180, Math.min(360, estimatedL1Width));
 }
 
@@ -5098,7 +5098,7 @@ function HeaderShortcutsFlyoutMenu({ isOpen, onClose, onPick, activeShortcut, an
         flexDirection: "column",
       }}
     >
-      <div style={{ padding: "8px 12px", borderBottom: "1px solid #eef1f3", fontFamily: FONT_DEMI, fontWeight: 500, fontSize: 13, color: TEXT_PRIMARY }}>Shortcuts</div>
+      <div style={{ padding: "8px 12px", borderBottom: "1px solid #eef1f3", fontFamily: FONT_DEMI, fontWeight: 500, fontSize: NAV_L1_FONT_SIZE, color: TEXT_PRIMARY }}>Shortcuts</div>
       <div style={{ padding: "4px 0", overflowY: "auto", flex: 1, minHeight: 0 }}>
         {shortcutsNavItems.map((name) => (
           <FlyoutItem key={name} label={name} isActive={activeShortcut === name} onClick={() => onPick(name)} />
@@ -5115,8 +5115,8 @@ function HeaderShortcutsFlyoutMenu({ isOpen, onClose, onPick, activeShortcut, an
             background: "transparent",
             fontFamily: FONT,
             fontWeight: 500,
-            fontSize: 13,
-            lineHeight: 1.3,
+            fontSize: NAV_L1_FONT_SIZE,
+            lineHeight: NAV_LABEL_LINE_HEIGHT,
             color: shell.isNazgul ? "#FFFFFF" : TEXT_PRIMARY,
             textAlign: "left",
             padding: "4px 0",
@@ -9397,7 +9397,7 @@ function GlobalSearchDefaultRow({ item, shell, isFocused, onMouseEnter, onActiva
       }}
     >
       <span style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", minWidth: 0 }}>
-        <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: NAV_L1_FONT_SIZE, fontWeight: 400, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {item.title}
         </span>
         <span style={{ flexShrink: 0, fontFamily: FONT, fontSize: 11, lineHeight: 1.3, color: globalSearchMetaColor(shell), whiteSpace: "nowrap" }}>
@@ -9429,7 +9429,7 @@ function GlobalSearchAskAiPromptRow({ query, shell, isFocused, onMouseEnter, onA
         boxSizing: "border-box",
       }}
     >
-      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 13, fontWeight: 400, lineHeight: 1.3, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: NAV_L1_FONT_SIZE, fontWeight: 400, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         Ask about {trimmed}...
       </span>
       <span className="btn-modal-secondary-sm" aria-hidden="true" style={{ pointerEvents: "none" }}>
@@ -9482,7 +9482,7 @@ function GlobalSearchDefaultSection({ title, sectionIcon, items, shell, focusedI
             {sectionIcon}
           </div>
         ) : null}
-        <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: shell.textPrimary }}>
+        <span style={{ fontFamily: FONT, fontSize: NAV_L0_FONT_SIZE, fontWeight: 600, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.textPrimary }}>
           {title}
         </span>
       </div>
@@ -9510,7 +9510,7 @@ function GlobalSearchQuerySectionHeader({ title, sectionIcon, shell }) {
           {sectionIcon}
         </div>
       ) : null}
-      <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: shell.textPrimary }}>
+      <span style={{ fontFamily: FONT, fontSize: NAV_L0_FONT_SIZE, fontWeight: 600, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.textPrimary }}>
         {title}
       </span>
     </div>
@@ -9815,7 +9815,7 @@ function GlobalNavSearchModal({
             <div style={{ flexShrink: 0, width: NAV_ICON, height: NAV_ICON, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <IntuitAiOmniIcon size={NAV_ICON} />
             </div>
-            <span style={{ fontFamily: FONT, fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: shell.textPrimary }}>
+            <span style={{ fontFamily: FONT, fontSize: NAV_L0_FONT_SIZE, fontWeight: 600, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.textPrimary }}>
               Ask Intuit AI
             </span>
           </div>
@@ -20819,9 +20819,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.5",
-  "a-ab": "1.13.12",
-  b: "1.14.17",
+  a: "1.13.6",
+  "a-ab": "1.13.13",
+  b: "1.14.18",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
@@ -26988,9 +26988,9 @@ function App({ conceptId = "a" }) {
                         padding: `8px 14px 8px ${flyoutRowPadLeft}px`,
                         boxSizing: "border-box",
                         fontFamily: FONT,
-                        fontSize: 12,
+                        fontSize: NAV_L1_FONT_SIZE,
                         fontWeight: 400,
-                        lineHeight: 1.3,
+                        lineHeight: NAV_LABEL_LINE_HEIGHT,
                         color: shell.textPrimary,
                         display: "flex",
                         alignItems: "center",
