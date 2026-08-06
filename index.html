@@ -2393,8 +2393,8 @@ const NAV_PIN_HINT_UNPINNED = "Pin to always show";
 const NAV_PIN_HINT_TOOLTIP_DELAY_MS = 400;
 // Figma .L0 item (300:749) — shared across all prototypes.
 const NAV_L0_FONT_SIZE = 12;
-const NAV_L0_FONT_WEIGHT = 300;
-const NAV_L0_FONT_WEIGHT_ACTIVE = 400;
+const NAV_L0_FONT_WEIGHT = 400;
+const NAV_L0_FONT_WEIGHT_ACTIVE = 500;
 const NAV_L0_ROW_BG_HOVER = "#E2E9ED";
 const NAV_L0_ROW_BG_ACTIVE = "#D5DEE3";
 // Figma nav labels (Component/X-Small) — shared across all prototypes.
@@ -3261,7 +3261,7 @@ function IaRethinkNavIcon({ glyph, active = false }) {
   const shell = useShell();
   const s = {
     stroke: "currentColor",
-    strokeWidth: 1.5,
+    strokeWidth: IA_RETHINK_NAV_STROKE_WIDTH,
     strokeLinecap: "round",
     strokeLinejoin: "round",
     fill: "none",
@@ -3375,6 +3375,7 @@ function IaRethinkNavIcon({ glyph, active = false }) {
 // Figma thin nav icons are authored ~12px wide inside the 20×20 slot.
 const IA_RETHINK_NAV_GLYPH_PX = 12;
 const IA_RETHINK_NAV_ICON_DRAW_SCALE = IA_RETHINK_NAV_GLYPH_PX / NAV_ICON;
+const IA_RETHINK_NAV_STROKE_WIDTH = 2;
 
 function iaRethinkNavImgStyle(extra) {
   const s = IA_RETHINK_NAV_ICON_DRAW_SCALE;
@@ -3406,7 +3407,7 @@ function IaRethinkNavImageIcon({ src, active = false }) {
         alt=""
         src={src}
         style={iaRethinkNavImgStyle({
-          filter: navRailIconFilter(active, shell),
+          filter: shell.isNazgul ? navRailIconFilter(active, shell) : HEADER_UTILITY_ICON_FILTER,
         })}
       />
     </div>
@@ -20818,9 +20819,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.4",
-  "a-ab": "1.13.11",
-  b: "1.14.16",
+  a: "1.13.5",
+  "a-ab": "1.13.12",
+  b: "1.14.17",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
