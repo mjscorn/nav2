@@ -22,15 +22,15 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.13.6** | — |
-| A + B | **1.13.13** | — |
-| B | **1.14.18** | — |
+| A | **1.13.6** | *`279de0d`* |
+| A + B | **1.13.13** | *`279de0d`* |
+| B | **1.14.18** | *`279de0d`* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
-| 1.13.6 / 1.13.13 / 1.14.18 | — | Bump left-nav L0 and L1 label size to 14px across all prototypes |
+| 1.13.6 / 1.13.13 / 1.14.18 | *`279de0d`* | Bump left-nav L0 and L1 label size to 14px across all prototypes |
 | 1.13.5 / 1.13.12 / 1.14.17 | *`dc35378`* | Darker L0 labels (weight 400/500); heavier IA rethink icon strokes and raster filter |
 | 1.13.4 / 1.13.11 / 1.14.16 | *`535bfaf`* | L0 hover scale via transform (no crop); fix IA rethink notifications dropdown icon; Customize scales on hover |
 | 1.13.3 / 1.13.10 / 1.14.15 | *`16f80b7`* | Figma L0/L1 typography (12px), 20×20 L0 icon slot, unified nav surface `#F0F4F6`, IA rethink payroll icon |
