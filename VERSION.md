@@ -22,14 +22,15 @@ On each deploy commit, note the new version(s) in the commit message and add a r
 
 | Concept | Version | Commit |
 |---------|---------|--------|
-| A | **1.13.7** | *`8f40a5c`* |
-| A + B | **1.13.14** | *`8f40a5c`* |
-| B | **1.14.19** | *`8f40a5c`* |
+| A | **1.13.8** | *pending* |
+| A + B | **1.13.15** | *pending* |
+| B | **1.14.20** | *pending* |
 
 ## Release history
 
 | Version (A / B) | Commit | Summary |
 |-----------------|--------|---------|
+| 1.13.8 / 1.13.15 / 1.14.20 | *pending* | Financial Planning L2 8px row padding; center L0 icon-slot chevrons on hover |
 | 1.13.7 / 1.13.14 / 1.14.19 | *`8f40a5c`* | Financial Planning L2 guide line; inset L2 hover/active; 8px L0/L1 row padding; L0 hover chevron matches icon color |
 | 1.13.6 / 1.13.13 / 1.14.18 | *`279de0d`* | Bump left-nav L0 and L1 label size to 14px across all prototypes |
 | 1.13.5 / 1.13.12 / 1.14.17 | *`dc35378`* | Darker L0 labels (weight 400/500); heavier IA rethink icon strokes and raster filter |

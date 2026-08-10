@@ -313,7 +313,8 @@
   .nav-item-icon-slot {
     position: absolute;
     left: 4px;
-    top: 4px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 20px;
     height: 20px;
     display: flex;
@@ -2388,7 +2389,7 @@ const NAV_ROW_MIN_H = NAV_ICON + (NAV_ROW_PADDING_Y * 2);
 const NAV_ITEM_ROW_MARGIN = 10;
 const NAV_ITEM_ROW_MARGIN_CONCEPT_B = NAV_ITEM_ROW_MARGIN;
 const NAV_ITEM_ICON_INSET = 4;
-// Absolute left offset for icons inside a nav row (matches .nav-item-icon-slot { left: 4px }).
+// Absolute left offset for icons inside a nav row (matches .nav-item-icon-slot { left: 4px; top: 50% }).
 const NAV_ROW_ICON_SLOT_LEFT = NAV_ITEM_ICON_INSET;
 const NAV_ROW_TRAILING_GAP = 8;
 const NAV_ROW_PIN_CHEVRON_GAP = 4;
@@ -2422,6 +2423,16 @@ function navFinancialPlanningChildGuideColor(shell) {
 }
 function navFinancialPlanningHighlightInsetLeft(guideLeft) {
   return guideLeft + NAV_FINANCIAL_PLANNING_HIGHLIGHT_GAP_AFTER_GUIDE;
+}
+function navL1RowPaddingStyle(leftPad = 14, rightPad = 14) {
+  return {
+    paddingTop: NAV_ROW_PADDING_Y,
+    paddingBottom: NAV_ROW_PADDING_Y,
+    paddingLeft: leftPad,
+    paddingRight: rightPad,
+    minHeight: NAV_ROW_MIN_H,
+    boxSizing: "border-box",
+  };
 }
 function groupConsecutiveFinancialPlanningChildren(items) {
   const groups = [];
@@ -5794,7 +5805,7 @@ function FinancialPlanningChildRowButton({
         if (typeof onMouseLeave === "function") onMouseLeave(event);
       }}
       className={className}
-      style={{ position: "relative", background: "transparent", border: "none", cursor: "pointer", ...style }}
+      style={{ position: "relative", background: "transparent", border: "none", cursor: "pointer", borderRadius: 6, minHeight: NAV_ROW_MIN_H, boxSizing: "border-box", ...style }}
       {...rest}
     >
       <NavFinancialPlanningRowHighlight left={highlightInset} backgroundColor={rowBg} />
@@ -5825,7 +5836,7 @@ function NavFinancialPlanningChildGuide({ shell, left = NAV_FINANCIAL_PLANNING_G
 
 function NavFinancialPlanningChildGroup({ shell, guideLeft = NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL, rowMarginH = 0, style, children }) {
   return (
-    <div style={{ position: "relative", marginLeft: rowMarginH || undefined, marginRight: rowMarginH || undefined, ...style }}>
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: NAV_INLINE_EXPAND_ITEM_GAP, marginLeft: rowMarginH || undefined, marginRight: rowMarginH || undefined, ...style }}>
       <NavFinancialPlanningChildGuide shell={shell} left={guideLeft} />
       {children}
     </div>
@@ -13175,7 +13186,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                     {entry.icon}
                   </span>
                 ) : null}
-                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
+                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: inFpGroup ? 0 : (entry.flyoutIndentPx || 0) }}>
                   <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
                 </span>
                 {entry.connectionStatus ? (
@@ -13202,6 +13213,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
               </>
             );
             if (inFpGroup) {
+              const leftPad = 14 + (entry.flyoutIndentPx || 0);
               return (
                 <FinancialPlanningChildRowButton
                   key={entry.key || entry.label}
@@ -13211,13 +13223,12 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                   className={rowClassName}
                   style={{
                     width: "100%",
-                    boxSizing: "border-box",
+                    ...navL1RowPaddingStyle(leftPad, 14),
                     fontFamily: FONT,
                     fontSize: NAV_L1_FONT_SIZE,
                     fontWeight: isRowActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
                     lineHeight: NAV_LABEL_LINE_HEIGHT,
                     color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
-                    padding: "8px 14px",
                     marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
                     textAlign: "left",
                   }}
@@ -13372,7 +13383,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
           const renderSecondaryButton = (entry, inFpGroup = false) => {
             const rowContent = (
               <>
-                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
+                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: inFpGroup ? 0 : (entry.flyoutIndentPx || 0) }}>
                   <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
                 </span>
                 {renderFlyoutFinancialPlanningChevron(entry)}
@@ -13380,6 +13391,7 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
               </>
             );
             if (inFpGroup) {
+              const leftPad = 14 + (entry.flyoutIndentPx || 0);
               return (
                 <FinancialPlanningChildRowButton
                   key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
@@ -13389,13 +13401,12 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
                   className="profile-flyout-row-btn financial-planning-child-row"
                   style={{
                     width: "100%",
-                    boxSizing: "border-box",
+                    ...navL1RowPaddingStyle(leftPad, 14),
                     fontFamily: FONT,
                     fontSize: NAV_L1_FONT_SIZE,
                     fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
                     lineHeight: NAV_LABEL_LINE_HEIGHT,
                     color: navL1TextColor(shell, entry.isActive),
-                    padding: "8px 14px",
                     marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
                     textAlign: "left",
                   }}
@@ -21058,9 +21069,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.7",
-  "a-ab": "1.13.14",
-  b: "1.14.19",
+  a: "1.13.8",
+  "a-ab": "1.13.15",
+  b: "1.14.20",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
@@ -27216,8 +27227,7 @@ function App({ conceptId = "a" }) {
                               width: "100%",
                               marginLeft: 0,
                               marginRight: 0,
-                              padding: "8px " + 14 + "px 8px " + leftPad + "px",
-                              boxSizing: "border-box",
+                              ...navL1RowPaddingStyle(leftPad, 14),
                               fontFamily: FONT,
                               fontSize: NAV_L1_FONT_SIZE,
                               fontWeight: isActiveEntry ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
