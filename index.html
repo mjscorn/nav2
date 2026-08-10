@@ -2602,9 +2602,7 @@ const appSubItems = {
   Marketing: ["Clients", "Client invitations", "Benefits", "Training"],
 };
 
-const APP_L1_SECTION_GAP_BEFORE = {
-  Accounting: new Set(["Rules"]),
-};
+const APP_L1_SECTION_GAP_BEFORE = {};
 
 function appL1ShowsSectionGapBefore(l0Name, label) {
   return !!(label && APP_L1_SECTION_GAP_BEFORE[l0Name] && APP_L1_SECTION_GAP_BEFORE[l0Name].has(label));
@@ -21069,9 +21067,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.8",
-  "a-ab": "1.13.15",
-  b: "1.14.20",
+  a: "1.13.9",
+  "a-ab": "1.13.16",
+  b: "1.14.21",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
@@ -25159,7 +25157,7 @@ function App({ conceptId = "a" }) {
     const conceptBRowActive = isConceptB && getConceptBNavL0IsActive(item.name);
     const rowVisualActive = conceptBRowActive || isActive;
     const pinLabel = item.navLabel || item.name;
-    const showL0RowPin = pinOptions && !collapsed && !isConceptB;
+    const showL0RowPin = pinOptions && !collapsed && !isConceptB && !isConceptAHybrid;
     const pinControl = showL0RowPin ? (
       <NavRowPinTrailingControl
         pinned={!!pinOptions.pinned}
@@ -25886,7 +25884,7 @@ function App({ conceptId = "a" }) {
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, display: "flex", flexDirection: "column", gap: 8 }}>
                       {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
                       <CreateNavSection
                         collapsed={collapsed}
@@ -25920,7 +25918,7 @@ function App({ conceptId = "a" }) {
                   </div>
                   </React.Fragment>
                 ) : null}
-                <div style={!isVariantC ? { flexShrink: 0, paddingTop: NAV_ZONE_LEADING_PADDING } : undefined}>
+                <div style={!isVariantC ? { flexShrink: 0 } : undefined}>
                 <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
@@ -25956,7 +25954,7 @@ function App({ conceptId = "a" }) {
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
-                  const showNavPin = !isVariantC && !isConceptB && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
+                  const showNavPin = !isVariantC && !isConceptB && !isConceptAHybrid && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
                   return (
                     <React.Fragment key={item.name}>
                       <div
@@ -26628,7 +26626,7 @@ function App({ conceptId = "a" }) {
                 {!isVariantC ? (
                   <React.Fragment>
                   <div style={{ flexShrink: 0, display: "block" }}>
-                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, paddingBottom: NAV_ZONE_TRAILING_PADDING, display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div style={{ flexShrink: 0, backgroundColor: navFlyoutSurface, paddingTop: (showNavBrandHeader || usesIaRethinkGlobalTopBar) ? NAV_ZONE_LEADING_PADDING : TOP_ROW_VERTICAL_ANCHOR, display: "flex", flexDirection: "column", gap: 8 }}>
                       {isConceptAIa ? renderIaNavL0Row("Home") : primaryNavItems.filter((item) => item.name === "Home").map((item) => renderHybridPrimaryNavL0Row(item))}
                       <CreateNavSection
                         collapsed={collapsed}
@@ -26662,7 +26660,7 @@ function App({ conceptId = "a" }) {
                   </div>
                   </React.Fragment>
                 ) : null}
-                <div style={!isVariantC ? { flexShrink: 0, paddingTop: NAV_ZONE_LEADING_PADDING } : undefined}>
+                <div style={!isVariantC ? { flexShrink: 0 } : undefined}>
                 <div className={"nav-focus-collapse" + (bookmarksFocusNavCollapsed ? " is-collapsed" : "")} aria-hidden={bookmarksFocusNavCollapsed ? true : undefined}>
                   <div className="nav-focus-collapse-inner">
                 {(() => {
@@ -26698,7 +26696,7 @@ function App({ conceptId = "a" }) {
                   const showDropBefore = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === indexInBucket;
                   const showDropAfter = appDragName && appDropTarget && appDropTarget.bucket === bucket && appDropTarget.index === bucketLength && indexInBucket === bucketLength - 1;
                   const isPinnedToMain = bucket === "main" && !isThirdParty;
-                  const showNavPin = !isVariantC && !isConceptB && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
+                  const showNavPin = !isVariantC && !isConceptB && !isConceptAHybrid && !collapsed && !isThirdParty && (bucket === "main" || bucket === "overflow");
                   return (
                     <React.Fragment key={item.name}>
                       <div
