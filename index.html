@@ -157,6 +157,10 @@
     box-sizing: border-box;
   }
   .profile-flyout-row-btn:hover { background-color: rgba(22, 88, 122, 0.08) !important; }
+  .financial-planning-child-row.profile-flyout-row-btn,
+  .financial-planning-child-row.profile-flyout-row-btn:hover {
+    background: transparent !important;
+  }
   .profile-flyout-shortcut-star {
     flex-shrink: 0;
     width: 24px;
@@ -1179,8 +1183,8 @@
     background: transparent;
     cursor: pointer;
     text-align: left;
-    min-height: 32px;
-    padding: 4px 8px;
+    min-height: 36px;
+    padding: 8px 8px;
     font-family: 'Avenir Next', 'Avenir Next forINTUIT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 14px;
     font-weight: 400;
@@ -2379,7 +2383,8 @@ const NOTIFICATIONS_FILLED_PATH = "M12 2C12.5523 2 13 2.44772 13 3V3.07227C16.39
 // Filled clipboard art uses more of the 24×24 canvas than the thin outline — scale to match.
 const TASKS_FILLED_OPTICAL_SCALE = 13.34 / 16;
 const BOOKMARK_GLYPH = 15;
-const NAV_ROW_MIN_H = NAV_ICON + 8;
+const NAV_ROW_PADDING_Y = 8;
+const NAV_ROW_MIN_H = NAV_ICON + (NAV_ROW_PADDING_Y * 2);
 const NAV_ITEM_ROW_MARGIN = 10;
 const NAV_ITEM_ROW_MARGIN_CONCEPT_B = NAV_ITEM_ROW_MARGIN;
 const NAV_ITEM_ICON_INSET = 4;
@@ -2408,6 +2413,35 @@ const COMPANY_LOGO_NAV_ALIGN_INSET = NAV_ICON_COLUMN_LEFT - HEADER_SLOT_PADDING_
 const NAV_L0_CHILD_TEXT_INSET = NAV_ITEM_ICON_INSET + NAV_ICON + 8;
 const NAV_L0_CHILD_ROW_MARGIN = NAV_ITEM_ROW_MARGIN;
 const NAV_SUB_INDENT = NAV_L0_CHILD_TEXT_INSET;
+const NAV_FINANCIAL_PLANNING_CHILD_INDENT = 12;
+const NAV_FINANCIAL_PLANNING_GUIDE_LEFT_INLINE = NAV_L0_CHILD_TEXT_INSET;
+const NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL = 14;
+const NAV_FINANCIAL_PLANNING_HIGHLIGHT_GAP_AFTER_GUIDE = 8;
+function navFinancialPlanningChildGuideColor(shell) {
+  return shell.isNazgul ? "rgba(255,255,255,0.2)" : "#C8CBD1";
+}
+function navFinancialPlanningHighlightInsetLeft(guideLeft) {
+  return guideLeft + NAV_FINANCIAL_PLANNING_HIGHLIGHT_GAP_AFTER_GUIDE;
+}
+function groupConsecutiveFinancialPlanningChildren(items) {
+  const groups = [];
+  let index = 0;
+  while (index < items.length) {
+    const entry = items[index];
+    if (!entry.financialPlanningChild) {
+      groups.push({ type: "single", entry });
+      index += 1;
+      continue;
+    }
+    const entries = [];
+    while (index < items.length && items[index].financialPlanningChild) {
+      entries.push(items[index]);
+      index += 1;
+    }
+    groups.push({ type: "fpChildren", entries });
+  }
+  return groups;
+}
 const NAV_ITEM_BLOCK_HEIGHT = NAV_ROW_MIN_H;
 const NAV_GROUP_ITEM_GAP = 8;
 const NAV_GROUP_SECTION_GAP = 24;
@@ -5463,7 +5497,7 @@ function CompanyRow({ companyId, name, sku, isActive, onClick }) {
     <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       style={{
         display: "flex", alignItems: "center", gap: 8,
-        paddingLeft: 4, paddingRight: 4, paddingTop: 4, paddingBottom: 4,
+        paddingLeft: 4, paddingRight: 4, paddingTop: NAV_ROW_PADDING_Y, paddingBottom: NAV_ROW_PADDING_Y,
         marginLeft: NAV_ITEM_ROW_MARGIN, marginRight: NAV_ITEM_ROW_MARGIN,
         width: `calc(100% - ${NAV_ITEM_ROW_MARGIN * 2}px)`,
         boxSizing: "border-box",
@@ -5707,6 +5741,97 @@ function IaHomeTodosRemindersContent() {
   );
 }
 
+function NavFinancialPlanningRowHighlight({ left, backgroundColor }) {
+  if (!backgroundColor || backgroundColor === "transparent") return null;
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        borderRadius: 6,
+        backgroundColor,
+        pointerEvents: "none",
+        zIndex: 0,
+        transition: "background-color 150ms ease",
+      }}
+    />
+  );
+}
+
+function FinancialPlanningChildRowButton({
+  shell,
+  isActive = false,
+  isHovered = null,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerEnter,
+  style,
+  className,
+  type = "button",
+  children,
+  ...rest
+}) {
+  const [internalHovered, setInternalHovered] = useState(false);
+  const hovered = isHovered != null ? isHovered : internalHovered;
+  const rowBg = isActive ? shell.flyoutActiveRowBg : (hovered ? shell.flyoutHoverBg : "transparent");
+  const highlightInset = navFinancialPlanningHighlightInsetLeft(NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL);
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      onPointerEnter={onPointerEnter}
+      onMouseEnter={(event) => {
+        if (isHovered == null) setInternalHovered(true);
+        if (typeof onMouseEnter === "function") onMouseEnter(event);
+      }}
+      onMouseLeave={(event) => {
+        if (isHovered == null) setInternalHovered(false);
+        if (typeof onMouseLeave === "function") onMouseLeave(event);
+      }}
+      className={className}
+      style={{ position: "relative", background: "transparent", border: "none", cursor: "pointer", ...style }}
+      {...rest}
+    >
+      <NavFinancialPlanningRowHighlight left={highlightInset} backgroundColor={rowBg} />
+      <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
+        {children}
+      </div>
+    </button>
+  );
+}
+
+function NavFinancialPlanningChildGuide({ shell, left = NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left,
+        top: 0,
+        bottom: 0,
+        width: 1,
+        backgroundColor: navFinancialPlanningChildGuideColor(shell),
+        pointerEvents: "none",
+        zIndex: 1,
+      }}
+    />
+  );
+}
+
+function NavFinancialPlanningChildGroup({ shell, guideLeft = NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL, rowMarginH = 0, style, children }) {
+  return (
+    <div style={{ position: "relative", marginLeft: rowMarginH || undefined, marginRight: rowMarginH || undefined, ...style }}>
+      <NavFinancialPlanningChildGuide shell={shell} left={guideLeft} />
+      {children}
+    </div>
+  );
+}
+
 function SubItem({
   label,
   isActive,
@@ -5729,6 +5854,7 @@ function SubItem({
   showReorderDropBefore = false,
   showReorderDropAfter = false,
   onReorderPointerDown = null,
+  highlightInsetLeft = null,
 }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
@@ -5739,6 +5865,9 @@ function SubItem({
   );
   const bookmarkFilled = isBookmarked || bookmarkAlwaysFilled;
   const showHoverBg = !disableHover && hovered && !isActive && !isSearchFocused;
+  const rowBg = isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent"));
+  const useInsetHighlight = highlightInsetLeft != null;
+  const outerBg = useInsetHighlight ? "transparent" : rowBg;
   const bookmarkButton = hasBookmark ? (
     <button
       type="button"
@@ -5782,11 +5911,14 @@ function SubItem({
       onPointerDown={onReorderPointerDown || undefined}
       onMouseEnter={() => { if (!disableHover) setHovered(true); }}
       onMouseLeave={() => setHovered(false)}
-      style={{ position: "relative", display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: 4, paddingBottom: 4, cursor: (reorderable && (isReorderHolding || isReorderDragging)) ? "grabbing" : "pointer", borderRadius: 6, marginTop, marginLeft: rowMarginH, marginRight: rowMarginH, backgroundColor: isSearchFocused ? shell.activeRowBg : (isActive ? shell.activeRowBg : (showHoverBg ? shell.hoverBg : "transparent")), transition: "background-color 150ms ease", minHeight: NAV_ROW_MIN_H, boxSizing: "border-box", opacity: isReorderDragging ? 0.4 : 1, touchAction: reorderable ? "none" : undefined }}>
+      style={{ position: "relative", display: "flex", alignItems: "center", paddingLeft: NAV_L0_CHILD_TEXT_INSET + extraIndent, paddingRight: 4, paddingTop: NAV_ROW_PADDING_Y, paddingBottom: NAV_ROW_PADDING_Y, cursor: (reorderable && (isReorderHolding || isReorderDragging)) ? "grabbing" : "pointer", borderRadius: 6, marginTop, marginLeft: rowMarginH, marginRight: rowMarginH, backgroundColor: outerBg, transition: "background-color 150ms ease", minHeight: NAV_ROW_MIN_H, boxSizing: "border-box", opacity: isReorderDragging ? 0.4 : 1, touchAction: reorderable ? "none" : undefined }}>
+      {useInsetHighlight ? (
+        <NavFinancialPlanningRowHighlight left={highlightInsetLeft} backgroundColor={rowBg} />
+      ) : null}
       {showReorderDropBefore ? (
         <div aria-hidden="true" style={{ position: "absolute", left: 10, right: 10, top: 0, borderTop: `1px solid ${BRAND_PRIMARY}`, zIndex: 2 }} />
       ) : null}
-      <span style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, isActive), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: hasBookmark ? NAV_ICON : 0 }}>
+      <span style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0, fontFamily: FONT, fontWeight: isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT, fontSize: NAV_L1_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL1TextColor(shell, isActive), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: hasBookmark ? NAV_ICON : 0 }}>
         {renderHighlightedText(label, highlightQuery)}
       </span>
       {bookmarkButton}
@@ -5815,8 +5947,8 @@ function FinancialPlanningParentRow({ label, expanded, onClick, rowMarginH = NAV
         alignItems: "center",
         paddingLeft: NAV_L0_CHILD_TEXT_INSET,
         paddingRight: 4,
-        paddingTop: 4,
-        paddingBottom: 4,
+        paddingTop: NAV_ROW_PADDING_Y,
+        paddingBottom: NAV_ROW_PADDING_Y,
         cursor: "pointer",
         borderRadius: 6,
         marginLeft: rowMarginH,
@@ -5877,8 +6009,8 @@ function BookmarkPanelActionRow({ label, onClick, rowMarginH = NAV_L0_CHILD_ROW_
         gap: 6,
         paddingLeft: NAV_L0_CHILD_TEXT_INSET,
         paddingRight: 4,
-        paddingTop: 4,
-        paddingBottom: 4,
+        paddingTop: NAV_ROW_PADDING_Y,
+        paddingBottom: NAV_ROW_PADDING_Y,
         cursor: "pointer",
         borderRadius: 6,
         marginLeft: rowMarginH,
@@ -7730,7 +7862,7 @@ function BookmarksFocusTrailingControls({ active, onToggle }) {
   );
 }
 
-function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null, labelFontWeight = null, labelFontWeightActive = null, labelFontSize = null, labelTextColor = null, rowHoverBg = null, rowActiveBg = null }) {
+function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = false, isActive, onClick, onChevronClick = null, hasChevron, isExpanded, collapsed, iconOverflowVisible, onHoverStart, onHoverEnd, onTrailingPinHoverStart = null, onTrailingPinHoverEnd = null, forceHoverVisual = false, highlightQuery = "", chevronMode = "right-down", chevronHoverOnly = false, chevronReplacesIcon = false, chevronColor = null, iconChevronColor = null, leftMargin = 10, rightMargin = 10, cursor = "pointer", disableHoverBg = false, suppressActiveBg = false, lockVisualState = false, trailingHoverControl = null, trailingHoverPinned = false, trailingBeforeChevron = false, trailingChevronGap = NAV_ROW_PIN_CHEVRON_GAP, trailingPinHintLabel = null, labelFontWeight = null, labelFontWeightActive = null, labelFontSize = null, labelTextColor = null, rowHoverBg = null, rowActiveBg = null }) {
   const shell = useShell();
   const [hovered, setHovered] = useState(false);
   const [chevronHovered, setChevronHovered] = useState(false);
@@ -7743,6 +7875,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
   const resolvedRowHoverBg = rowHoverBg ?? NAV_L0_ROW_BG_HOVER;
   const resolvedRowActiveBg = rowActiveBg ?? NAV_L0_ROW_BG_ACTIVE;
   const resolvedLabelColor = labelTextColor ?? navL0TextColor(shell, showActiveLabel);
+  const resolvedIconSlotChevronColor = iconChevronColor ?? resolvedLabelColor;
   const chevronHasSeparateAction = typeof onChevronClick === "function";
   const useIconSlotChevron = !collapsed && hasChevron && chevronReplacesIcon;
   const showIconSlotChevron = useIconSlotChevron && showRowHoverVisual && !trailingHovered;
@@ -7847,7 +7980,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
       }}
       style={{
         display: "flex", alignItems: "center",
-        paddingLeft: 4, paddingRight: 4, paddingTop: 4, paddingBottom: 4,
+        paddingLeft: 4, paddingRight: 4, paddingTop: NAV_ROW_PADDING_Y, paddingBottom: NAV_ROW_PADDING_Y,
         cursor: cursor, borderRadius: 6,
         marginLeft: leftMargin, marginRight: rightMargin,
         backgroundColor: showActiveRowBg ? resolvedRowActiveBg : (showRowHoverBg ? resolvedRowHoverBg : "transparent"),
@@ -7865,7 +7998,7 @@ function NavItem({ icon, label, labelTitle = null, suppressNativeLabelTitle = fa
         }}
       >
         {showIconSlotChevron ? (
-          <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} />
+          <ChevronDownIcon expanded={!!isExpanded} mode={chevronMode} color={resolvedIconSlotChevronColor} />
         ) : icon}
       </div>
       {/* Spacer for the icon width */}
@@ -7916,7 +8049,7 @@ function AppsHeader({ collapsed }) {
     <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       style={{
         display: collapsed ? "none" : "flex", alignItems: "center", gap: 4,
-        paddingLeft: 4, paddingRight: 4, paddingTop: 4, paddingBottom: 4,
+        paddingLeft: 4, paddingRight: 4, paddingTop: NAV_ROW_PADDING_Y, paddingBottom: NAV_ROW_PADDING_Y,
         marginLeft: 4, marginRight: 4, cursor: "default",
       }}>
       <span style={{ flex: 1, fontFamily: FONT, fontWeight: NAV_L0_FONT_WEIGHT, fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: navL0TextColor(shell) }}>Apps</span>
@@ -13027,97 +13160,155 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
         );
       })()}
       <div style={{ padding: (label === "Bookmarks" ? 0 : "6px 0"), overflowY: "visible", overflowX: "hidden", flex: "unset", minHeight: "auto" }}>
-        {items.map((entry, entryIndex) => (
-          entry.isDivider ? (
-            <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
-          ) : entry.isSectionTitle ? (
-            <div
-              key={entry.key || entry.label}
-              style={{
-                padding: (entryIndex === 0 ? "8px 14px 4px" : "10px 14px 4px"),
-                fontFamily: FONT,
-                fontWeight: NAV_L0_FONT_WEIGHT,
-                fontSize: NAV_L0_FONT_SIZE,
-                lineHeight: NAV_LABEL_LINE_HEIGHT,
-                color: shell.navTextInactive,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {entry.label}
-            </div>
-          ) : (
-            <button
-              key={entry.key || entry.label}
-              type="button"
-              onClick={() => onItemClick(entry)}
-              onPointerEnter={(event) => {
-                if (!isMoreAppsFlyout) return;
-                if (!Array.isArray(entry.children) || entry.children.length === 0) {
-                  setAllAppsHoverEntry(null);
-                  return;
-                }
-                const rowRect = event.currentTarget.getBoundingClientRect();
-                setAllAppsHoverEntry(entry);
-                setSecondaryTargetTop(Math.round(rowRect.top - 6));
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                width: "100%",
-                boxSizing: "border-box",
-                border: "none",
-                background: ((label !== "Bookmarks" && entry.isActive) || (isMoreAppsFlyout && allAppsHoverEntry && allAppsHoverEntry.label === entry.label)) ? shell.flyoutActiveRowBg : "transparent",
-                cursor: "pointer",
-                fontFamily: FONT,
-                fontSize: NAV_L1_FONT_SIZE,
-                fontWeight: (label !== "Bookmarks" && entry.isActive) ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-                lineHeight: NAV_LABEL_LINE_HEIGHT,
-                color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
-                padding: "8px 14px",
-                marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
-                textAlign: "left",
-              }}
-              className={
-                "profile-flyout-row-btn"
-                + (isMoreAppsFlyout && allAppsHoverEntry && (allAppsHoverEntry.key || allAppsHoverEntry.label) === (entry.key || entry.label) ? " more-apps-flyout-row--secondary-open" : "")
-              }
-            >
-              {entry.icon ? (
-                <span style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
-                  {entry.icon}
+        {(() => {
+          let entryIndex = 0;
+          const renderFlyoutRowButton = (entry, inFpGroup = false) => {
+            const isRowActive = label !== "Bookmarks" && entry.isActive;
+            const rowClassName =
+              "profile-flyout-row-btn"
+              + (inFpGroup ? " financial-planning-child-row" : "")
+              + (isMoreAppsFlyout && allAppsHoverEntry && (allAppsHoverEntry.key || allAppsHoverEntry.label) === (entry.key || entry.label) ? " more-apps-flyout-row--secondary-open" : "");
+            const rowContent = (
+              <>
+                {entry.icon ? (
+                  <span style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
+                    {entry.icon}
+                  </span>
+                ) : null}
+                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
+                  <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
                 </span>
-              ) : null}
-              <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
-                <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
-              </span>
-              {entry.connectionStatus ? (
-                <Tooltip label={entry.connectionStatus === "down" ? "Connection down" : "Connected"} enabled={true}>
-                  <span
-                    role="img"
-                    className="third-party-app-status"
-                    aria-label={entry.connectionStatus === "down" ? "Connection down" : "Connected"}
-                    style={{ display: "block", width: 8, height: 8, borderRadius: "50%", flexShrink: 0, backgroundColor: entry.connectionStatus === "down" ? "#D52B1E" : "#2CA01C", cursor: "default" }}
-                  />
-                </Tooltip>
-              ) : null}
-              {isMoreAppsFlyout && Array.isArray(entry.children) && entry.children.length > 0 ? (
-                <span className="more-apps-flyout-chevron" aria-hidden="true">
-                  <ChevronDownIcon
-                    expanded={false}
-                    mode="right-down"
-                    color={moreAppsFlyoutChevronColor}
-                  />
-                </span>
-              ) : null}
-              {renderFlyoutFinancialPlanningChevron(entry)}
-              {renderFlyoutBookmarkStar(entry)}
-            </button>
-          )
-        ))}
+                {entry.connectionStatus ? (
+                  <Tooltip label={entry.connectionStatus === "down" ? "Connection down" : "Connected"} enabled={true}>
+                    <span
+                      role="img"
+                      className="third-party-app-status"
+                      aria-label={entry.connectionStatus === "down" ? "Connection down" : "Connected"}
+                      style={{ display: "block", width: 8, height: 8, borderRadius: "50%", flexShrink: 0, backgroundColor: entry.connectionStatus === "down" ? "#D52B1E" : "#2CA01C", cursor: "default" }}
+                    />
+                  </Tooltip>
+                ) : null}
+                {isMoreAppsFlyout && Array.isArray(entry.children) && entry.children.length > 0 ? (
+                  <span className="more-apps-flyout-chevron" aria-hidden="true">
+                    <ChevronDownIcon
+                      expanded={false}
+                      mode="right-down"
+                      color={moreAppsFlyoutChevronColor}
+                    />
+                  </span>
+                ) : null}
+                {renderFlyoutFinancialPlanningChevron(entry)}
+                {renderFlyoutBookmarkStar(entry)}
+              </>
+            );
+            if (inFpGroup) {
+              return (
+                <FinancialPlanningChildRowButton
+                  key={entry.key || entry.label}
+                  shell={shell}
+                  isActive={isRowActive}
+                  onClick={() => onItemClick(entry)}
+                  className={rowClassName}
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    fontFamily: FONT,
+                    fontSize: NAV_L1_FONT_SIZE,
+                    fontWeight: isRowActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                    lineHeight: NAV_LABEL_LINE_HEIGHT,
+                    color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
+                    padding: "8px 14px",
+                    marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
+                    textAlign: "left",
+                  }}
+                >
+                  {rowContent}
+                </FinancialPlanningChildRowButton>
+              );
+            }
+            return (
+              <button
+                key={entry.key || entry.label}
+                type="button"
+                onClick={() => onItemClick(entry)}
+                onPointerEnter={(event) => {
+                  if (!isMoreAppsFlyout) return;
+                  if (!Array.isArray(entry.children) || entry.children.length === 0) {
+                    setAllAppsHoverEntry(null);
+                    return;
+                  }
+                  const rowRect = event.currentTarget.getBoundingClientRect();
+                  setAllAppsHoverEntry(entry);
+                  setSecondaryTargetTop(Math.round(rowRect.top - 6));
+                }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  width: "100%",
+                  boxSizing: "border-box",
+                  border: "none",
+                  background: (isRowActive || (isMoreAppsFlyout && allAppsHoverEntry && allAppsHoverEntry.label === entry.label)) ? shell.flyoutActiveRowBg : "transparent",
+                  cursor: "pointer",
+                  fontFamily: FONT,
+                  fontSize: NAV_L1_FONT_SIZE,
+                  fontWeight: isRowActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                  lineHeight: NAV_LABEL_LINE_HEIGHT,
+                  color: label === "Bookmarks" ? flyoutRowTextColor : navL1TextColor(shell, entry.isActive),
+                  padding: "8px 14px",
+                  marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? IA_RETHINK_NAV_SECTION_GAP) : undefined,
+                  textAlign: "left",
+                }}
+                className={rowClassName}
+              >
+                {rowContent}
+              </button>
+            );
+          };
+          return groupConsecutiveFinancialPlanningChildren(items).map((group, groupIndex) => {
+            if (group.type === "fpChildren") {
+              return (
+                <NavFinancialPlanningChildGroup
+                  key={"fp-children:" + groupIndex}
+                  shell={shell}
+                  guideLeft={NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL}
+                >
+                  {group.entries.map((entry) => renderFlyoutRowButton(entry, true))}
+                </NavFinancialPlanningChildGroup>
+              );
+            }
+            const entry = group.entry;
+            const currentEntryIndex = entryIndex;
+            entryIndex += 1;
+            if (entry.isDivider) {
+              return (
+                <div key={entry.key || ("divider:" + currentEntryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
+              );
+            }
+            if (entry.isSectionTitle) {
+              return (
+                <div
+                  key={entry.key || entry.label}
+                  style={{
+                    padding: (currentEntryIndex === 0 ? "8px 14px 4px" : "10px 14px 4px"),
+                    fontFamily: FONT,
+                    fontWeight: NAV_L0_FONT_WEIGHT,
+                    fontSize: NAV_L0_FONT_SIZE,
+                    lineHeight: NAV_LABEL_LINE_HEIGHT,
+                    color: shell.navTextInactive,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {entry.label}
+                </div>
+              );
+            }
+            return renderFlyoutRowButton(entry);
+          });
+        })()}
       </div>
       {label === "Bookmarks" ? (
         <div style={{ padding: "12px 14px", borderTop: `1px solid ${shell.popoverDivider}`, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
@@ -13177,43 +13368,91 @@ function HoverNavFlyoutMenu({ isOpen, label, items, widthItems = null, fixedPos,
     >
       {/* No title: the source row in the All-apps list already shows this label. */}
       <div style={{ padding: "6px 0" }}>
-        {allAppsSecondaryItems.map((entry, entryIndex) => (
-          entry.isDivider ? (
-            <div key={entry.key || ("divider:" + entryIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
-          ) : (
-            <button
-              key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
-              type="button"
-              onClick={() => onItemClick(entry)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                width: "100%",
-                boxSizing: "border-box",
-                border: "none",
-                background: entry.isActive ? shell.flyoutActiveRowBg : "transparent",
-                cursor: "pointer",
-                fontFamily: FONT,
-                fontSize: NAV_L1_FONT_SIZE,
-                fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-                lineHeight: NAV_LABEL_LINE_HEIGHT,
-                color: navL1TextColor(shell, entry.isActive),
-                padding: "8px 14px",
-                marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
-                textAlign: "left",
-              }}
-              className="profile-flyout-row-btn"
-            >
-              <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
-                <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
-              </span>
-              {renderFlyoutFinancialPlanningChevron(entry)}
-              {renderFlyoutBookmarkStar(entry)}
-            </button>
-          )
-        ))}
+        {groupConsecutiveFinancialPlanningChildren(allAppsSecondaryItems).map((group, groupIndex) => {
+          const renderSecondaryButton = (entry, inFpGroup = false) => {
+            const rowContent = (
+              <>
+                <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden", marginLeft: entry.flyoutIndentPx || 0 }}>
+                  <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
+                </span>
+                {renderFlyoutFinancialPlanningChevron(entry)}
+                {renderFlyoutBookmarkStar(entry)}
+              </>
+            );
+            if (inFpGroup) {
+              return (
+                <FinancialPlanningChildRowButton
+                  key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
+                  shell={shell}
+                  isActive={!!entry.isActive}
+                  onClick={() => onItemClick(entry)}
+                  className="profile-flyout-row-btn financial-planning-child-row"
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    fontFamily: FONT,
+                    fontSize: NAV_L1_FONT_SIZE,
+                    fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                    lineHeight: NAV_LABEL_LINE_HEIGHT,
+                    color: navL1TextColor(shell, entry.isActive),
+                    padding: "8px 14px",
+                    marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
+                    textAlign: "left",
+                  }}
+                >
+                  {rowContent}
+                </FinancialPlanningChildRowButton>
+              );
+            }
+            return (
+              <button
+                key={entry.key || ((allAppsHoverEntry ? allAppsHoverEntry.label : "all-apps") + ":" + entry.label)}
+                type="button"
+                onClick={() => onItemClick(entry)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  width: "100%",
+                  boxSizing: "border-box",
+                  border: "none",
+                  background: entry.isActive ? shell.flyoutActiveRowBg : "transparent",
+                  cursor: "pointer",
+                  fontFamily: FONT,
+                  fontSize: NAV_L1_FONT_SIZE,
+                  fontWeight: entry.isActive ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                  lineHeight: NAV_LABEL_LINE_HEIGHT,
+                  color: navL1TextColor(shell, entry.isActive),
+                  padding: "8px 14px",
+                  marginTop: entry.sectionGapBefore ? (entry.sectionGapPx ?? NAV_L1_SECTION_GAP) : undefined,
+                  textAlign: "left",
+                }}
+                className="profile-flyout-row-btn"
+              >
+                {rowContent}
+              </button>
+            );
+          };
+          if (group.type === "fpChildren") {
+            return (
+              <NavFinancialPlanningChildGroup
+                key={"fp-children:" + groupIndex}
+                shell={shell}
+                guideLeft={NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL}
+              >
+                {group.entries.map((entry) => renderSecondaryButton(entry, true))}
+              </NavFinancialPlanningChildGroup>
+            );
+          }
+          const entry = group.entry;
+          if (entry.isDivider) {
+            return (
+              <div key={entry.key || ("divider:" + groupIndex)} aria-hidden="true" style={{ height: 1, width: "100%", backgroundColor: shell.popoverDivider, margin: "6px 0" }} />
+            );
+          }
+          return renderSecondaryButton(entry);
+        })}
       </div>
     </div>
   ) : null;
@@ -20819,9 +21058,9 @@ function ConceptCL1BreadcrumbTabs({ l0Label, onL0Click, midLabel, onMidClick, ta
 
 // Prototype release versions — bump on deploy; see VERSION.md for numbering rules and history.
 const CONCEPT_LIVE_VERSIONS = {
-  a: "1.13.6",
-  "a-ab": "1.13.13",
-  b: "1.14.18",
+  a: "1.13.7",
+  "a-ab": "1.13.14",
+  b: "1.14.19",
 };
 const CONCEPT_PREVIEW_ID = "a-ab";
 
@@ -25029,30 +25268,34 @@ function App({ conceptId = "a" }) {
                 }
                 heightTransitionMs={item.name === "Bookmarks" ? BOOKMARKS_FOCUS_TRANSITION_MS : 220}
               >
-                {rows.map((entry) => (
-                  entry.financialPlanningParent && !isVariantC ? (
-                    <FinancialPlanningParentRow
-                      key={"fp-parent:" + entry.label}
-                      label={entry.label}
-                      expanded={reportsFinancialPlanningExpanded}
-                      onClick={() => handlePanelItemPick(item.name, entry, true)}
-                    />
-                  ) : entry.isSectionTitle || (entry.financialPlanningParent && isVariantC) ? (
-                    <div
-                      key={entry.key || (entry.financialPlanningParent ? ("fp-section:" + entry.label) : ("section:" + entry.label))}
-                      style={{ padding: "8px 14px 4px", marginLeft: NAV_ITEM_ROW_MARGIN, marginRight: NAV_ITEM_ROW_MARGIN, fontFamily: FONT, fontWeight: NAV_L0_FONT_WEIGHT, fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-                    >
-                      {entry.label}
-                    </div>
-                  ) : (
+                {(() => {
+                  const nodes = [];
+                  let fpChildRows = [];
+                  const rowMarginH = isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_L0_CHILD_ROW_MARGIN;
+                  const flushFpChildren = () => {
+                    if (!fpChildRows.length) return;
+                    nodes.push(
+                      <NavFinancialPlanningChildGroup
+                        key={"fp-children:" + nodes.length}
+                        shell={shell}
+                        guideLeft={NAV_FINANCIAL_PLANNING_GUIDE_LEFT_INLINE}
+                        rowMarginH={rowMarginH}
+                      >
+                        {fpChildRows}
+                      </NavFinancialPlanningChildGroup>
+                    );
+                    fpChildRows = [];
+                  };
+                  const renderSubItem = (entry) => (
                     <SubItem
                       key={(entry.key || entry.label)}
                       label={entry.label}
-                      extraIndent={entry.financialPlanningChild ? 12 : 0}
+                      extraIndent={entry.financialPlanningChild ? NAV_FINANCIAL_PLANNING_CHILD_INDENT : 0}
+                      highlightInsetLeft={entry.financialPlanningChild ? navFinancialPlanningHighlightInsetLeft(NAV_FINANCIAL_PLANNING_GUIDE_LEFT_INLINE) : null}
                       marginTop={entry.sectionGapBefore ? appL1SectionGapMargin(NAV_INLINE_EXPAND_ITEM_GAP) : 0}
                       isActive={isHoverFlyoutEntryActive(item.name, entry)}
                       onClick={() => handlePanelItemPick(item.name, entry, true)}
-                      rowMarginH={isConceptB ? NAV_ITEM_ROW_MARGIN_CONCEPT_B : NAV_L0_CHILD_ROW_MARGIN}
+                      rowMarginH={entry.financialPlanningChild ? 0 : rowMarginH}
                       {...(item.name === "Bookmarks" ? {
                         bookmarkAlwaysFilled: true,
                         onBookmark: () => removeL1Bookmark(entry.sectionLabel || entry.targetL0, entry.targetPage || entry.label),
@@ -25061,8 +25304,41 @@ function App({ conceptId = "a" }) {
                         onBookmark: () => toggleL1Bookmark(entry.targetL0, entry.targetPage),
                       } : {}))}
                     />
-                  )
-                ))}
+                  );
+                  rows.forEach((entry) => {
+                    if (entry.financialPlanningChild) {
+                      fpChildRows.push(renderSubItem(entry));
+                      return;
+                    }
+                    flushFpChildren();
+                    if (entry.financialPlanningParent && !isVariantC) {
+                      nodes.push(
+                        <FinancialPlanningParentRow
+                          key={"fp-parent:" + entry.label}
+                          label={entry.label}
+                          expanded={reportsFinancialPlanningExpanded}
+                          onClick={() => handlePanelItemPick(item.name, entry, true)}
+                          rowMarginH={rowMarginH}
+                        />
+                      );
+                      return;
+                    }
+                    if (entry.isSectionTitle || (entry.financialPlanningParent && isVariantC)) {
+                      nodes.push(
+                        <div
+                          key={entry.key || (entry.financialPlanningParent ? ("fp-section:" + entry.label) : ("section:" + entry.label))}
+                          style={{ padding: "8px 14px 4px", marginLeft: NAV_ITEM_ROW_MARGIN, marginRight: NAV_ITEM_ROW_MARGIN, fontFamily: FONT, fontWeight: NAV_L0_FONT_WEIGHT, fontSize: NAV_L0_FONT_SIZE, lineHeight: NAV_LABEL_LINE_HEIGHT, color: shell.navTextInactive, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                        >
+                          {entry.label}
+                        </div>
+                      );
+                      return;
+                    }
+                    nodes.push(renderSubItem(entry));
+                  });
+                  flushFpChildren();
+                  return nodes;
+                })()}
                 {item.name === "Bookmarks" ? (
                   <AddNewBookmarkRow onClick={() => openCustomizeModal("bookmarks")} />
                 ) : null}
@@ -25813,13 +26089,14 @@ function App({ conceptId = "a" }) {
                     return (
                     <Tooltip label={moreAppsToggleTooltipLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !hasMoreAppsHoverFlyout} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
-                        icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
+                        icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} color={navIconColor(true, shell)} /> : <NineDotsIcon />}
                         label={renderMoreAppsToggleLabel(moreAppsExpanded)}
                         labelFontWeight={NAV_L1_FONT_WEIGHT}
                         labelFontWeightActive={NAV_L1_FONT_WEIGHT_ACTIVE}
                         suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
+                        iconChevronColor={navIconColor(false, shell)}
                         chevronHoverOnly={collapsed}
                         isExpanded={moreAppsExpanded}
                         forceHoverVisual={(hasMoreAppsHoverFlyout && hoverFlyoutNavName === "More apps") || showMoreAppsSearchPreview}
@@ -26554,13 +26831,14 @@ function App({ conceptId = "a" }) {
                     return (
                     <Tooltip label={moreAppsToggleTooltipLabel} enabled={collapsed && !collapsedNavFlyoutSuppressesTooltips && !hasMoreAppsHoverFlyout} anchorToIconSlot={collapsed} offsetX={NAV_COLLAPSED_TOOLTIP_OFFSET_X}>
                       <NavItem
-                        icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} /> : <NineDotsIcon />}
+                        icon={moreAppsExpanded ? <ChevronDownIcon expanded={true} color={navIconColor(true, shell)} /> : <NineDotsIcon />}
                         label={renderMoreAppsToggleLabel(moreAppsExpanded)}
                         labelFontWeight={NAV_L1_FONT_WEIGHT}
                         labelFontWeightActive={NAV_L1_FONT_WEIGHT_ACTIVE}
                         suppressNativeLabelTitle={isConceptB}
                         hasChevron={!moreAppsExpanded}
                         chevronReplacesIcon={!collapsed && !moreAppsExpanded}
+                        iconChevronColor={navIconColor(false, shell)}
                         chevronHoverOnly={collapsed}
                         isExpanded={moreAppsExpanded}
                         forceHoverVisual={(hasMoreAppsHoverFlyout && hoverFlyoutNavName === "More apps") || showMoreAppsSearchPreview}
@@ -26915,60 +27193,105 @@ function App({ conceptId = "a" }) {
                   ) : null}
                 </div>
                 <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 0" }}>
-                  {visiblePanelItems.map((entry) => {
-                    const panelEntryValue = activePanelL0 === "Bookmarks" ? (entry.key || entry.label) : entry.label;
-                    const isActiveEntry = !entry.financialPlanningParent && panelSelectionByL0[activePanelL0] === panelEntryValue;
-                    const itemKey = activePanelL0 + ":" + (entry.key || entry.label);
-                    const isHoveredEntry = hoveredPanelItemKey === itemKey;
-                    const leftPad = 14 + (entry.indentPx || 0);
-                    const isFinancialPlanningParent = !!entry.financialPlanningParent;
-                    const disableFpParentHover = isFinancialPlanningParent && !isVariantC;
-                    return (
-                      <button
-                        key={itemKey}
-                        type="button"
-                        onClick={() => handlePanelItemPick(activePanelL0, entry)}
-                        onMouseEnter={() => { if (!disableFpParentHover) setHoveredPanelItemKey(itemKey); }}
-                        onMouseLeave={() => setHoveredPanelItemKey((prev) => (prev === itemKey ? null : prev))}
-                        className={disableFpParentHover ? "reports-fp-parent-row" : undefined}
-                        style={{
-                          width: "calc(100% - 8px)",
-                          marginLeft: 4,
-                          marginRight: 4,
-                          border: "none",
-                          borderRadius: 6,
-                          background: isActiveEntry ? shell.flyoutActiveRowBg : (disableFpParentHover ? "transparent" : (isHoveredEntry ? shell.flyoutHoverBg : "transparent")),
-                          textAlign: "left",
-                          cursor: "pointer",
-                          padding: "8px " + 14 + "px 8px " + leftPad + "px",
-                          boxSizing: "border-box",
-                          fontFamily: FONT,
-                          fontSize: NAV_L1_FONT_SIZE,
-                          fontWeight: isActiveEntry ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
-                          lineHeight: NAV_LABEL_LINE_HEIGHT,
-                          color: navL1TextColor(shell, isActiveEntry),
-                          transition: "background-color 150ms ease",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 8,
-                        }}
-                      >
-                        <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden" }}>
-                          <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
-                          {activePanelL0 === "Bookmarks" && entry.sectionLabel ? (
-                            <span style={{ display: "block", marginTop: 1, fontSize: 11, lineHeight: 1.25, color: "#6A737A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {entry.sectionLabel}
+                  {groupConsecutiveFinancialPlanningChildren(visiblePanelItems).map((group, groupIndex) => {
+                    const renderPanelButton = (entry, inFpGroup = false) => {
+                      const panelEntryValue = activePanelL0 === "Bookmarks" ? (entry.key || entry.label) : entry.label;
+                      const isActiveEntry = !entry.financialPlanningParent && panelSelectionByL0[activePanelL0] === panelEntryValue;
+                      const itemKey = activePanelL0 + ":" + (entry.key || entry.label);
+                      const isHoveredEntry = hoveredPanelItemKey === itemKey;
+                      const leftPad = 14 + (entry.indentPx || 0);
+                      const isFinancialPlanningParent = !!entry.financialPlanningParent;
+                      const disableFpParentHover = isFinancialPlanningParent && !isVariantC;
+                      if (inFpGroup) {
+                        return (
+                          <FinancialPlanningChildRowButton
+                            key={itemKey}
+                            shell={shell}
+                            isActive={isActiveEntry}
+                            isHovered={isHoveredEntry}
+                            onClick={() => handlePanelItemPick(activePanelL0, entry)}
+                            onMouseEnter={() => { if (!disableFpParentHover) setHoveredPanelItemKey(itemKey); }}
+                            onMouseLeave={() => setHoveredPanelItemKey((prev) => (prev === itemKey ? null : prev))}
+                            style={{
+                              width: "100%",
+                              marginLeft: 0,
+                              marginRight: 0,
+                              padding: "8px " + 14 + "px 8px " + leftPad + "px",
+                              boxSizing: "border-box",
+                              fontFamily: FONT,
+                              fontSize: NAV_L1_FONT_SIZE,
+                              fontWeight: isActiveEntry ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                              lineHeight: NAV_LABEL_LINE_HEIGHT,
+                              color: navL1TextColor(shell, isActiveEntry),
+                              textAlign: "left",
+                            }}
+                          >
+                            <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden" }}>
+                              <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
+                            </span>
+                          </FinancialPlanningChildRowButton>
+                        );
+                      }
+                      return (
+                        <button
+                          key={itemKey}
+                          type="button"
+                          onClick={() => handlePanelItemPick(activePanelL0, entry)}
+                          onMouseEnter={() => { if (!disableFpParentHover) setHoveredPanelItemKey(itemKey); }}
+                          onMouseLeave={() => setHoveredPanelItemKey((prev) => (prev === itemKey ? null : prev))}
+                          className={disableFpParentHover ? "reports-fp-parent-row" : undefined}
+                          style={{
+                            width: inFpGroup ? "100%" : "calc(100% - 8px)",
+                            marginLeft: inFpGroup ? 0 : 4,
+                            marginRight: inFpGroup ? 0 : 4,
+                            border: "none",
+                            borderRadius: 6,
+                            background: isActiveEntry ? shell.flyoutActiveRowBg : (disableFpParentHover ? "transparent" : (isHoveredEntry ? shell.flyoutHoverBg : "transparent")),
+                            textAlign: "left",
+                            cursor: "pointer",
+                            padding: "8px " + 14 + "px 8px " + leftPad + "px",
+                            boxSizing: "border-box",
+                            fontFamily: FONT,
+                            fontSize: NAV_L1_FONT_SIZE,
+                            fontWeight: isActiveEntry ? NAV_L1_FONT_WEIGHT_ACTIVE : NAV_L1_FONT_WEIGHT,
+                            lineHeight: NAV_LABEL_LINE_HEIGHT,
+                            color: navL1TextColor(shell, isActiveEntry),
+                            transition: "background-color 150ms ease",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 8,
+                          }}
+                        >
+                          <span style={{ minWidth: 0, flex: 1, textAlign: "left", overflow: "hidden" }}>
+                            <span style={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entry.label}</span>
+                            {activePanelL0 === "Bookmarks" && entry.sectionLabel ? (
+                              <span style={{ display: "block", marginTop: 1, fontSize: 11, lineHeight: 1.25, color: "#6A737A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                {entry.sectionLabel}
+                              </span>
+                            ) : null}
+                          </span>
+                          {entry.hoverDownChevron && !(disableFpParentHover) ? (
+                            <span aria-hidden style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0, opacity: (isHoveredEntry || isActiveEntry) ? 1 : 0, transition: "opacity 150ms ease", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                              {isFinancialPlanningParent && !reportsFinancialPlanningExpanded ? <ReportsUpChevronIcon /> : <ReportsDownChevronIcon />}
                             </span>
                           ) : null}
-                        </span>
-                        {entry.hoverDownChevron && !(disableFpParentHover) ? (
-                          <span aria-hidden style={{ width: NAV_ICON, height: NAV_ICON, flexShrink: 0, opacity: (isHoveredEntry || isActiveEntry) ? 1 : 0, transition: "opacity 150ms ease", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            {isFinancialPlanningParent && !reportsFinancialPlanningExpanded ? <ReportsUpChevronIcon /> : <ReportsDownChevronIcon />}
-                          </span>
-                        ) : null}
-                      </button>
-                    );
+                        </button>
+                      );
+                    };
+                    if (group.type === "fpChildren") {
+                      return (
+                        <NavFinancialPlanningChildGroup
+                          key={"fp-children:" + groupIndex}
+                          shell={shell}
+                          guideLeft={NAV_FINANCIAL_PLANNING_GUIDE_LEFT_PANEL}
+                          style={{ width: "calc(100% - 8px)", marginLeft: 4, marginRight: 4 }}
+                        >
+                          {group.entries.map((entry) => renderPanelButton(entry, true))}
+                        </NavFinancialPlanningChildGroup>
+                      );
+                    }
+                    return renderPanelButton(group.entry);
                   })}
                   {activePanelL0 === "Bookmarks" ? (
                     <button
